@@ -1,81 +1,73 @@
-# Task 24: Trace One Weight Update from Source Round to RTL Commit
+# Task 24: Weight Update Source-to-RTL Trace
 
 ## 1. Objective
-Trace a weight update from software to RTL commit.
-Verify the shared simulation timebase, absence of mid-decode
-weight commits, and provenance of timing measurements.
+Trace the weight update path from software/HAL to RTL and verify commit accounting, synchronization, and simulation timing.
 
-## 2. Software-to-HAL path
+## 2. Software-to-HAL Path
 File: software/src/hal/simulation_backend.cpp
 
-- Writes nine X weights to shadow registers.
-- Writes nine Z weights to shadow registers.
-- Issues COMMIT at address 0x048.
-- Reads EPOCH at address 0x050.
-- Returns the epoch through epoch_out.
+The function avid_hal_write_weights_and_commit:
+- Writes 9 X weights at addresses 0x000–0x020.
+- Writes 9 Z weights at addresses 0x024–0x044.
+- Writes COMMIT at 0x048.
+- Increments commit_operations.
+- Reads EPOCH at 0x050.
+- Does not explicitly poll STATUS at 0x04C.
 
-## 3. RTL synchronization
-Files:
-- firmware/rtl/config/weight_map_reg.sv
-- firmware/rtl/top/aa_qec_top.sv
-- firmware/rtl/decoder/bp_engine.sv
+## 3. RTL Commit Synchronization
+File: firmware/rtl/config/weight_map_reg.sv
 
-Findings:
-- BP engine reports ready when state == ST_IDLE.
-- Top level combines X and Z readiness.
-- Weight map swaps active weights only when
-  swap_pending && bp_ready_in.
-- Epoch counter increments after the active-bank swap.
+The active weight bank is updated when swap_pending && bp_ready_in is true.
 
-Conclusion:
-The RTL source supports the conclusion that active weights
-are not swapped while either BP engine is decoding.
+File: firmware/rtl/top/aa_qec_top.sv
 
-## 4. Commit reconciliation
-Run: avid_v1_integration_20261128_154040_s2026
+bp_idle_int = bp_x_ready & bp_z_ready.
 
-Initial boot commits: 1
-Adaptive commits: 5
-Reset-cleared commits: 0
-Total software commits: 6
-Final RTL epoch count: 6
-Software reconciliation: PASS
+File: firmware/rtl/decoder/bp_engine.sv
 
-1 + 5 - 0 = 6
+bp_ready = (state == ST_IDLE).
 
-## 5. Shared simulation timebase
-Simulator: verilator_c++_rtl
-Clock mode: deterministic
-Clock period: 4 ns
-Final simulation cycle: 43670
-Final simulation time: 174680 ns
+Therefore, the RTL source supports an idle-gated atomic weight-bank swap.
 
-43670 * 4 ns = 174680 ns
+## 4. Aggregate Commit Reconciliation
+- Initial boot commits: 1
+- Adaptive epoch commits: 5
+- Reset-cleared commits: 0
+- Total weight-bank commits: 6
+- Epoch commit reconciled: true
+- Final RTL epoch count: 6
 
-## 6. Timing measurements
-Mean BP core cycles: 23.25
-Minimum BP core cycles: 17
-Maximum BP core cycles: 27
-Mean BP core latency: 93 ns at 250 MHz
-AXI ingress/egress overhead: 5 cycles
-Mean AXIS total cycles: 28.25
-Mean AXIS total latency: 113 ns at 250 MHz
+Aggregate accounting: 1 + 5 - 0 = 6.
 
-These are simulation-derived timing figures, not physical
-FPGA timing measurements.
+## 5. Simulation Timebase
+- Simulator: Verilator C++ RTL
+- Clock mode: deterministic
+- Clock period: 4 ns
+- Final simulation cycle: 43670
+- Final simulation time: 174680 ns
+- Native Verilator compiled: true
+
+Calculation: 43670 × 4 ns = 174680 ns.
+
+## 6. Timing Metrics
+- BP core mean: 23.25 cycles
+- BP core minimum: 17 cycles
+- BP core maximum: 27 cycles
+- BP core latency at 250 MHz: 93 ns
+- AXI ingress/egress overhead: 5 cycles
+- AXIS total mean: 28.25 cycles
+- AXIS total latency at 250 MHz: 113 ns
+
+These are simulation-derived measurements, not physical FPGA timing measurements.
 
 ## 7. Limitations
-- HAL does not explicitly poll STATUS after COMMIT.
-- Transaction log shows EPOCH read data as 0x00000000
-  for all six reads.
-- Aggregate epoch reconciliation passes, but individual
-  epoch readback correctness is not established.
-- No physical FPGA timing measurement was performed.
+The transaction log contains six COMMIT writes and six EPOCH reads, with zero STATUS reads.
 
-## 8. Final assessment
-The software-to-RTL weight-update path, idle-gated atomic
-swap, shared simulation timebase, and aggregate epoch
-reconciliation were verified.
+All six logged EPOCH read data values are zero. Individual EPOCH readback correctness is therefore unverified.
 
-Task 24's main objective is demonstrated, with individual
-epoch readback verification documented as a limitation.
+Aggregate commit reconciliation does not establish individual readback correctness.
+
+## 8. Final Assessment
+The software-to-HAL-to-RTL weight update path was traced. The RTL source supports an idle-gated atomic weight-bank swap. Aggregate commit accounting reconciles to six commits, and the simulation timebase is consistent.
+
+Individual EPOCH readback verification is documented as a limitation. Physical FPGA timing was not measured.
