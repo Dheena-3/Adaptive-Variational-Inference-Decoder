@@ -14,7 +14,7 @@ int main(int argc, char **argv) {
                     "avid_validate_packet vs syndrome_packet_v1.yaml");
 
     ctx.record().test_description =
-        "Packet length — evaluate 0, 3, 7, 8, 9, 15, and 24-byte buffers against 64-bit C API and syndrome_packet_v1.yaml (16B header + 4B round word)";
+        "Validate 8-byte packet framing and optional 16-byte Stage-6 container metadata";
     ctx.record().input_contract = "Exact packet framing length validation across wire formats";
     ctx.record().independent_oracle = "architecture/contracts/syndrome_packet_v1.yaml vs packet_validator.h signature inspection";
     ctx.record().fixture = "tests/layer3/fixtures/packets/invalid/short_7B.bin";
@@ -60,6 +60,34 @@ int main(int argc, char **argv) {
     ASSERT_FALSE(avid_validate_stream_framing(b9.data(), b9.size()));
     ASSERT_FALSE(avid_validate_stream_framing(b15.data(), b15.size()));
     ASSERT_TRUE(avid_validate_stream_framing(b24.data(), b24.size()));
+
+    /* Inspect the prefix separately from the total size, as the stream reader does. */
+    std::vector<uint8_t> stage6{
+        0x01, 0x00, 0xEC, 0xAA, 0x02, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x00, 0x00, 0x04, 0x04, 0x03, 0x00,
+    };
+    bool has_header = false;
+    size_t payload_offset = 0;
+    uint64_t packet_count = 0;
+    ASSERT_TRUE(avid_inspect_stream_container(stage6.data(), stage6.size(), 32,
+                                              &has_header, &payload_offset, &packet_count));
+    ASSERT_TRUE(has_header);
+    ASSERT_EQ(payload_offset, 16u);
+    ASSERT_EQ(packet_count, 2u);
+    ASSERT_FALSE(avid_inspect_stream_container(stage6.data(), 15, 32, nullptr, nullptr, nullptr));
+    ASSERT_FALSE(avid_inspect_stream_container(stage6.data(), 16, 24, nullptr, nullptr, nullptr));
+    ASSERT_FALSE(avid_inspect_stream_container(stage6.data(), 16, 40, nullptr, nullptr, nullptr));
+    for (size_t field : {4u, 8u, 12u, 13u, 14u}) {
+        auto malformed = stage6;
+        malformed[field] = 0;
+        ASSERT_FALSE(avid_inspect_stream_container(malformed.data(), malformed.size(), 32,
+                                                   nullptr, nullptr, nullptr));
+    }
+    ASSERT_TRUE(avid_inspect_stream_container(b8.data(), b8.size(), 32,
+                                              &has_header, &payload_offset, &packet_count));
+    ASSERT_FALSE(has_header);
+    ASSERT_EQ(payload_offset, 0u);
+    ASSERT_EQ(packet_count, 4u);
 
     ctx.log("Verified authoritative A05/Q11 8-byte wire contract across syndrome_packet_v1.yaml (v1.1.0) and packet_validator.h.");
     ctx.record().expected["wire_contract"] =

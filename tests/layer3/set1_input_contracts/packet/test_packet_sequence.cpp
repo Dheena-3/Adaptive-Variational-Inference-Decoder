@@ -62,6 +62,27 @@ int main(int argc, char **argv) {
     ctx.record().actual["seq_10_11_gap13_dup13_rollover"] = "10,11,rollover ACCEPT; gap 13 & dup 13 REJECT (both increment seq_gap_count)";
     ctx.record().actual["legit_seq12_after_rejected_999"] = ok_legit_12 ? "ACCEPT" : "REJECT (last_seq_id overwritten by rejected packet 999)";
 
+    /* Clean dropouts can bridge rollover; parity errors cannot extend that span. */
+    avid_packet_validator_t dropout_validator;
+    avid_validator_init(&dropout_validator);
+    const auto accept = [&](uint32_t seq, uint8_t flags) {
+        return avid_validate_packet(&dropout_validator, avid_pack_packet_u64(3, 5, seq, 2, flags), &pkt);
+    };
+    ASSERT_TRUE(accept(UINT32_MAX - 1, AVID_PKT_FLAG_VALID));
+    ASSERT_FALSE(accept(UINT32_MAX, 0));
+    ASSERT_FALSE(accept(0, 0));
+    ASSERT_FALSE(accept(1, AVID_PKT_FLAG_PARITY_ERR));
+    ASSERT_EQ(dropout_validator.last_seq_id, UINT32_MAX - 1);
+    ASSERT_EQ(pkt.seq_id, UINT32_MAX - 1);
+    ASSERT_FALSE(accept(2, AVID_PKT_FLAG_VALID));
+    ASSERT_TRUE(accept(1, AVID_PKT_FLAG_VALID));
+    ASSERT_EQ(pkt.seq_id, 1u);
+    ASSERT_FALSE(accept(4, AVID_PKT_FLAG_VALID)); // The accepted packet cleared the old span.
+    ASSERT_TRUE(accept(2, AVID_PKT_FLAG_VALID));
+    ASSERT_EQ(dropout_validator.invalid_flag_count, 3u);
+    ASSERT_EQ(dropout_validator.seq_gap_count, 2u);
+    ASSERT_EQ(dropout_validator.valid_count, 3u);
+
     if (!ok_legit_12) {
         ctx.record_failure("Rejected packet seq=999 mutated v->last_seq_id=999, causing legitimate next packet seq=12 to fail");
         return ctx.finalize(TestStatus::FAIL, "rejected_sequence_packet_mutates_validator_last_seq_id_and_lacks_duplicate_counter");
