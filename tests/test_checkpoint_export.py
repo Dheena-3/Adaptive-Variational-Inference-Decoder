@@ -109,3 +109,36 @@ def test_corrupted_checkpoint_rejected(tmp_path: Path) -> None:
     bad_file.write_bytes(b"BADMAGIC" + b"\x00" * 100)
     with pytest.raises(ValueError, match="Invalid checkpoint magic"):
         load_r2d2_checkpoint_bin(bad_file)
+
+
+@pytest.mark.parametrize(
+    ("offset", "replacement", "message"),
+    [
+        (8, b"\x03\x00\x00\x00", "Unsupported checkpoint version"),
+        (12, b"\x08\x00\x00\x00", "V2 checkpoint must have input_dim=82"),
+    ],
+)
+def test_v2_checkpoint_rejects_inconsistent_header(
+    tmp_path: Path, offset: int, replacement: bytes, message: str
+) -> None:
+    shipped = Path(__file__).resolve().parents[1] / "checkpoints/v2/r2d2_v2_trained.bin"
+    raw = shipped.read_bytes()
+    corrupted = tmp_path / "bad_header.bin"
+    corrupted.write_bytes(raw[:offset] + replacement + raw[offset + len(replacement):])
+
+    with pytest.raises(ValueError, match=message):
+        load_r2d2_checkpoint_bin(corrupted)
+
+
+@pytest.mark.parametrize(("input_dim", "schema_version"), [(8, 2), (82, 1)])
+def test_export_rejects_incompatible_schema(
+    tmp_path: Path, input_dim: int, schema_version: int
+) -> None:
+    net = R2D2Network(input_dim=input_dim, seed=1)
+    bin_path = tmp_path / "model.bin"
+    json_path = tmp_path / "model.json"
+
+    with pytest.raises(ValueError, match="Incompatible schema_version"):
+        export_r2d2_checkpoint(net, bin_path, json_path, schema_version=schema_version)
+    assert not bin_path.exists()
+    assert not json_path.exists()
