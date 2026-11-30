@@ -5,7 +5,7 @@
          true_theta_z(9 + 3) = 0.075; /* pair (4,5) */
          in_burst = true;
 +    } else if (std::strcmp(scenario, "alias_single_hot") == 0) {
-+        /* ADDED (analysis only): same syndrome histogram as correlated_noise, but the excess at 0x4 is a single-qubit fault Z3 */
++        /* ADDED (analysis only): 0.075 moved from pair (4,5) to Z3, both syndrome 0x4; NOT histogram-matched to correlated_noise (0x4 odd-parity rate 9.18% vs 9.84%) */
 +        true_theta_z(4) = 0.055;
 +        true_theta_z(3) = 0.075;
 +        in_burst = true;

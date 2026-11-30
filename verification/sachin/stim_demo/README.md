@@ -11,7 +11,6 @@ Run in this order (about 1 minute total):
   python3 run_b.py            # 8 scenarios x 4 windows x 40 seeds -> results_b.csv
   python3 run_trap.py         # same-histogram "alias trap" curve -> trap_curve.csv, Stim failure-count check
   python3 make_figs.py        # fig_trap_curve.png, fig_scenarios.png
-Then compile avid_stim_crosscheck.tex (needs the two PNGs).
 
 Files
   avid_model.py     code, 21 mechanisms (repo C++ check layout, asserted against NM_EVENT_SIGNATURES), exact DP

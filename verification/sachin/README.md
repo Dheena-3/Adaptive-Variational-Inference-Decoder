@@ -8,8 +8,10 @@ Prepared for the 21 Nov review. All checks are pinned to commit 54da68d (AVID_EP
 - COMMANDS.md: exact commands, seeds and scenario IDs
 
 ## Reproduce the round 208 case
-    git checkout 54da68d
-    python3 -I verification/sachin/testcase/one_round_case.py <repo> 208
+Run from the root of this checkout. The first command puts the pinned reference code in a separate folder, so this package stays in place.
+
+    git worktree add ../avid-54da68d 54da68d
+    python3 -I verification/sachin/testcase/one_round_case.py ../avid-54da68d 208
 
 Expected: packet 0x000000d000000104, s_x = 0x4, true error Z on qubit 3, BP reference (K=3) corrects qubit 3 in 17 cycles (68 ns), residual syndrome zero, logical error not scored. Output matches testcase/round208_output.json.
 
