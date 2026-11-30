@@ -60,5 +60,5 @@ invariants:
   - "s_X and s_Z MUST be generated and packed independently from H_X and H_Z; never copy one array into both."
   - "avid_pack_packet_u64_checked() rejects s_x > 15, s_z > 15, or non-zero reserved flag bits (flags & 0xF0)."
   - "Stream byte length MUST satisfy len > 0 and (len % 8) == 0; truncated or trailing bytes are rejected."
-  - "Rejected packets MUST NOT overwrite caller output structs, advance last_seq_id, or regress last_epoch_id."
-  - "Any sequence gap or duplicate (seq_id[t] != (seq_id[t-1] + 1) mod 2^32) or epoch regression (epoch_id[t] < epoch_id[t-1]) is rejected and counted."
+  - "Rejected packets MUST NOT overwrite caller output structs, advance last_seq_id, or regress last_epoch_id (clean monotonic VALID=0 readout-dropout packets record pending_dropout_span without adding to histograms)."
+  - "Any unaccounted sequence gap or duplicate (seq_id[t] matching neither (last_seq_id + 1) mod 2^32 nor, when pending_dropout_span > 0, (last_seq_id + 1 + pending_dropout_span) mod 2^32 after recorded clean VALID=0 dropouts) or epoch regression (epoch_id[t] < last_epoch_id) is rejected and counted."

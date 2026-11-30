@@ -12,12 +12,12 @@ triggers:
   - trigger_id: "F01_PACKET_FRAMING_OR_FLAGS_INVALID"
     condition: "stream byte_len == 0 or (byte_len % 8) != 0, VALID flag == 0, PARITY_ERR flag != 0, or reserved flag bits [7:4] != 0"
     transition: "NOMINAL_ADAPTIVE -> HOLD_LAST_GOOD_EPOCH"
-    action: "Reject malformed packet/stream without mutating validator state or output struct; increment invalid_flag_count."
+    action: "Reject packet/stream without mutating caller output struct (*out) or accepted stream state (has_seen_first, last_seq_id, last_epoch_id, valid_count); increment diagnostic counter invalid_flag_count, and for clean monotonic VALID=0 readout-dropout packets (PARITY_ERR==0, reserved==0, epoch_id >= last_epoch_id, seq_id == (last_seq_id + 1 + pending_dropout_span) mod 2^32) increment pending_dropout_span."
 
   - trigger_id: "F02_SEQUENCE_GAP_DUPLICATE_OR_EPOCH_REGRESS"
-    condition: "seq_id[t] != (seq_id[t-1] + 1) mod 2^32 or epoch_id[t] < epoch_id[t-1]"
+    condition: "epoch_id[t] < last_epoch_id, or seq_id[t] matches neither (last_seq_id + 1) mod 2^32 nor (when pending_dropout_span > 0) (last_seq_id + 1 + pending_dropout_span) mod 2^32"
     transition: "NOMINAL_ADAPTIVE -> HOLD_LAST_GOOD_EPOCH"
-    action: "Increment seq_gap_count / seq_dup_count / epoch_regress_count without advancing last_seq_id; require W_min >= 64 valid samples before estimator fit."
+    action: "Reject unaccounted sequence gaps, duplicates, and epoch regressions without mutating caller output struct or advancing last_seq_id/last_epoch_id; increment seq_gap_count / seq_dup_count / epoch_regress_count and require W_min >= 64 valid samples before estimator fit."
 
   - trigger_id: "F03_RING_BUFFER_OVERWRITE_STALE_WINDOW"
     condition: "DMA ingress slot full or oversized burst (> 64 packets)"
@@ -30,9 +30,9 @@ triggers:
     action: "Abort solver fit with converged=false, preserve model parameters, do NOT write shadow bank or assert COMMIT."
 
   - trigger_id: "F05_LLR_OUT_OF_RANGE"
-    condition: "Any proposed q78 LLR outside [26, 3072] or non-finite probability"
-    transition: "NOMINAL_ADAPTIVE -> HOLD_LAST_GOOD_EPOCH"
-    action: "Reject quantization bank update; retain active bank."
+    condition: "Any proposed q78 LLR outside [64, 12288] (0x0040..0x3000) or non-finite / out-of-(0, 0.5) probability"
+    transition: "NOMINAL_ADAPTIVE / HOLD_LAST_GOOD_EPOCH -> STATIC_DEFAULT_FALLBACK"
+    action: "Reject corrupted candidate quantization bank; select calibrated static prior LLRs (0x0468, p0=0.012) and assert COMMIT (out_should_commit=true) to restore safe static weights."
 
   - trigger_id: "F06_ARM_DEADLINE_OVERRUN"
     condition: "Adaptation cycle wall time > target_period_us (10,000 us)"

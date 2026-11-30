@@ -90,7 +90,7 @@ int main(int argc, char **argv) {
     avid_packet_validator_t val{};
     avid_validator_init(&val);
     avid_syndrome_packet_t out_hdr{};
-    /* Legacy 0xAAEC0002 header bytes [0..7] have flags=0xEC (reserved bits 0xE0 set & VALID=0) and MUST be rejected */
+    /* Legacy 0xAAEC0002 header bytes [0..7] (02 00 ec aa ...) have byte[1] flags=0x00 (VALID=0) and MUST be rejected */
     bool legacy_hdr_accepted = avid_validate_packet_bytes(&val, yaml_bytes.data(), 8u, &out_hdr);
     ASSERT_FALSE(legacy_hdr_accepted);
     ASSERT_EQ(val.invalid_flag_count, 1ULL);
