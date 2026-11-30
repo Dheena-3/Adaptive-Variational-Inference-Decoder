@@ -100,3 +100,20 @@ def test_obs06_no_ground_truth_leakage() -> None:
     leaky_payload["true_theta_z"] = theta_true_2
     with pytest.raises(ValueError, match="Ground-truth leakage blocked"):
         ObservationBuilder().build_from_posterior_and_syndromes(leaky_payload)
+
+
+def test_obs_v2_contract_bounds_mean_logvar_and_telemetry() -> None:
+    """Verify V2 contract limits: mean in [0, 0.49], logvar in [-18.5, 0.0], index 78 in [0, 5], other telemetry in [0, 1]."""
+    valid = np.zeros(OBS_V2_DIM, dtype=np.float64)
+    valid[0:21] = 0.49
+    valid[21:42] = -18.45  # inside [-18.5, 0.0]
+    valid[42] = 1.0
+    valid[58] = 1.0
+    valid[74:82] = [1.0, 1.0, 1.0, 1.0, 5.0, 1.0, 1.0, 1.0]
+    validate_observation_v2(valid, strict_probabilities=True)
+
+    for idx, bad_val in [(0, 0.495), (21, -18.6), (21, 0.1), (74, 1.5), (78, 5.5), (81, 1.2)]:
+        corrupted = valid.copy()
+        corrupted[idx] = bad_val
+        with pytest.raises(ValueError):
+            validate_observation_v2(corrupted, strict_probabilities=True)

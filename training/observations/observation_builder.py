@@ -88,7 +88,9 @@ class ObservationBuilder:
         mat_mean_7x3 = vector21_to_matrix7x3(raw_mean)
         vec_mean_21 = matrix7x3_to_vector21(mat_mean_7x3)
 
-        log_var_21 = variance_to_log_uncertainty(raw_var, eps=POSTERIOR_VAR_EPS)
+        log_var_21 = np.clip(
+            variance_to_log_uncertainty(raw_var, eps=POSTERIOR_VAR_EPS), -18.5, 0.0
+        )
         mat_logvar_7x3 = vector21_to_matrix7x3(log_var_21)
         vec_logvar_21 = matrix7x3_to_vector21(mat_logvar_7x3)
 
@@ -166,7 +168,7 @@ class ObservationBuilder:
                 float(np.clip(stats_z["density"], 0.0, 1.0)),
                 float(np.clip(stats_x["adjacent_coactivation"], 0.0, 1.0)),
                 float(np.clip(stats_z["adjacent_coactivation"], 0.0, 1.0)),
-                float(max(0.0, innovation_l2)),
+                float(np.clip(innovation_l2, 0.0, 5.0)),
                 burst_score,
                 estimator_residual,
                 age_norm,

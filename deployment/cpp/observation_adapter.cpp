@@ -22,16 +22,15 @@ bool validate_observation_v2(
     }
 
     for (int i = 0; i < 21; ++i) {
-        if (obs82[i] < -1e-9 || obs82[i] > 0.50 + 1e-9) {
-            if (err_msg) *err_msg = "Posterior mean out of bounds [0, 0.50] at index " + std::to_string(i);
+        if (obs82[i] < -1e-9 || obs82[i] > 0.49 + 1e-9) {
+            if (err_msg) *err_msg = "Posterior mean out of bounds [0, 0.49] at index " + std::to_string(i);
             return false;
         }
     }
 
-    const double min_logvar = std::log(R2D2_POSTERIOR_VAR_EPS) - 1e-6;
     for (int i = 21; i < 42; ++i) {
-        if (obs82[i] < min_logvar || obs82[i] > 2.0) {
-            if (err_msg) *err_msg = "Posterior log-variance out of bounds at index " + std::to_string(i);
+        if (obs82[i] < -18.5 - 1e-6 || obs82[i] > 0.0 + 1e-6) {
+            if (err_msg) *err_msg = "Posterior log-variance out of bounds [-18.5, 0.0] at index " + std::to_string(i);
             return false;
         }
     }
@@ -58,8 +57,13 @@ bool validate_observation_v2(
     }
 
     for (int i = 74; i < 82; ++i) {
+        const double max_telem = (i == 78) ? 5.0 : 1.0;
         if (obs82[i] < -1e-9) {
             if (err_msg) *err_msg = "Negative telemetry feature at index " + std::to_string(i);
+            return false;
+        }
+        if (obs82[i] > max_telem + 1e-9) {
+            if (err_msg) *err_msg = "Telemetry feature exceeds upper bound at index " + std::to_string(i);
             return false;
         }
     }
@@ -83,7 +87,8 @@ bool serialize_layer3_to_observation_v2(
             return false;
         }
         out_obs82[i] = std::max(0.0, std::min(0.49, input.posterior_mean_21[i]));
-        out_obs82[21 + i] = std::log(input.posterior_var_21[i] + R2D2_POSTERIOR_VAR_EPS);
+        out_obs82[21 + i] = std::max(
+            -18.5, std::min(0.0, std::log(input.posterior_var_21[i] + R2D2_POSTERIOR_VAR_EPS)));
     }
 
     for (int s = 0; s < 16; ++s) {
@@ -95,7 +100,7 @@ bool serialize_layer3_to_observation_v2(
     out_obs82[75] = std::max(0.0, std::min(1.0, input.syndrome_density_z));
     out_obs82[76] = std::max(0.0, std::min(1.0, input.adjacent_coactivation_x));
     out_obs82[77] = std::max(0.0, std::min(1.0, input.adjacent_coactivation_z));
-    out_obs82[78] = std::max(0.0, input.posterior_innovation_l2);
+    out_obs82[78] = std::max(0.0, std::min(5.0, input.posterior_innovation_l2));
     out_obs82[79] = std::max(0.0, std::min(1.0, input.burst_score));
     out_obs82[80] = std::max(0.0, std::min(1.0, input.estimator_residual_tvd));
     out_obs82[81] = std::max(0.0, std::min(1.0, input.decoder_config_age_norm));

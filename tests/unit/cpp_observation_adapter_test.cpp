@@ -47,11 +47,15 @@ int main() {
         const char* message;
     };
     const InvalidFeature invalid_features[] = {
+        {20, 0.495, "Posterior mean"},
         {20, 0.6, "Posterior mean"},
         {41, -20.0, "Posterior log-variance"},
+        {41, 0.1, "Posterior log-variance"},
         {42, -0.1, "Negative syndrome histogram"},
         {45, 0.8, "X syndrome histogram"},
         {73, 0.8, "Z syndrome histogram"},
+        {74, 1.2, "Telemetry feature exceeds upper bound"},
+        {78, 5.5, "Telemetry feature exceeds upper bound"},
         {81, -0.1, "Negative telemetry"},
         {81, std::numeric_limits<double>::infinity(), "Non-finite value"},
     };

@@ -82,16 +82,15 @@ def validate_observation_v2(
 
     if strict_probabilities:
         post_mean = arr[SLICE_POSTERIOR_MEAN]
-        if np.any(post_mean < -1e-9) or np.any(post_mean > 0.50 + 1e-9):
+        if np.any(post_mean < -1e-9) or np.any(post_mean > 0.49 + 1e-9):
             raise ValueError(
-                f"Posterior means out of physical bounds [0, 0.50]: min={post_mean.min()}, max={post_mean.max()}"
+                f"Posterior means out of physical bounds [0, 0.49]: min={post_mean.min()}, max={post_mean.max()}"
             )
 
         post_logvar = arr[SLICE_POSTERIOR_LOG_VAR]
-        min_logvar = float(np.log(POSTERIOR_VAR_EPS)) - 1e-6
-        if np.any(post_logvar < min_logvar) or np.any(post_logvar > 2.0):
+        if np.any(post_logvar < -18.5 - 1e-6) or np.any(post_logvar > 0.0 + 1e-6):
             raise ValueError(
-                f"Posterior log-variance out of bounds [{min_logvar:.2f}, 2.0]: min={post_logvar.min()}, max={post_logvar.max()}"
+                f"Posterior log-variance out of bounds [-18.5, 0.0]: min={post_logvar.min()}, max={post_logvar.max()}"
             )
 
         hist_x = arr[SLICE_HIST_X]
@@ -104,7 +103,8 @@ def validate_observation_v2(
             raise ValueError(f"Z syndrome histogram sum {float(np.sum(hist_z)):.6f} != 1.0")
 
         telem = arr[SLICE_TELEMETRY]
-        if np.any(telem < -1e-9):
-            raise ValueError("Telemetry features must be non-negative")
+        telem_max = np.array([1.0, 1.0, 1.0, 1.0, 5.0, 1.0, 1.0, 1.0], dtype=np.float64)
+        if np.any(telem < -1e-9) or np.any(telem > telem_max + 1e-9):
+            raise ValueError("Telemetry features out of contract bounds")
 
     return arr
