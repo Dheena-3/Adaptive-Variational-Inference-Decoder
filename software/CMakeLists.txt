@@ -25,6 +25,7 @@ set(AVID_CORE_SOURCES
     src/custom_engine/cycle_accurate_bp_engine.cpp
     ${CMAKE_SOURCE_DIR}/../deployment/cpp/model_loader.cpp
     ${CMAKE_SOURCE_DIR}/../deployment/cpp/r2d2_runtime.cpp
+    ${CMAKE_SOURCE_DIR}/../deployment/cpp/observation_adapter.cpp
 )
 
 add_executable(avid_daemon

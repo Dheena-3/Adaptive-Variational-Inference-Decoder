@@ -72,6 +72,10 @@ public:
 
     void compute_gradient_from_histogram(const uint32_t hist[NM_N_STATES]);
 
+    /** Compute local diagonal Laplace/Fisher posterior variance in theta space for V2 82-D uncertainty. */
+    void compute_posterior_variance_diag(uint32_t effective_rounds,
+                                         double out_var_21[NM_N_PARAMS]);
+
     static void compute_orbit_probabilities(const ParamVec &theta, bool basis_z, double orbit_probs[NM_N_ORBITS]);
 
     double compute_orbit_rmse(const ParamVec &true_theta) const;

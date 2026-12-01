@@ -8,6 +8,8 @@ import subprocess
 def test_layer3_cpp_ip_op_suite() -> None:
     repo_root = Path(__file__).resolve().parents[1]
     build_dir = repo_root / "software" / "build_layer3"
+    if not (build_dir / "avid_daemon").exists():
+        build_dir = repo_root / "software" / "build_native"
     assert (build_dir / "test_baseline_suite").exists()
     assert (build_dir / "avid_daemon").exists()
 

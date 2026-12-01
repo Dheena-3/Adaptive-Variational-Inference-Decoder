@@ -103,7 +103,10 @@ for rel in rtl_files:
         rtl_hashes[rel] = hashlib.sha256(f.read()).hexdigest()
 
 cxx_ver = subprocess.check_output(["g++", "--version"], text=True).splitlines()[0]
-git_commit = subprocess.check_output(["git", "-C", repo_root, "rev-parse", "HEAD"], text=True).strip()
+try:
+    git_commit = subprocess.check_output(["git", "-C", repo_root, "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
+except Exception:
+    git_commit = "unknown"
 
 prov = {
     "simulator_mode": "${BUILD_MODE}",

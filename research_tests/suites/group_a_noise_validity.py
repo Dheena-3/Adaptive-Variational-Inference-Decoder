@@ -12,10 +12,14 @@ import numpy as np
 
 THIS_DIR = Path(__file__).resolve().parent
 RESEARCH_ROOT = THIS_DIR.parent
-VAL_ROOT = Path(os.environ.get("AVID_LAYERS_ROOT", str(RESEARCH_ROOT.parent))).resolve()
+if str(RESEARCH_ROOT) not in sys.path:
+    sys.path.insert(0, str(RESEARCH_ROOT))
+
+from common.paths import layer_root, resolve_layers_root
+VAL_ROOT = resolve_layers_root()
 
 # Import Layer 1 in isolated module order, plus Layer 2/3 for OOD closed-loop A5 check
-for p in (VAL_ROOT / "layer1", VAL_ROOT / "layer3", VAL_ROOT / "layer2", RESEARCH_ROOT):
+for p in (layer_root("layer1"), layer_root("layer3"), layer_root("layer2"), RESEARCH_ROOT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
@@ -124,7 +128,7 @@ def _sample_ood_trajectory(ood_name: str, seed: int, num_epochs: int = 14) -> Di
 
 
 def run_group_a_suite(out_json_dir: Path | None = None) -> Dict[str, Any]:
-    l1_root = VAL_ROOT / "layer1"
+    l1_root = layer_root("layer1")
     pd_reg = PDRegistry(l1_root / "configs" / "noise_framework" / "pd_profiles_16.yaml")
 
     # -------------------------------------------------------------------------
@@ -286,7 +290,7 @@ def run_group_a_suite(out_json_dir: Path | None = None) -> Dict[str, Any]:
     # -------------------------------------------------------------------------
     # A5: Out-of-Distribution (OOD) unseen combinations with paired 95% CIs
     # -------------------------------------------------------------------------
-    v2_bin = VAL_ROOT / "layer2" / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
+    v2_bin = layer_root("layer2") / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
     v2_net, _ = load_r2d2_checkpoint_bin(v2_bin, expected_version=2)
 
     ood_families = (

@@ -25,10 +25,11 @@ import numpy as np
 
 THIS_DIR = Path(__file__).resolve().parent
 RESEARCH_ROOT = THIS_DIR.parent
-VAL_ROOT = Path(os.environ.get("AVID_LAYERS_ROOT", str(RESEARCH_ROOT.parent))).resolve()
-
 if str(RESEARCH_ROOT) not in sys.path:
     sys.path.insert(0, str(RESEARCH_ROOT))
+
+from common.paths import layer_root, resolve_layers_root
+VAL_ROOT = resolve_layers_root()
 
 from common.plot_style import PALETTE, apply_publication_style, save_pub_figure
 import matplotlib.pyplot as plt
@@ -630,17 +631,17 @@ def generate_all_plots_and_report(results_root: Path | None = None) -> Dict[str,
     # =========================================================================
     # Build Master Provenance & Summary JSON + Markdown Report
     # =========================================================================
-    ckpt_v2 = VAL_ROOT / "layer2" / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
+    ckpt_v2 = layer_root("layer2") / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
     ckpt_sha = hashlib.sha256(ckpt_v2.read_bytes()).hexdigest() if ckpt_v2.is_file() else "missing"
 
     master_summary = {
         "suite": "AVID_Minimum_Publication_Gate_and_Checklist_Remediation",
         "provenance": {
-            "layer1_commit": _git_head(VAL_ROOT / "layer1"),
-            "layer2_commit": _git_head(VAL_ROOT / "layer2"),
-            "layer3_commit": _git_head(VAL_ROOT / "layer3"),
-            "layer4_commit": _git_head(VAL_ROOT / "layer4"),
-            "layer5_commit": _git_head(VAL_ROOT / "layer5"),
+            "layer1_commit": _git_head(layer_root("layer1")),
+            "layer2_commit": _git_head(layer_root("layer2")),
+            "layer3_commit": _git_head(layer_root("layer3")),
+            "layer4_commit": _git_head(layer_root("layer4")),
+            "layer5_commit": _git_head(layer_root("layer5")),
             "r2d2_v2_checkpoint_sha256": ckpt_sha,
             "rtl_simulator": ge["simulator"],
             "total_verilator_rtl_cycles": int(ge["total_verilator_rtl_cycles"] + gf["total_verilator_rtl_cycles"]),

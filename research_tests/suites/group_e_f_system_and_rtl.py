@@ -33,9 +33,13 @@ import numpy as np
 
 THIS_DIR = Path(__file__).resolve().parent
 RESEARCH_ROOT = THIS_DIR.parent
-VAL_ROOT = Path(os.environ.get("AVID_LAYERS_ROOT", str(RESEARCH_ROOT.parent))).resolve()
+if str(RESEARCH_ROOT) not in sys.path:
+    sys.path.insert(0, str(RESEARCH_ROOT))
 
-for p in (VAL_ROOT / "layer3", VAL_ROOT / "layer2", RESEARCH_ROOT):
+from common.paths import layer_root, resolve_layers_root
+VAL_ROOT = resolve_layers_root()
+
+for p in (layer_root("layer3"), layer_root("layer2"), RESEARCH_ROOT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
@@ -79,7 +83,7 @@ def ensure_native_binaries(build_dir: Path, force_rebuild: bool = False) -> Tupl
     env = _augmented_env()
 
     # 1) Layer 2 C++17 R2D2 V2 runtime binary
-    l2_root = VAL_ROOT / "layer2"
+    l2_root = layer_root("layer2")
     l2_bin = build_dir / "cpp_layer2_parity_runner"
     l2_srcs = [
         l2_root / "tests" / "parity" / "cpp_layer2_parity_runner.cpp",
@@ -99,7 +103,7 @@ def ensure_native_binaries(build_dir: Path, force_rebuild: bool = False) -> Tupl
         subprocess.run(cmd_l2, check=True, env=env)
 
     # 2) Layer 5 Native Verilator RTL runner (`aa_qec_top.sv` + bound SVA)
-    l5_root = VAL_ROOT / "layer5"
+    l5_root = layer_root("layer5")
     obj_dir = build_dir / "obj_group_e"
     rtl_bin = obj_dir / "group_e_rtl_runner"
     cpp_tb = THIS_DIR / "group_e_rtl_and_dualloop_cpp.cpp"
@@ -500,7 +504,7 @@ def run_group_e_and_f_suite(out_json_dir: Optional[Path] = None) -> Dict[str, An
     )
     group_e_res = json.loads(group_e_json.read_text(encoding="utf-8"))
 
-    ckpt_path = VAL_ROOT / "layer2" / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
+    ckpt_path = layer_root("layer2") / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
     net_v2, _ = load_r2d2_checkpoint_bin(ckpt_path, expected_version=2)
 
     STATIC_W = [0x0232] * 9
@@ -1283,7 +1287,7 @@ def run_checklist_bm3_bm4_only(
     json_dir: Path, net_v2: Optional[R2D2Network] = None
 ) -> Dict[str, Any]:
     if net_v2 is None:
-        ckpt_path = VAL_ROOT / "layer2" / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
+        ckpt_path = layer_root("layer2") / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
         net_v2, _ = load_r2d2_checkpoint_bin(ckpt_path, expected_version=2)
 
     # -------------------------------------------------------------------------
@@ -1308,7 +1312,7 @@ def run_checklist_bm3_bm4_only(
 
     # Measure compiled C++17 R2D2 V2 deployment latency (`--bench-latency`, 5,000 steps)
     _, l2_bin_bm4 = ensure_native_binaries(RESEARCH_ROOT / "build_rtl", force_rebuild=False)
-    ckpt_bm4 = VAL_ROOT / "layer2" / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
+    ckpt_bm4 = layer_root("layer2") / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
     bench_in = RESEARCH_ROOT / "build_rtl" / "bm4_bench_in.csv"
     bench_out = RESEARCH_ROOT / "build_rtl" / "bm4_bench_out.csv"
     dummy_pkt = est_bm4_shared.step_from_histograms(np.eye(16)[0], np.eye(16)[0], 256, 256)

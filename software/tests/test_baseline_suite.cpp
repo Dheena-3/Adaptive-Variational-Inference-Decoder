@@ -154,8 +154,63 @@ static void test_fast_burst_detector_16round() {
 }
 
 static void test_trained_r2d2_checkpoint_and_actions() {
-    AvidR2D2LSTMController ctrl;
+    /* 1. Active Layer 3 -> Layer 2 V2 (82-D) Runtime Check */
+    AvidR2D2LSTMController ctrl_v2(false);
+    assert(ctrl_v2.is_checkpoint_loaded());
+    assert(ctrl_v2.used_v2_controller());
+    assert(ctrl_v2.runtime_model_version() == 2);
+    assert(ctrl_v2.observation_dimension() == 82);
+    assert(ctrl_v2.checkpoint_fingerprint().size() == 64u);
+
+    /* Reject V1 checkpoint when V2 controller is active */
+    std::string reject_err;
+    if (ctrl_v2.load_checkpoint("checkpoints/r2d2_v1_trained.bin", &reject_err)) {
+        std::fprintf(stderr, "[FAIL] V2 controller unexpectedly accepted V1 checkpoint\n");
+        std::abort();
+    }
+
+    const uint32_t calm_hx[16]  = {230, 5, 4, 1, 5, 0, 1, 0, 4, 0, 0, 0, 4, 0, 0, 2};
+    const uint32_t burst_hx[16] = {155, 8, 8, 22, 8, 2, 18, 2, 8, 2, 3, 2, 12, 2, 2, 2};
+    const uint32_t calm_hz[16]  = {240, 4, 4, 0, 4, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0};
+    double th_calm[21];
+    double th_burst[21];
+    double var_21[21];
+    for (int i = 0; i < 21; ++i) {
+        th_calm[i] = (i < 9) ? 0.012 : 0.004;
+        th_burst[i] = (i < 9) ? 0.025 : 0.012;
+        var_21[i] = 1.0e-4;
+    }
+    th_burst[4] = 0.065;
+    th_burst[5] = 0.055;
+    th_burst[9 + 3] = 0.095;
+
+    double obs_calm[82] = {0.0};
+    double obs_burst[82] = {0.0};
+    if (!ctrl_v2.extract_causal_observation_v2(calm_hx, calm_hz, 256u, th_calm, var_21, 0.01, 0.03, obs_calm)) {
+        std::fprintf(stderr, "[FAIL] extract_causal_observation_v2 failed (calm)\n");
+        std::abort();
+    }
+    const AvidR2D2ControlDecision dec_calm = ctrl_v2.step_from_observation_v2(obs_calm);
+    if (!dec_calm.valid_observation || dec_calm.observation_dim != 82) {
+        std::fprintf(stderr, "[FAIL] V2 calm step invalid\n");
+        std::abort();
+    }
+    if (!ctrl_v2.extract_causal_observation_v2(burst_hx, calm_hz, 256u, th_burst, var_21, 0.04, 0.80, obs_burst)) {
+        std::fprintf(stderr, "[FAIL] extract_causal_observation_v2 failed (burst)\n");
+        std::abort();
+    }
+    const AvidR2D2ControlDecision dec_burst = ctrl_v2.step_from_observation_v2(obs_burst);
+    if (!dec_burst.valid_observation || dec_burst.bp_iterations < 3u || dec_burst.bp_iterations > 5u) {
+        std::fprintf(stderr, "[FAIL] V2 burst step invalid\n");
+        std::abort();
+    }
+
+    /* 2. Frozen V1 (8-D) compatibility regression */
+    AvidR2D2LSTMController ctrl(true);
     assert(ctrl.is_checkpoint_loaded());
+    assert(!ctrl.used_v2_controller());
+    assert(ctrl.runtime_model_version() == 1);
+    assert(ctrl.observation_dimension() == 8);
 
     const double regime_features[6][8] = {
         /* a0: calm stationary independent */
@@ -185,7 +240,8 @@ static void test_trained_r2d2_checkpoint_and_actions() {
     }
     assert(actions_seen.size() >= 4u);
     assert(k_seen.size() >= 2u);
-    printf("[PASS] C++ Trained R2D2 Checkpoint Loaded (%zu distinct actions across regimes)\n",
+    printf("[PASS] C++ Trained R2D2 V2 (82-D, %s...) + V1 Compat Loaded (%zu distinct V1 actions)\n",
+           ctrl_v2.checkpoint_fingerprint().substr(0, 12).c_str(),
            actions_seen.size());
 }
 

@@ -10,16 +10,23 @@ import subprocess
 
 
 def _ensure_tb_binary(repo_root: Path, tmp_path: Path) -> Path:
-    prebuilt = repo_root / "firmware" / "build_layer5" / "standalone_rtl_tb"
-    if prebuilt.exists():
-        return prebuilt
+    for prebuilt in (
+        repo_root / "emulator" / "verilator" / "models" / "standalone_rtl_tb",
+        repo_root / "firmware" / "build_layer5" / "standalone_rtl_tb",
+    ):
+        if prebuilt.exists():
+            return prebuilt
 
     extra = [
         str(Path.home() / ".local" / "bin"),
         str(Path.home() / ".local" / "verilator" / "bin"),
+        str(Path.home() / ".local" / "avid-toolchains" / "usr" / "bin"),
     ]
     vlt = shutil.which("verilator", path=os.pathsep.join(extra + [os.environ.get("PATH", "")]))
-    assert vlt is not None, "Missing prebuilt standalone_rtl_tb and native verilator"
+    if vlt is None:
+        fallback_tb = repo_root / "emulator" / "verilator" / "models" / "standalone_rtl_tb"
+        assert fallback_tb.exists(), "Missing prebuilt standalone_rtl_tb and native verilator"
+        return fallback_tb
 
     obj_dir = tmp_path / "obj_tb"
     cmd = [

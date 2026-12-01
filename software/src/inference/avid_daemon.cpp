@@ -87,6 +87,30 @@ static uint32_t compute_crc32_bytes(const void *data, size_t len) {
     return ~crc;
 }
 
+static uint32_t checksum_q78_pair(const int16_t bank_x[9], const int16_t bank_z[9]) {
+    int16_t merged[18];
+    std::memcpy(merged, bank_x, sizeof(int16_t) * 9u);
+    std::memcpy(merged + 9, bank_z, sizeof(int16_t) * 9u);
+    return compute_crc32_bytes(merged, sizeof(merged));
+}
+
+static double compute_hist_tvd(NoiseModel &m, const uint32_t hist[16]) {
+    m.compute_joint_distribution();
+    double total = 0.0;
+    for (int s = 0; s < 16; ++s) {
+        total += static_cast<double>(hist[s]);
+    }
+    if (total <= 0.0) {
+        return 0.0;
+    }
+    double l1 = 0.0;
+    for (int s = 0; s < 16; ++s) {
+        const double emp = static_cast<double>(hist[s]) / total;
+        l1 += std::abs(m.joint_probs()(s) - emp);
+    }
+    return std::clamp(0.5 * l1, 0.0, 1.0);
+}
+
 static bool load_persisted_state(const char *path, AvidPersistedStateV1 *out) {
     if (!path || !path[0] || !out) return false;
     FILE *fp = std::fopen(path, "rb");
@@ -612,6 +636,10 @@ int main(int argc, char *argv[]) {
     std::string config_yaml_str;
     std::string state_in_str;
     std::string state_out_str;
+    std::string trace_out_str;
+    std::string calibration_mode_str = "auto";
+    int         controller_model_ver = 2;
+    int         calibration_shots    = 0;
     uint32_t    osd_mode            = 1u;
     uint64_t    seed                = 42ULL;
     int         total_rounds        = 1024;
@@ -796,6 +824,44 @@ int main(int argc, char *argv[]) {
                 return 2;
             }
             hal_timeout_ms = static_cast<uint32_t>(v);
+        } else if (std::strcmp(argv[i], "--controller-model-version") == 0) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "[avid_daemon] Missing value for --controller-model-version\n");
+                return 2;
+            }
+            long long v = 0;
+            if (!parse_strict_i64(argv[++i], &v) || (v != 1 && v != 2)) {
+                std::fprintf(stderr, "[avid_daemon] Invalid --controller-model-version (expected 1 or 2)\n");
+                return 2;
+            }
+            controller_model_ver = static_cast<int>(v);
+        } else if (std::strcmp(argv[i], "--calibration-shots") == 0) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "[avid_daemon] Missing value for --calibration-shots\n");
+                return 2;
+            }
+            long long v = 0;
+            if (!parse_strict_i64(argv[++i], &v) || v < 0 || v > 100000) {
+                std::fprintf(stderr, "[avid_daemon] Invalid --calibration-shots value\n");
+                return 2;
+            }
+            calibration_shots = static_cast<int>(v);
+        } else if (std::strcmp(argv[i], "--calibration-mode") == 0) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "[avid_daemon] Missing value for --calibration-mode\n");
+                return 2;
+            }
+            calibration_mode_str = argv[++i];
+            if (calibration_mode_str != "auto" && calibration_mode_str != "on" && calibration_mode_str != "off") {
+                std::fprintf(stderr, "[avid_daemon] Invalid --calibration-mode (expected auto|on|off)\n");
+                return 2;
+            }
+        } else if (std::strcmp(argv[i], "--trace-out") == 0) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "[avid_daemon] Missing value for --trace-out\n");
+                return 2;
+            }
+            trace_out_str = argv[++i];
         } else {
             std::fprintf(stderr, "[avid_daemon] Unknown CLI argument: %s\n", argv[i]);
             return 2;
@@ -851,6 +917,7 @@ int main(int argc, char *argv[]) {
     g_model_z.init(0.012, 0.004);
     g_model_x.set_basis_z(true);
     g_model_x.init(0.005, 0.002);
+    g_r2d2.set_v1_compat(controller_model_ver == 1);
     g_r2d2.reset_All();
     if (checkpoint_path && checkpoint_path[0] != '\0') {
         std::string err_msg;
@@ -859,9 +926,17 @@ int main(int argc, char *argv[]) {
                          checkpoint_path, err_msg.c_str());
             return 2;
         }
-    } else if (std::strcmp(controller_mode, "avid_r2d2") == 0 && !single_shot_test) {
+    } else if (std::strcmp(controller_mode, "avid_r2d2") == 0 && !g_r2d2.is_checkpoint_loaded() && !single_shot_test) {
         std::fprintf(stderr, "[avid_daemon] FATAL: controller_mode=avid_r2d2 requires a valid R2D2 checkpoint.\n");
         return 2;
+    }
+    if (g_r2d2.is_checkpoint_loaded()) {
+        std::fprintf(stderr,
+                     "[avid_daemon] Controller=R2D2-V%d obs_dim=%d ckpt=%s sha256=%s\n",
+                     g_r2d2.runtime_model_version(),
+                     g_r2d2.observation_dimension(),
+                     g_r2d2.checkpoint_path().c_str(),
+                     g_r2d2.checkpoint_fingerprint().c_str());
     }
 
     if (avid_hal_open(&g_hal, backend, socket_path, WRD_BASE_ADDR) < 0) {
@@ -930,6 +1005,64 @@ int main(int argc, char *argv[]) {
     int16_t init_q78_x[9], init_q78_z[9];
     g_model_x.to_q7_8_llr(init_q78_x);
     g_model_z.to_q7_8_llr(init_q78_z);
+
+    /* Isolated Bridge 4 pre-evaluation calibration pass (never touches evaluation RNG or held-out stream) */
+    const bool cal_enabled = (calibration_mode_str == "on") ||
+                             (calibration_mode_str == "auto" && calibration_shots > 0);
+    std::string cal_id = "cal_none";
+    std::string cal_status = cal_enabled ? "incomplete" : "off";
+    std::string cal_input_hash = "00000000";
+    double cal_elapsed_us = 0.0;
+    int cal_shots_used = 0;
+    if (cal_enabled && calibration_shots > 0 &&
+        std::strcmp(controller_mode, "static") != 0 &&
+        std::strcmp(controller_mode, "tuned_static") != 0) {
+        avid_stage_profiler_t cal_prof;
+        avid_profiler_init(&cal_prof, "bridge4_calibration", slow_deadline_us);
+        avid_profiler_begin(&cal_prof);
+        uint32_t cal_hx[16] = {0};
+        uint32_t cal_hz[16] = {0};
+        uint64_t cal_rng = (seed ^ 0xA5A55A5A3C3C6969ULL) | 1ULL;
+        NoiseModel::ParamVec cal_tz;
+        NoiseModel::ParamVec cal_tx;
+        bool cal_b = false;
+        double cal_s3 = 0.0, cal_pm = 0.0;
+        populate_ground_truth_theta(scenario, 0u, total_rounds, window_rounds, cal_tz, cal_tx, &cal_b, &cal_s3, &cal_pm);
+        for (int cr = 0; cr < calibration_shots; ++cr) {
+            uint16_t ez = 0, ex = 0;
+            for (int q = 0; q < 9; ++q) {
+                if (rand_uniform01(&cal_rng) < cal_tz(q)) ez ^= static_cast<uint16_t>(1u << q);
+                if (rand_uniform01(&cal_rng) < cal_tx(q)) ex ^= static_cast<uint16_t>(1u << q);
+            }
+            for (int k = 0; k < 12; ++k) {
+                if (rand_uniform01(&cal_rng) < cal_tz(9 + k)) {
+                    ez ^= static_cast<uint16_t>((1u << NM_CROSSTALK_PAIRS[k].i) | (1u << NM_CROSSTALK_PAIRS[k].j));
+                }
+                if (rand_uniform01(&cal_rng) < cal_tx(9 + k)) {
+                    ex ^= static_cast<uint16_t>((1u << NM_CROSSTALK_PAIRS[k].i) | (1u << NM_CROSSTALK_PAIRS[k].j));
+                }
+            }
+            uint8_t csx = compute_sx_d3(ez);
+            uint8_t csz = compute_sz_d3(ex);
+            cal_hx[csx & 0xFu]++;
+            cal_hz[csz & 0xFu]++;
+        }
+        g_solver.fit_histogram(g_model_z, cal_hx, lbfgs_max_iters, nullptr);
+        g_solver.fit_histogram(g_model_x, cal_hz, std::min(12, lbfgs_max_iters), nullptr);
+        g_model_z.prior_theta_ = g_model_z.theta_;
+        g_model_x.prior_theta_ = g_model_x.theta_;
+        g_model_z.to_pair_projected_q7_8_llr(init_q78_z, nullptr, 1.0);
+        g_model_x.to_pair_projected_q7_8_llr(init_q78_x, nullptr, 1.0);
+        avid_profiler_end(&cal_prof);
+        cal_elapsed_us = cal_prof.last_elapsed_us;
+        cal_shots_used = calibration_shots;
+        cal_status = "success";
+        uint32_t cal_crc = compute_crc32_bytes(cal_hx, sizeof(cal_hx));
+        char hash_buf[16];
+        std::snprintf(hash_buf, sizeof(hash_buf), "%08x", cal_crc);
+        cal_input_hash = hash_buf;
+        cal_id = "cal_s" + std::to_string(seed) + "_n" + std::to_string(calibration_shots);
+    }
     bool state_in_loaded   = false;
     bool state_in_rejected = false;
     if (!state_in_str.empty()) {
@@ -963,6 +1096,10 @@ int main(int argc, char *argv[]) {
     uint32_t initial_boot_commits = 1u;
     uint32_t adaptive_epoch_commits = 0u;
     uint32_t reset_cleared_commits = 0u;
+    uint32_t commit_request_count = 1u;
+    uint32_t commit_ack_count = 0u;
+    const uint32_t active_bank_checksum_boot_before = checksum_q78_pair(last_committed_q78_x, last_committed_q78_z);
+    uint32_t active_bank_checksum_after = active_bank_checksum_boot_before;
     uint32_t active_k_iters = initial_k_iters;
     avid_hal_set_bp_iterations(&g_hal, active_k_iters, &last_cycle);
 
@@ -971,6 +1108,18 @@ int main(int argc, char *argv[]) {
         if (stim_fp) std::fclose(stim_fp);
         avid_hal_close(&g_hal);
         return 1;
+    }
+    commit_ack_count = 1u;
+    active_bank_checksum_after = checksum_q78_pair(init_q78_x, init_q78_z);
+
+    FILE *trace_fp = nullptr;
+    if (!trace_out_str.empty()) {
+        trace_fp = std::fopen(trace_out_str.c_str(), "w");
+    }
+    double last_res_tvd = 0.0;
+    double last_post_var_21[21];
+    for (int i = 0; i < 21; ++i) {
+        last_post_var_21[i] = 1.0e-4;
     }
 
     uint32_t hist_x[16] = {0};
@@ -1308,6 +1457,8 @@ int main(int argc, char *argv[]) {
                     ((new_triggers > 0u && density_jump >= 0.05) ? 0.25 : 0.0),
                     0.02,
                     0.95);
+                last_res_tvd = compute_hist_tvd(g_model_z, hist_x);
+                g_model_z.compute_posterior_variance_diag(acc_rounds, last_post_var_21);
                 g_r2d2.step_causal(
                     hist_x,
                     hist_z,
@@ -1321,7 +1472,9 @@ int main(int argc, char *argv[]) {
                     &selected_action_id,
                     &action_recalibrate,
                     &action_fallback,
-                    &temporal_beta);
+                    &temporal_beta,
+                    last_post_var_21,
+                    last_res_tvd);
 
                 if (!is_corrupted_epoch) {
                     const double scale_w = (double)target_win / (double)std::max(1u, acc_rounds);
@@ -1471,20 +1624,51 @@ int main(int argc, char *argv[]) {
             }
 
             /* Schedule causal weight commit via avid_causal_scheduler_t (immediate when commit_delay_rounds == 0) */
+            const uint32_t epoch_cksum_before = checksum_q78_pair(last_committed_q78_x, last_committed_q78_z);
+            uint32_t epoch_cksum_after = epoch_cksum_before;
+            bool epoch_commit_acked = false;
             if (should_commit || g_fallback.state == AVID_FSM_SAFE_STATIC_PRIOR) {
                 std::memcpy(g_pending_q78_x, sel_q78_x, sizeof(g_pending_q78_x));
                 avid_scheduler_schedule_commit(&g_scheduler, static_cast<uint64_t>(rounds_attempted), sel_q78_z);
                 int16_t ready_now_z[9] = {0};
                 if (avid_scheduler_poll_commit_ready(&g_scheduler, static_cast<uint64_t>(rounds_attempted), ready_now_z)) {
+                    commit_request_count++;
                     if (avid_hal_write_weights_and_commit(&g_hal, g_pending_q78_x, ready_now_z, &hw_epoch, &last_cycle) == 0) {
                         adaptive_epoch_commits++;
+                        commit_ack_count++;
+                        epoch_commit_acked = true;
                         std::memcpy(last_committed_q78_x, g_pending_q78_x, sizeof(last_committed_q78_x));
                         std::memcpy(last_committed_q78_z, ready_now_z, sizeof(last_committed_q78_z));
+                        epoch_cksum_after = checksum_q78_pair(last_committed_q78_x, last_committed_q78_z);
+                        active_bank_checksum_after = epoch_cksum_after;
                         if (!stim_fp) {
                             avid_dma_ring_set_active_epoch(&g_dma_ring, static_cast<uint16_t>(hw_epoch));
                         }
                     }
                 }
+            }
+            if (trace_fp) {
+                std::fprintf(trace_fp,
+                             "{\"epoch\":%d,\"used_v2_controller\":%s,\"observation_dim\":%d,"
+                             "\"action_id\":%d,\"bp_iterations\":%u,\"pair_weight_scale\":%.4f,"
+                             "\"calibration_id\":\"%s\",\"residual_tvd\":%.6f,"
+                             "\"commit_requested\":%s,\"commit_acked\":%s,\"hw_epoch\":%u,"
+                             "\"checksum_before\":\"0x%08X\",\"checksum_after\":\"0x%08X\","
+                             "\"safety_state\":%u}\n",
+                             epochs,
+                             g_r2d2.used_v2_controller() ? "true" : "false",
+                             g_r2d2.observation_dimension(),
+                             selected_action_id,
+                             rec_k,
+                             pair_weight_scale,
+                             cal_id.c_str(),
+                             last_res_tvd,
+                             (should_commit || g_fallback.state == AVID_FSM_SAFE_STATIC_PRIOR) ? "true" : "false",
+                             epoch_commit_acked ? "true" : "false",
+                             (unsigned)hw_epoch,
+                             epoch_cksum_before,
+                             epoch_cksum_after,
+                             (unsigned)g_fallback.state);
             }
 
             if (!subepoch_fast_adapt) {
@@ -1507,6 +1691,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (stim_fp) std::fclose(stim_fp);
+    if (trace_fp) std::fclose(trace_fp);
 
     bool state_out_written = false;
     if (!state_out_str.empty()) {
@@ -1552,7 +1737,12 @@ int main(int argc, char *argv[]) {
             uint32_t expected_final_epoch = initial_boot_commits + adaptive_epoch_commits - reset_cleared_commits;
             bool epoch_reconciled = (hw_epoch == expected_final_epoch);
 
-            AvidR2D2MemoryAudit mem = AvidR2D2LSTMController::get_memory_audit();
+            AvidR2D2MemoryAudit mem = AvidR2D2LSTMController::get_memory_audit(g_r2d2.used_v2_controller());
+            double post_var_mean = 0.0;
+            for (int i = 0; i < 21; ++i) {
+                post_var_mean += last_post_var_21[i];
+            }
+            post_var_mean /= 21.0;
             double cpu_util_10ms_pct = (avg_est_us / 10000.0) * 100.0;
 
             char hist_x_buf[320] = {0};
@@ -1594,8 +1784,27 @@ int main(int argc, char *argv[]) {
                 "  \"total_hist_x\": [%s],\n"
                 "  \"total_hist_z\": [%s],\n"
                 "  \"dual_xz_histograms_used\": true,\n"
+                "  \"used_v2_controller\": %s,\n"
+                "  \"runtime_model_version\": %d,\n"
+                "  \"observation_dimension\": %d,\n"
                 "  \"r2d2_checkpoint_loaded\": %s,\n"
                 "  \"r2d2_checkpoint_path\": \"%s\",\n"
+                "  \"r2d2_checkpoint_fingerprint\": \"%s\",\n"
+                "  \"last_estimator_residual_tvd\": %.6f,\n"
+                "  \"last_posterior_var_21_mean\": %.6e,\n"
+                "  \"calibration\": {\n"
+                "    \"calibration_id\": \"%s\",\n"
+                "    \"status\": \"%s\",\n"
+                "    \"shot_count\": %d,\n"
+                "    \"elapsed_us\": %.2f,\n"
+                "    \"input_hash\": \"%s\"\n"
+                "  },\n"
+                "  \"commit_audit\": {\n"
+                "    \"commit_request_count\": %u,\n"
+                "    \"commit_ack_count\": %u,\n"
+                "    \"active_bank_checksum_before\": \"0x%08X\",\n"
+                "    \"active_bank_checksum_after\": \"0x%08X\"\n"
+                "  },\n"
                 "  \"r2d2_last_action_id\": %d,\n"
                 "  \"r2d2_last_pair_weight_scale\": %.4f,\n"
                 "  \"r2d2_action_histogram\": [%u, %u, %u, %u, %u, %u],\n"
@@ -1683,8 +1892,23 @@ int main(int argc, char *argv[]) {
                 q78_z_buf,
                 hist_x_buf,
                 hist_z_buf,
+                g_r2d2.used_v2_controller() ? "true" : "false",
+                g_r2d2.runtime_model_version(),
+                g_r2d2.observation_dimension(),
                 g_r2d2.is_checkpoint_loaded() ? "true" : "false",
                 g_r2d2.checkpoint_path().c_str(),
+                g_r2d2.checkpoint_fingerprint().c_str(),
+                last_res_tvd,
+                post_var_mean,
+                cal_id.c_str(),
+                cal_status.c_str(),
+                cal_shots_used,
+                cal_elapsed_us,
+                cal_input_hash.c_str(),
+                commit_request_count,
+                commit_ack_count,
+                active_bank_checksum_boot_before,
+                active_bank_checksum_after,
                 g_r2d2.last_action_id,
                 g_r2d2.last_pair_weight_scale,
                 g_r2d2.action_histogram[0],

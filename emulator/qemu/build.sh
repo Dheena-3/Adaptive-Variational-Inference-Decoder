@@ -21,8 +21,9 @@ echo "[QEMU Build] Building native x86_64 AVID guest twin..."
 rm -rf "${SW_DIR}/build_native"
 mkdir -p "${SW_DIR}/build_native"
 cmake -S "${SW_DIR}" -B "${SW_DIR}/build_native" -DCMAKE_BUILD_TYPE=Release >/dev/null
-cmake --build "${SW_DIR}/build_native" --target avid_hal_guest_daemon -j2 >/dev/null
+cmake --build "${SW_DIR}/build_native" --target avid_hal_guest_daemon avid_daemon test_baseline_suite -j2 >/dev/null
 cp -f "${SW_DIR}/build_native/avid_hal_guest_daemon" "${IMG_DIR}/avid_daemon_x86_64"
+cp -f "${SW_DIR}/build_native/avid_daemon" "${IMG_DIR}/avid_controller_daemon_x86_64"
 
 if command -v arm-linux-gnueabihf-g++ >/dev/null 2>&1 && command -v arm-linux-gnueabihf-gcc >/dev/null 2>&1; then
     echo "[QEMU Build] Cross-compiling AVID daemon for Zynq-7020 ARM Cortex-A9 (arm-linux-gnueabihf)..."

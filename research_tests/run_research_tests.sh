@@ -1,15 +1,10 @@
 #!/usr/bin/env bash
 # =============================================================================
-# run_research_tests.sh — Master Publication-Gate & Checklist Execution Script
+# run_research_tests.sh — Unified Publication-Gate & Checklist Runner
 #
-# Executes all Minimum Publication Gate suites (Groups A, B, C, E, F) +
-# 14-Day Checklist sweeps (BM3 d=3->5 scaling, BM4 window/regret) on compiled
-# C++17 R2D2 V2 and native Verilator SystemVerilog (`aa_qec_top.sv` + SVA),
-# generates 6 publication-ready 300-DPI figures (.png + .pdf) and the audit
-# report, and runs pytest verification.
-#
-# Portable across local workstation (`/home/tirtha/avid-validation/research_tests`)
-# and Google Cloud Shell (`--package` creates `~/avid_research_results.tar.gz`).
+# Executes Minimum Publication Gate suites (Groups A, B, C, E, F) +
+# Checklist sweeps (BM3, BM4) on the checked-out repository (`AVID_EPJ_Patches`),
+# renders 6 publication-ready 300-DPI figures, and runs pytest verification.
 # =============================================================================
 set -euo pipefail
 
@@ -37,123 +32,18 @@ for arg in "$@"; do
   esac
 done
 
-canon_path() {
-  if command -v readlink >/dev/null 2>&1; then
-    readlink -f -- "$1" 2>/dev/null && return 0
-  fi
-  if [[ -d "$1" ]]; then
-    (cd -P -- "$1" 2>/dev/null && pwd -P) && return 0
-  fi
-  printf '%s\n' "$1"
-}
-
 SCRIPT_DIR="$(cd -P -- "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO_ROOT="$(cd -P -- "${SCRIPT_DIR}/.." && pwd -P)"
 cd "${SCRIPT_DIR}"
 
-# Auto-detect or bootstrap sibling layer1..layer5 worktrees pinned to recorded README commits
-REPO_URL="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder.git"
-declare -A BRANCH_MAP=(
-  [layer1]="layer1-noise-stimulus"
-  [layer2]="layer2-r2d2-training-deploy"
-  [layer3]="layer3-slow-loop-software"
-  [layer4]="layer4-cosim-bridge-emu"
-  [layer5]="layer5-fpga-rtl-decoder"
-  [research_tests]="research-publication-tests"
-)
-declare -A RECORDED_COMMIT_MAP=(
-  [layer1]="809c359"
-  [layer2]="f1cf5d5"
-  [layer3]="b49d0ea"
-  [layer4]="190b206"
-  [layer5]="d3159f3"
-  [research_tests]="a6f930b"
-)
-
-verify_or_clone_pinned() {
-  local dir_path="$1"
-  local key="$2"
-  local br="${BRANCH_MAP[${key}]}"
-  local exp_sha="${RECORDED_COMMIT_MAP[${key}]}"
-  if [[ ! -d "${dir_path}" ]]; then
-    git clone -q -b "${br}" --single-branch "${REPO_URL}" "${dir_path}"
-    git -C "${dir_path}" checkout -q "${exp_sha}"
-  fi
-  if [[ ! -d "${dir_path}/.git" ]]; then
-    echo "[FATAL] ${dir_path} (${key}) is not a git checkout matching recorded commit ${exp_sha}." >&2
-    exit 2
-  fi
-  local act_full
-  act_full="$(git -C "${dir_path}" rev-parse HEAD)"
-  local exp_full
-  exp_full="$(git -C "${dir_path}" rev-parse --verify "${exp_sha}^{commit}" 2>/dev/null || true)"
-  if [[ -z "${exp_full}" || "${act_full}" != "${exp_full}" ]]; then
-    echo "[FATAL] Checkout mismatch for '${key}' (${dir_path}): HEAD is ${act_full:0:7}, expected recorded commit ${exp_sha}." >&2
-    exit 2
-  fi
-}
-
-is_non_aliasing_root() {
-  local cand="$1"
-  local drv_l5="$2"
-  local drv_rt="$3"
-  local l5c rtc
-  l5c="$(canon_path "${cand}/layer5")"
-  rtc="$(canon_path "${cand}/research_tests")"
-  [[ "${l5c}" != "${drv_l5}" && "${drv_l5}" != "${l5c}/"* && "${drv_rt}" != "${l5c}/"* && "${rtc}" != "${drv_rt}" && "${drv_rt}" != "${rtc}/"* && "${rtc}" != "${drv_l5}" && "${rtc}" != "${drv_l5}/"* ]]
-}
-
-pick_non_aliasing_root() {
-  local drv_l5="$1"
-  local drv_rt="$2"
-  local cand
-  for cand in "${HOME}/avid-e2e" "${HOME}/avid-e2e-pinned" "${HOME}/avid-e2e-workspace"; do
-    if is_non_aliasing_root "${cand}" "${drv_l5}" "${drv_rt}"; then
-      printf '%s\n' "${cand}"
-      return 0
-    fi
-  done
-  mktemp -d "${TMPDIR:-/tmp}/avid-e2e-pinned.XXXXXX"
-}
-
-PARENT_DIR="$(cd -P -- "${SCRIPT_DIR}/.." && pwd -P)"
-GRANDPARENT_DIR="$(cd -P -- "${PARENT_DIR}/.." && pwd -P)"
-if [[ -d "${SCRIPT_DIR}/.git" && -d "${PARENT_DIR}/layer1" && -d "${PARENT_DIR}/layer2" && -d "${PARENT_DIR}/layer3" && -d "${PARENT_DIR}/layer5" && "$(canon_path "${PARENT_DIR}/research_tests")" == "${SCRIPT_DIR}" ]]; then
-  export AVID_LAYERS_ROOT="${PARENT_DIR}"
-elif [[ ! -d "${SCRIPT_DIR}/.git" && -d "${GRANDPARENT_DIR}/layer1" && -d "${GRANDPARENT_DIR}/layer2" && -d "${GRANDPARENT_DIR}/layer3" && -d "${GRANDPARENT_DIR}/layer5" ]] && is_non_aliasing_root "${GRANDPARENT_DIR}" "${PARENT_DIR}" "${SCRIPT_DIR}"; then
-  export AVID_LAYERS_ROOT="${GRANDPARENT_DIR}"
-elif [[ ! -d "${SCRIPT_DIR}/.git" ]]; then
-  export AVID_LAYERS_ROOT="$(pick_non_aliasing_root "${PARENT_DIR}" "${SCRIPT_DIR}")"
-else
-  export AVID_LAYERS_ROOT="${HOME}/avid-e2e"
-fi
-
-mkdir -p "${AVID_LAYERS_ROOT}"
-
-# Verify or clone ALL 5 pinned layer checkouts BEFORE dispatching to the pinned publication runner (a6f930b)
-for req_layer in layer1 layer2 layer3 layer4 layer5; do
-  verify_or_clone_pinned "${AVID_LAYERS_ROOT}/${req_layer}" "${req_layer}"
-done
-
-if [[ -d "${SCRIPT_DIR}/.git" ]]; then
-  verify_or_clone_pinned "${SCRIPT_DIR}" "research_tests"
-elif [[ -f "${PARENT_DIR}/firmware/rtl/top/aa_qec_top.sv" ]]; then
-  # Embedded driver copy: keep it separate from pinned checkouts and dispatch to the pinned research_tests checkout
-  verify_or_clone_pinned "${AVID_LAYERS_ROOT}/research_tests" "research_tests"
-  if [[ -z "${AVID_RESEARCH_PINNED_DISPATCHED:-}" ]]; then
-    export AVID_RESEARCH_PINNED_DISPATCHED=1
-    exec bash "${AVID_LAYERS_ROOT}/research_tests/run_research_tests.sh" "$@"
-  fi
-  echo "[FATAL] Failed to dispatch from embedded driver copy to pinned research_tests (${RECORDED_COMMIT_MAP[research_tests]})." >&2
-  exit 2
-else
-  echo "[FATAL] research_tests directory (${SCRIPT_DIR}) has no standalone git metadata (${RECORDED_COMMIT_MAP[research_tests]})." >&2
-  exit 2
+if [[ -z "${AVID_LAYERS_ROOT:-}" ]]; then
+  export AVID_LAYERS_ROOT="${REPO_ROOT}"
 fi
 
 if ! command -v verilator >/dev/null 2>&1; then
   if command -v sudo >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1; then
     echo "[Toolchain] Installing verilator + g++ via apt-get..."
-    sudo apt-get update -qq && sudo apt-get install -y -qq verilator g++ python3-numpy python3-scipy python3-matplotlib python3-yaml python3-pytest
+    sudo apt-get update -qq && sudo apt-get install -y -qq verilator g++ python3-numpy python3-scipy python3-matplotlib python3-yaml python3-pytest || true
   fi
 fi
 
@@ -165,10 +55,12 @@ mkdir -p results/json results/plots results/waveforms logs
 LOG_FILE="logs/research_publication_gate.log"
 
 {
+  VLT_STR="$(verilator --version 2>/dev/null || echo 'not installed')"
   echo "========================================================================"
-  echo " AVID MINIMUM PUBLICATION GATE & 14-DAY CHECKLIST SUITE"
-  echo " Layers Root : ${AVID_LAYERS_ROOT}"
-  echo " Verilator   : $(verilator --version)"
+  echo " AVID MINIMUM PUBLICATION GATE & CHECKLIST SUITE"
+  echo " Repo Root   : ${REPO_ROOT}"
+  echo " Revision    : $(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  echo " Verilator   : ${VLT_STR}"
   echo "========================================================================"
 
   echo "[1/3] Executing Groups A, B, C, E, F & Checklist BM3/BM4 in Parallel..."

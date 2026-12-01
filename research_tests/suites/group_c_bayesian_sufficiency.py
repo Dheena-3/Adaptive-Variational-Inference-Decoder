@@ -14,9 +14,13 @@ from scipy import stats
 
 THIS_DIR = Path(__file__).resolve().parent
 RESEARCH_ROOT = THIS_DIR.parent
-VAL_ROOT = Path(os.environ.get("AVID_LAYERS_ROOT", str(RESEARCH_ROOT.parent))).resolve()
+if str(RESEARCH_ROOT) not in sys.path:
+    sys.path.insert(0, str(RESEARCH_ROOT))
 
-for p in (VAL_ROOT / "layer3", VAL_ROOT / "layer2", RESEARCH_ROOT):
+from common.paths import layer_root, resolve_layers_root
+VAL_ROOT = resolve_layers_root()
+
+for p in (layer_root("layer3"), layer_root("layer2"), RESEARCH_ROOT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
@@ -144,7 +148,7 @@ def _infer_orbit_9d_projection(hist_16: np.ndarray) -> np.ndarray:
 
 
 def run_group_c_suite(out_json_dir: Path | None = None) -> Dict[str, Any]:
-    v2_bin = VAL_ROOT / "layer2" / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
+    v2_bin = layer_root("layer2") / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
     prod_net, _ = load_r2d2_checkpoint_bin(v2_bin, expected_version=2)
 
     # -------------------------------------------------------------------------

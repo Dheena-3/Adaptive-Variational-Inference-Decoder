@@ -342,6 +342,35 @@ void NoiseModel::compute_gradient_from_histogram(const uint32_t hist[NM_N_STATES
     }
 }
 
+void NoiseModel::compute_posterior_variance_diag(uint32_t effective_rounds,
+                                                 double out_var_21[NM_N_PARAMS]) {
+    if (!out_var_21) {
+        return;
+    }
+    compute_joint_distribution();
+    const double w_eff = static_cast<double>(effective_rounds);
+    const double prior_var_z = 2.25; /* Logit prior variance (~sigma_z = 1.5) matching Python head */
+    for (int e = 0; e < NM_N_PARAMS; e++) {
+        const uint8_t g = event_signature(e);
+        const double pe = sanitize_prob(theta_(e), (e < NM_N_QUBIT) ? 0.012 : 0.008);
+        const double dtheta_dz = std::max(1e-5, pe * (1.0 - pe));
+        double fisher_theta = 0.0;
+        if (g != 0u && w_eff > 0.0) {
+            const double denom = 1.0 - 2.0 * pe;
+            double unit_fisher = 0.0;
+            for (int s = 0; s < NM_N_STATES; s++) {
+                const double dp_s = (p_joint_(s ^ g) - p_joint_(s)) / denom;
+                const double mod_p = std::max(p_joint_(s), 1e-12);
+                unit_fisher += (dp_s * dp_s) / mod_p;
+            }
+            fisher_theta = w_eff * unit_fisher;
+        }
+        const double prior_prec_theta = 1.0 / (dtheta_dz * dtheta_dz * prior_var_z);
+        const double post_var = 1.0 / (fisher_theta + prior_prec_theta);
+        out_var_21[e] = std::clamp(post_var, 1.0e-9, 0.24);
+    }
+}
+
 void NoiseModel::compute_gradient(const ring_buffer_t &rb) {
     uint32_t hist[NM_N_STATES];
     extract_histogram(rb, hist);

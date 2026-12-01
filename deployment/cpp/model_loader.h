@@ -43,6 +43,7 @@ struct R2D2ModelWeights {
     uint32_t schema_version = 0;
     bool loaded_from_checkpoint = false;
     std::string checkpoint_path;
+    std::string checkpoint_sha256;
 };
 
 // Frozen V1 weight structure preserved strictly for V1 legacy parity verification
@@ -61,6 +62,7 @@ struct R2D2ModelWeightsV1 {
     uint32_t schema_version = 0;
     bool loaded_from_checkpoint = false;
     std::string checkpoint_path;
+    std::string checkpoint_sha256;
 };
 
 /**

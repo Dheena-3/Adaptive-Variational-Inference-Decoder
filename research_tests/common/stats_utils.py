@@ -132,3 +132,17 @@ def mean_and_ci95(values: Sequence[float]) -> Dict[str, float]:
         "ci95_high": m + hw,
         "half_width": hw,
     }
+
+
+def clopper_pearson_ci(failures: int, trials: int, alpha: float = 0.05) -> Dict[str, float]:
+    """Exact two-sided Clopper-Pearson binomial confidence interval."""
+    n = int(trials)
+    k = int(failures)
+    if n <= 0:
+        raise ValueError("trials must be > 0")
+    if k < 0 or k > n:
+        raise ValueError("failures must be in [0, trials]")
+    rate = float(k) / float(n)
+    low = 0.0 if k == 0 else float(stats.beta.ppf(0.5 * alpha, k, n - k + 1))
+    high = 1.0 if k == n else float(stats.beta.ppf(1.0 - 0.5 * alpha, k + 1, n - k))
+    return {"rate": rate, "ci95_low": low, "ci95_high": high}

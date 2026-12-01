@@ -15,8 +15,19 @@ Verifies:
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import subprocess
+
+
+def _resolve_controller_daemon_bin(repo_root: Path) -> Path:
+    for cand in (
+        repo_root / "software" / "build_native" / "avid_daemon",
+        repo_root / "emulator" / "qemu" / "images" / "avid_controller_daemon_x86_64",
+    ):
+        if cand.exists():
+            return cand
+    return repo_root / "software" / "build_native" / "avid_daemon"
 
 
 def _run_daemon_scenario(
@@ -29,8 +40,10 @@ def _run_daemon_scenario(
     seed: int = 2026,
 ) -> dict:
     bridge_bin = repo_root / "emulator" / "verilator" / "models" / "avid_cosim_bridge"
-    daemon_bin = repo_root / "emulator" / "qemu" / "images" / "avid_daemon_x86_64"
-    sock_path = tmp_path / f"sock_{scenario}_{controller_mode}_{seed}.sock"
+    daemon_bin = _resolve_controller_daemon_bin(repo_root)
+    sock_tag = abs(hash((scenario, controller_mode, seed))) % 100000
+    sock_path = Path(f"/tmp/avid_dae_{os.getpid()}_{sock_tag:05d}.sock")
+    sock_path.unlink(missing_ok=True)
     metrics_path = tmp_path / f"metrics_{scenario}_{controller_mode}_{seed}.json"
 
     bridge_proc = subprocess.Popen(
@@ -79,6 +92,7 @@ def _run_daemon_scenario(
     finally:
         bridge_proc.terminate()
         bridge_proc.wait(timeout=5)
+        sock_path.unlink(missing_ok=True)
 
     assert metrics_path.exists()
     return json.loads(metrics_path.read_text(encoding="utf-8"))
@@ -95,6 +109,10 @@ def test_controller_modes_produce_distinct_decoder_behavior(tmp_path: Path) -> N
     )
 
     assert m_r2d2["r2d2_checkpoint_loaded"] is True
+    assert m_r2d2["used_v2_controller"] is True
+    assert m_r2d2["observation_dimension"] == 82
+    assert m_r2d2["runtime_model_version"] == 2
+    assert len(m_r2d2["r2d2_checkpoint_fingerprint"]) == 64
     assert sum(m_r2d2["r2d2_action_histogram"]) == m_r2d2["epochs_completed"]
     # Verify that R2D2 updates hardware BP iteration register 0x054 (K in {4, 6, 8} -> core cycles > 17)
     assert m_r2d2["bp_core_cycles_max"] > m_static["bp_core_cycles_max"]
@@ -123,7 +141,7 @@ def test_heldout_multi_pair_12_67_projection_and_fallback(tmp_path: Path) -> Non
 
 def test_executable_relative_checkpoint_and_hard_fail_on_missing_checkpoint(tmp_path: Path) -> None:
     repo_root = Path(__file__).resolve().parents[1]
-    daemon_bin = repo_root / "emulator" / "qemu" / "images" / "avid_daemon_x86_64"
+    daemon_bin = _resolve_controller_daemon_bin(repo_root)
     bridge_bin = repo_root / "emulator" / "verilator" / "models" / "avid_cosim_bridge"
 
     # 1. Verify hard fail (exit code 2) when avid_r2d2 is given a nonexistent checkpoint path
@@ -188,6 +206,7 @@ def test_executable_relative_checkpoint_and_hard_fail_on_missing_checkpoint(tmp_
     finally:
         bridge_proc.terminate()
         bridge_proc.wait(timeout=5)
+        sock_path.unlink(missing_ok=True)
 
     m = json.loads(metrics_path.read_text(encoding="utf-8"))
     assert m["r2d2_checkpoint_loaded"] is True

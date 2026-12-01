@@ -38,6 +38,8 @@ public:
 
     bool is_loaded() const { return weights_.loaded_from_checkpoint; }
     const std::string& checkpoint_path() const { return weights_.checkpoint_path; }
+    const std::string& checkpoint_fingerprint() const { return weights_.checkpoint_sha256; }
+    int input_dim() const { return R2D2_INPUT_DIM; }
     const R2D2ModelWeights& weights() const { return weights_; }
     const double* hidden_state() const { return h_; }
     const double* cell_state() const { return c_; }
@@ -60,6 +62,8 @@ public:
     R2D2InferenceOutput step(const double raw_features[R2D2_V1_INPUT_DIM]);
     bool is_loaded() const { return weights_.loaded_from_checkpoint; }
     const std::string& checkpoint_path() const { return weights_.checkpoint_path; }
+    const std::string& checkpoint_fingerprint() const { return weights_.checkpoint_sha256; }
+    int input_dim() const { return R2D2_V1_INPUT_DIM; }
 
 private:
     R2D2ModelWeightsV1 weights_{};
