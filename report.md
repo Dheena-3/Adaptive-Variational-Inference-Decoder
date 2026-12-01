@@ -1,6 +1,6 @@
-# AVID Layer 1 & Layer 2 Integrated Validation Report
+# AVID Layer 1–4 Integrated Validation Report
 
-This report summarizes the integrated verification suites for **Layer 1** (`layer1-noise-stimulus`) and **Layer 2** (`layer2-r2d2-training-deploy`) merged onto the full `AVID_EPJ_Patches` baseline.
+This report summarizes the integrated verification suites for **Layer 1** (`layer1-noise-stimulus`), **Layer 2** (`layer2-r2d2-training-deploy`), **Layer 3** (`layer3-slow-loop-software`), and **Layer 4** (`layer4-cosim-bridge-emu`) merged onto the full `AVID_EPJ_Patches` baseline.
 
 ---
 
@@ -49,4 +49,49 @@ bash scripts/run_layer1.sh
 
 ```bash
 bash scripts/run_layer2.sh
+```
+
+---
+
+## 3. Layer 3 — Slow-Loop Embedded Software, Joint-DP MAP Solver & Control FSM
+
+### Scope
+- Ingress 64-bit packet validator & 4-state DMA ring buffer (`software/src/ingress/`, `software/src/driver/`)
+- Exact 16-state Joint-DP likelihood + L-BFGS-B MAP solver + Q7.8 LLR quantizer (`software/src/estimator/`, `software/src/inference/`)
+- 16-round sliding-subwindow burst detector + 4-state fault-containment fallback FSM (`software/src/control/`)
+- Sequential 21-parameter Bayesian posterior & identifiability interface (`layer3/`) consumed by Layer 2 V2
+
+### Inputs (IP) & Outputs (OP) Validated
+- **IP**: `AVID-SYNDROME-PACKET-V1` 64-bit packets, windowed 16-bin histograms `(hist_x[16], hist_z[16])`, telemetry metrics
+- **OP**: 21-parameter MAP estimate `theta_hat`, analytic gradient parity, quantized signed Q7.8 LLRs, burst-trigger flag (`<= 20` rounds), fallback FSM decisions, HAL shadow-bank register updates
+
+### Execution & Artifacts
+- Runner script: [`scripts/run_layer3.sh`](scripts/run_layer3.sh)
+- Traceability matrix: [`LAYER3_IMPLEMENTATION_TO_TEST_TRACEABILITY.md`](LAYER3_IMPLEMENTATION_TO_TEST_TRACEABILITY.md)
+- Saved run log: [`logs/layer3_validation.log`](logs/layer3_validation.log)
+
+```bash
+bash scripts/run_layer3.sh
+```
+
+---
+
+## 4. Layer 4 — Hardware-in-the-Loop Co-Simulation Bridge, HAL & Emulators
+
+### Scope
+- Cycle-accurate AF_UNIX co-simulation server (`emulator/bridge/src/cosim_bridge_main.cpp`, `include/bridge_protocol.h`) bound directly to Verilator SystemVerilog RTL (`aa_qec_top`)
+- Cross-compiled Zynq ARMv7 Cortex-A9 (`arm-linux-gnueabihf`), Kria K26 ARM64 (`aarch64-linux-gnu`), and native x86_64 guest daemons (`avid_hal_guest_daemon`) running under QEMU user-mode emulation (`emulator/qemu/`)
+- C11/C++17 ABI-compatible HAL backends (`software/src/hal/`) with atomic shadow-to-active weight commits and `m3_transactions.jsonl` trace logging
+
+### Inputs (IP) & Outputs (OP) Validated
+- **IP**: JSONL v1 RPC frames (`session_id`, `transaction_id`, `MMIO_WRITE`, `MMIO_READ`, `SYNDROME_TRANSFER`, `SYNDROME_START`, `SYNDROME_WAIT`, `RESET`, `SHUTDOWN`) and 16-bit AXI4-Stream syndrome beats
+- **OP**: Hardware `corr_x`/`corr_z` corrections, `accepted_cycle`/`completed_cycle`, `epoch_irq` events, deterministic `m3_transactions.jsonl` & `--metrics-out` summaries across `223/223` canonical cases (`G1..G8` PASS)
+
+### Execution & Artifacts
+- Runner script: [`scripts/run_layer4.sh`](scripts/run_layer4.sh)
+- Traceability matrix: [`LAYER4_IMPLEMENTATION_TO_TEST_TRACEABILITY.md`](LAYER4_IMPLEMENTATION_TO_TEST_TRACEABILITY.md)
+- Detailed report: [`validation/layer4/reports/layer4_validation_report.md`](validation/layer4/reports/layer4_validation_report.md)
+
+```bash
+bash scripts/run_layer4.sh
 ```

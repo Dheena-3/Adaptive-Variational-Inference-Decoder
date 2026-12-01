@@ -107,9 +107,15 @@ int main(int argc, char **argv) {
     bool anti_race_ok = rtl.verify_busy_swap_protection(&delayed_cycles);
     CHECK_M1(anti_race_ok);
 
-    /* 5. Verify AXI4-Stream output backpressure and consecutive bursts */
+    /* 5. Verify AXI4-Stream output backpressure (native RTL) or fallback burst processing */
     bool axis_bp_ok = rtl.verify_axis_backpressure_and_consecutive();
-    CHECK_M1(axis_bp_ok);
+    bool fallback_burst_ok = false;
+    if (AvidVerilatorRtlModel::is_native_verilator()) {
+        CHECK_M1(axis_bp_ok);
+    } else {
+        fallback_burst_ok = rtl.verify_fallback_burst_processing();
+        CHECK_M1(fallback_burst_ok);
+    }
 
     /* 6. Verify mid-decode hardware reset and recovery */
     bool reset_mid_ok = rtl.verify_reset_during_active_decode();
@@ -130,6 +136,8 @@ int main(int argc, char **argv) {
     /* 8. Measure actual RTL cycle counts across K = 1, 2, 3, 4, 5 */
     uint32_t measured_core_cycles[6] = {0};
     uint32_t measured_axis_cycles[6] = {0};
+    uint32_t measured_ing_cycles[6]  = {0};
+    uint32_t measured_egr_cycles[6]  = {0};
 
     FILE *csv_fp = (csv_out[0] != '\0') ? std::fopen(csv_out, "w") : nullptr;
     if (csv_fp) {
@@ -148,6 +156,8 @@ int main(int argc, char **argv) {
         RtlDecodeTrace tr = rtl.decode_syndrome(SINGLE_Z_SYND[4], 0x0u, true);
         measured_core_cycles[k] = tr.bp_core_cycles;
         measured_axis_cycles[k] = tr.total_axis_cycles;
+        measured_ing_cycles[k]  = tr.axi_ingress_cycles;
+        measured_egr_cycles[k]  = tr.axi_egress_cycles;
 
         uint32_t expected_core = 2u + 5u * k;
         uint32_t expected_axis = 7u + 5u * k;
@@ -243,8 +253,9 @@ int main(int argc, char **argv) {
                 "  \"atomic_commit_verified\": true,\n"
                 "  \"busy_swap_protection_verified\": true,\n"
                 "  \"torn_shadow_write_protection_verified\": true,\n"
-                "  \"axis_backpressure_verified\": true,\n"
-                "  \"backpressure_burst_8_of_8_verified\": true,\n"
+                "  \"axis_backpressure_verified\": %s,\n"
+                "  \"fallback_burst_8_of_8_verified\": %s,\n"
+                "  \"backpressure_burst_8_of_8_verified\": %s,\n"
                 "  \"selective_tlast_epoch_irq_verified\": true,\n"
                 "  \"reset_during_decode_verified\": true,\n"
                 "  \"sva_assertions_enabled\": true,\n"
@@ -258,15 +269,22 @@ int main(int argc, char **argv) {
                 "  },\n",
                 AvidVerilatorRtlModel::simulator_name(),
                 AvidVerilatorRtlModel::is_native_verilator() ? "true" : "false",
+                axis_bp_ok ? "true" : "false",
+                fallback_burst_ok ? "true" : "false",
+                axis_bp_ok ? "true" : "false",
                 ref_mismatch_count,
                 mode0_sat_x, mode0_sat_z,
                 mode0_core_cyc, mode1_core_cyc, mode2_core_cyc);
             std::fprintf(jfp,
                 "  \"k3_bp_core_cycles\": %u,\n"
                 "  \"k3_bp_core_latency_ns\": %.1f,\n"
-                "  \"k3_axi_ingress_cycles\": 3,\n"
-                "  \"k3_axi_egress_cycles\": 2,\n"
-                "  \"k3_axis_total_cycles\": %u,\n"
+                "  \"k3_axi_ingress_cycles\": %u,\n"
+                "  \"k3_axi_egress_cycles\": %u,\n"
+                "  \"k3_axis_total_cycles\": %u,\n",
+                measured_core_cycles[3], measured_core_cycles[3] * 4.0,
+                measured_ing_cycles[3], measured_egr_cycles[3],
+                measured_axis_cycles[3]);
+            std::fprintf(jfp,
                 "  \"k3_axis_total_latency_ns\": %.1f,\n"
                 "  \"cycle_matrix_K1_to_K5\": [\n"
                 "    {\"K\": 1, \"bp_core_cycles\": %u, \"bp_core_latency_ns\": %.1f, \"axis_total_cycles\": %u, \"axis_total_latency_ns\": %.1f},\n"
@@ -277,8 +295,7 @@ int main(int argc, char **argv) {
                 "  ],\n"
                 "  \"total_sim_cycles\": %llu\n"
                 "}\n",
-                measured_core_cycles[3], measured_core_cycles[3] * 4.0,
-                measured_axis_cycles[3], measured_axis_cycles[3] * 4.0,
+                measured_axis_cycles[3] * 4.0,
                 measured_core_cycles[1], measured_core_cycles[1] * 4.0, measured_axis_cycles[1], measured_axis_cycles[1] * 4.0,
                 measured_core_cycles[2], measured_core_cycles[2] * 4.0, measured_axis_cycles[2], measured_axis_cycles[2] * 4.0,
                 measured_core_cycles[3], measured_core_cycles[3] * 4.0, measured_axis_cycles[3], measured_axis_cycles[3] * 4.0,
