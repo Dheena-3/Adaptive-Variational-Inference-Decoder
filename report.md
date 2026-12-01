@@ -1,22 +1,52 @@
-# Layer 1 Report — Code Model, 7-Stage Noise Framework, Measurement Noise & Packet Codec
+# AVID Layer 1 & Layer 2 Integrated Validation Report
 
-## 1. Layer Scope & Isolation
-This branch contains **only Layer 1** of AVID (frozen baseline split from commit `54da68d`):
+This report summarizes the integrated verification suites for **Layer 1** (`layer1-noise-stimulus`) and **Layer 2** (`layer2-r2d2-training-deploy`) merged onto the full `AVID_EPJ_Patches` baseline.
+
+---
+
+## 1. Layer 1 — Code Model, 7-Stage Noise Framework, Measurement Noise & Packet Codec
+
+### Scope
 - Canonical rotated `d=3` CSS code model (`Hx.json`, `Hz.json`, Tanner tables, coordinates)
-- 16-PD truncated-Gaussian library, 100s persistent assignment, 10 Hz synchronized multi-generator sampling, Pauli XOR / Bernoulli union composition
+- 16-PD truncated-Gaussian library (`evaluate_pd_contract`), 100s persistent assignment, 10 Hz synchronized multi-generator sampling, $K=4$ multi-cluster AR(1) $ZZ$ crosstalk (`CANONICAL_12_PAIRS`), Pauli XOR / Bernoulli union composition
 - Stage 5 dynamic measurement-noise generator & Markov sticky / dropout validity / observation delay model
 - Stage 6 stratified dataset generator & Stage 7 exact 32-state Joint-DP distribution oracle
-- `AVID-SYNDROME-PACKET-V1` 64-bit packet codec
+- `AVID-SYNDROME-PACKET-V1` 64-bit packet codec (`0xAAEC0001` stream)
 
-## 2. Inputs (IP) & Outputs (OP) Validated
+### Inputs (IP) & Outputs (OP) Validated
 - **IP**: `configs/noise_framework/framework_v1.yaml`, `pd_profiles_16.yaml`, `stage5_measurement_imperfections.yaml`, `architecture/code_model/*.json`, `master_seed`, `duration`
 - **OP**: `CompositeNoiseSample` trajectories, physical fault masks `(e_x, e_z)`, measurement-noisy `(s_x, s_z)` + binary validity masks + event/delivery timestamps, packed 64-bit `AVID-SYNDROME-PACKET-V1` words
 
-## 3. Execution & Log
-- Runner script: `scripts/run_layer1.sh`
-- Dedicated IP/OP test: `tests/test_layer1_ip_op.py` + `simulation/tests/` + Stage 5/7 suites
+### Execution & Artifacts
+- Runner script: [`scripts/run_layer1.sh`](scripts/run_layer1.sh)
+- Traceability & audit: [`LAYER1_TEST_SPECIFICATION.md`](LAYER1_TEST_SPECIFICATION.md)
 - Saved run log: [`logs/layer1_validation.log`](logs/layer1_validation.log)
 
 ```bash
 bash scripts/run_layer1.sh
+```
+
+---
+
+## 2. Layer 2 — R2D2 V2 Syndrome-Conditioned ML Training, Export & C++17 Runtime Parity
+
+### Scope
+- Active **V2 (`82`-input)** syndrome-conditioned Dueling-LSTM R2D2 controller (`training/observations/`, `training/models/`, `training/rewards/`, `training/environments/`) plus frozen **V1 (`8`-input)** baseline (`checkpoints/v1/`, `checkpoints/r2d2_v1_trained.*`)
+- Multi-format binary (`310,720 B` V2 `.bin`, `157,984 B` V1 `.bin`), JSON, and ONNX checkpoint export (`checkpoints/v2/r2d2_v2_trained.*`) with strict cross-version rejection
+- Standalone zero-dependency C++17 runtime (`R2D2Runtime` for V2 82-D and `R2D2RuntimeV1` for V1 8-D) and observation adapter (`deployment/cpp/`)
+- Direct standalone C++17 parity and latency harnesses (`tests/parity/cpp_layer2_parity_runner.cpp`, `tests/cpp_layer2_parity_runner.cpp`)
+
+### Inputs (IP) & Outputs (OP) Validated
+- **IP**:
+  - **V2**: 82-D syndrome-conditioned observation vector (`posterior_mean_21` `[0:21]`, `posterior_logvar_21` `[21:42]`, valid-round $X$/$Z$ syndrome histograms `[42:74]`, 8 temporal/diagnostic telemetry features `[74:82]`) + LSTM state `(h_t, c_t)` + `checkpoints/v2/r2d2_v2_trained.bin`
+  - **V1 (preserved)**: 8-feature QEC window observation vector `obs_t` + `(h_t, c_t)` + `checkpoints/r2d2_v1_trained.bin`
+- **OP**: `action_id in {0..5}`, `bp_iterations K in {3,4,5}`, `pair_weight_scale gamma`, `state_value`, `q_values[6]`, bounded per-qubit `gain_residuals[9] in [-0.30, +0.30]`, verified to `< 1e-15` Python-to-C++ numerical parity (`95.59 us` mean step latency)
+
+### Execution & Artifacts
+- Runner script: [`scripts/run_layer2.sh`](scripts/run_layer2.sh)
+- Traceability matrix: [`LAYER2_IMPLEMENTATION_TO_TEST_TRACEABILITY.md`](LAYER2_IMPLEMENTATION_TO_TEST_TRACEABILITY.md)
+- Saved run logs: [`logs/v2/layer2_v2_validation.log`](logs/v2/layer2_v2_validation.log), [`logs/layer2_validation.log`](logs/layer2_validation.log)
+
+```bash
+bash scripts/run_layer2.sh
 ```
