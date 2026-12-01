@@ -1,6 +1,6 @@
-# AVID Layer 1–4 Integrated Validation Report
+# AVID Layer 1–5 Integrated Validation Report
 
-This report summarizes the integrated verification suites for **Layer 1** (`layer1-noise-stimulus`), **Layer 2** (`layer2-r2d2-training-deploy`), **Layer 3** (`layer3-slow-loop-software`), and **Layer 4** (`layer4-cosim-bridge-emu`) merged onto the full `AVID_EPJ_Patches` baseline.
+This report summarizes the integrated verification suites for **Layer 1** (`layer1-noise-stimulus`), **Layer 2** (`layer2-r2d2-training-deploy`), **Layer 3** (`layer3-slow-loop-software`), **Layer 4** (`layer4-cosim-bridge-emu`), and **Layer 5** (`layer5-fpga-rtl-decoder`) merged onto the full `AVID_EPJ_Patches` baseline.
 
 ---
 
@@ -94,4 +94,22 @@ bash scripts/run_layer3.sh
 
 ```bash
 bash scripts/run_layer4.sh
+```
+
+---
+
+## 5. Layer 5 — 250 MHz SystemVerilog FPGA RTL Decoder & Unified E2E Publication Gate
+
+### Scope
+- Synthesizable SystemVerilog RTL fast-path decoder hierarchy (`firmware/rtl/`: `aa_qec_top.sv`, `axis_ingress_tap.sv`, `axis_syndrome_rx.sv`, `weight_map_reg.sv`, `bp_engine.sv`, `check_node_minsum.sv`, `axis_correction_tx.sv`) with bound SVA assertions (`firmware/formal/assertions/sva_weight_commit_assertions.sv`)
+- Isolated packet latencies at `250.0 MHz` (`4.0 ns` clock): $L_{\text{core}}(K) = 2 + 5K$ / $L_{\text{axis}}(K) = 7 + 5K$ (`CFG_OSD_MODE` 0/1) and $L_{\text{core}}(K) = 4 + 5K$ / $L_{\text{axis}}(K) = 9 + 5K$ (`CFG_OSD_MODE` 2)
+- Full 5-layer end-to-end orchestration (`scripts/run_all_5_layers.sh`, `run_end_to_end.sh`) and closed-loop publication gate suite (`research_tests/`)
+
+### Execution & Artifacts
+- Layer 5 runner: [`scripts/run_layer5.sh`](scripts/run_layer5.sh) (`200/200` canonical cases, `G1..G8` PASS)
+- End-to-end orchestration: [`run_end_to_end.sh`](run_end_to_end.sh) and [`scripts/run_all_5_layers.sh`](scripts/run_all_5_layers.sh)
+- Traceability & architecture: [`LAYER5_IMPLEMENTATION_TO_TEST_TRACEABILITY.md`](LAYER5_IMPLEMENTATION_TO_TEST_TRACEABILITY.md), [`LAYER5_RTL_README.md`](LAYER5_RTL_README.md)
+
+```bash
+bash scripts/run_layer5.sh
 ```

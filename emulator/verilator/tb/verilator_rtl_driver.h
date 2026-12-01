@@ -65,8 +65,9 @@ public:
     FILE    *vcd_fp;
 
 #if defined(USE_VERILATOR) && USE_VERILATOR
-    Vaa_qec_top   *top;
-    VerilatedVcdC *tfp;
+    VerilatedContext *ctxp;
+    Vaa_qec_top      *top;
+    VerilatedVcdC    *tfp;
 #endif
 
     /* Architectural register mirror for verification assertions & fallback */
@@ -118,6 +119,7 @@ public:
           vcd_enabled(false),
           vcd_fp(nullptr),
 #if defined(USE_VERILATOR) && USE_VERILATOR
+          ctxp(nullptr),
           top(nullptr),
           tfp(nullptr),
 #endif
@@ -150,7 +152,9 @@ public:
           fallback_busy_remaining(0),
           fallback_egress_remaining(0) {
 #if defined(USE_VERILATOR) && USE_VERILATOR
-        top = new Vaa_qec_top();
+        ctxp = new VerilatedContext();
+        ctxp->traceEverOn(true);
+        top = new Vaa_qec_top(ctxp);
         top->aclk = 0;
         top->aresetn = 0;
         top->s_axis_syndrome_tdata = 0;
@@ -182,6 +186,10 @@ public:
             top->final();
             delete top;
             top = nullptr;
+        }
+        if (ctxp) {
+            delete ctxp;
+            ctxp = nullptr;
         }
 #endif
     }
@@ -229,9 +237,10 @@ public:
 
     void open_waveform(const char *vcd_path) {
         if (!vcd_path || vcd_path[0] == '\0') return;
+        close_waveform();
         vcd_enabled = true;
 #if defined(USE_VERILATOR) && USE_VERILATOR
-        Verilated::traceEverOn(true);
+        if (ctxp) ctxp->traceEverOn(true);
         tfp = new VerilatedVcdC();
         top->trace(tfp, 99);
         tfp->open(vcd_path);
