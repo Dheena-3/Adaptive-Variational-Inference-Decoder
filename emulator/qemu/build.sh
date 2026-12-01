@@ -21,8 +21,8 @@ echo "[QEMU Build] Building native x86_64 AVID guest twin..."
 rm -rf "${SW_DIR}/build_native"
 mkdir -p "${SW_DIR}/build_native"
 cmake -S "${SW_DIR}" -B "${SW_DIR}/build_native" -DCMAKE_BUILD_TYPE=Release >/dev/null
-cmake --build "${SW_DIR}/build_native" -j2 >/dev/null
-cp -f "${SW_DIR}/build_native/avid_daemon" "${IMG_DIR}/avid_daemon_x86_64"
+cmake --build "${SW_DIR}/build_native" --target avid_hal_guest_daemon -j2 >/dev/null
+cp -f "${SW_DIR}/build_native/avid_hal_guest_daemon" "${IMG_DIR}/avid_daemon_x86_64"
 
 if command -v arm-linux-gnueabihf-g++ >/dev/null 2>&1 && command -v arm-linux-gnueabihf-gcc >/dev/null 2>&1; then
     echo "[QEMU Build] Cross-compiling AVID daemon for Zynq-7020 ARM Cortex-A9 (arm-linux-gnueabihf)..."
@@ -36,8 +36,8 @@ if command -v arm-linux-gnueabihf-g++ >/dev/null 2>&1 && command -v arm-linux-gn
         -DCMAKE_C_FLAGS="-mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard" \
         -DCMAKE_CXX_FLAGS="-mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard" \
         -DCMAKE_BUILD_TYPE=Release >/dev/null
-    cmake --build "${SW_DIR}/build_cortex_a9" --target avid_daemon -j2 >/dev/null
-    cp -f "${SW_DIR}/build_cortex_a9/avid_daemon" "${IMG_DIR}/avid_daemon_cortex_a9"
+    cmake --build "${SW_DIR}/build_cortex_a9" --target avid_hal_guest_daemon -j2 >/dev/null
+    cp -f "${SW_DIR}/build_cortex_a9/avid_hal_guest_daemon" "${IMG_DIR}/avid_daemon_cortex_a9"
     echo "[QEMU Build] Built Zynq-7020 ARM Cortex-A9 ELF: ${IMG_DIR}/avid_daemon_cortex_a9"
 fi
 
@@ -53,8 +53,8 @@ if command -v aarch64-linux-gnu-g++ >/dev/null 2>&1 && command -v aarch64-linux-
         -DCMAKE_C_FLAGS="-mcpu=cortex-a53" \
         -DCMAKE_CXX_FLAGS="-mcpu=cortex-a53" \
         -DCMAKE_BUILD_TYPE=Release >/dev/null
-    cmake --build "${SW_DIR}/build_arm64" --target avid_daemon -j2 >/dev/null
-    cp -f "${SW_DIR}/build_arm64/avid_daemon" "${IMG_DIR}/avid_daemon_aarch64"
+    cmake --build "${SW_DIR}/build_arm64" --target avid_hal_guest_daemon -j2 >/dev/null
+    cp -f "${SW_DIR}/build_arm64/avid_hal_guest_daemon" "${IMG_DIR}/avid_daemon_aarch64"
     echo "[QEMU Build] Built Kria K26 ARM64 Cortex-A53 ELF: ${IMG_DIR}/avid_daemon_aarch64"
 fi
 

@@ -218,6 +218,7 @@ int avid_hal_open(avid_hal_t *hal,
     hal->session_id = alloc_hal_session_id();
     hal->next_tx_id = 1000;
     hal->timeout_ms = 2000;
+    hal->active_k_iter = 3u;
 
     if (backend == AVID_HAL_BACKEND_PHYSICAL) {
         return avid_hal_open_physical(hal, phys_base_addr);
@@ -266,7 +267,9 @@ int avid_hal_mmio_write(avid_hal_t *hal,
                         uint64_t *accepted_cycle) {
     if (!hal) return -1;
     if (hal->backend == AVID_HAL_BACKEND_PHYSICAL) {
-        return avid_hal_mmio_write_physical(hal, offset, data, byte_enable, accepted_cycle);
+        int rc = avid_hal_mmio_write_physical(hal, offset, data, byte_enable, accepted_cycle);
+        if (rc == 0 && offset == 0x054u) hal->active_k_iter = data;
+        return rc;
     }
     char req[512], resp[512];
     uint64_t tx_id = hal->next_tx_id++;
@@ -276,6 +279,7 @@ int avid_hal_mmio_write(avid_hal_t *hal,
         (unsigned long long)hal->session_id,
         (unsigned long long)tx_id, offset, data, (unsigned)(byte_enable & 0xFu));
     if (send_bridge_request(hal, tx_id, req, resp, sizeof(resp)) != 0) return -1;
+    if (offset == 0x054u) hal->active_k_iter = data;
     hal->stats.mmio_writes++;
     if (accepted_cycle) *accepted_cycle = hal->stats.last_accepted_cycle;
     return 0;
@@ -390,6 +394,7 @@ int avid_hal_reset_rtl(avid_hal_t *hal,
         uint32_t baddr = hal->phys_wrd.base_addr ? hal->phys_wrd.base_addr : WRD_BASE_ADDR;
         wrd_close(&hal->phys_wrd);
         wrd_open(&hal->phys_wrd, baddr);
+        hal->active_k_iter = 3u;
         hal->stats.total_transactions++;
         hal->stats.reset_operations++;
         uint64_t start_cyc = hal->stats.last_completed_cycle;
@@ -407,6 +412,7 @@ int avid_hal_reset_rtl(avid_hal_t *hal,
         (unsigned long long)hal->session_id,
         (unsigned long long)tx_id, reset_cycles);
     if (send_bridge_request(hal, tx_id, req, resp, sizeof(resp)) != 0) return -1;
+    hal->active_k_iter = 3u;
     hal->stats.reset_operations++;
     if (accepted_cycle) *accepted_cycle = hal->stats.last_accepted_cycle;
     return 0;

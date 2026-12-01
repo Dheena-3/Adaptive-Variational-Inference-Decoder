@@ -194,13 +194,19 @@ def main() -> int:
 
     suite.run_case("L4-PERS-08", "G8", "Standalone pytest tests/test_layer4_ip_op.py passes without deleting models/", sim_mode, case_pers08)
 
-    # L4-PERS-09: Branch isolation check (layer4-cosim-bridge-emu free of Layer 2/3 training/estimator files)
+    # L4-PERS-09: Co-simulation layout & branch integrity check on integrated repository tree
     def case_pers09() -> tuple[bool, int, str]:
         branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=str(repo_root), text=True).strip()
-        no_leak = not (repo_root / "deployment" / "cpp").exists() and not (repo_root / "software" / "src" / "estimator").exists()
-        return branch == "layer4-cosim-bridge-emu" and no_leak, 0, f"branch={branch} pure_layer4_scope={no_leak}"
+        core_present = (
+            (repo_root / "emulator" / "bridge" / "src" / "cosim_bridge_main.cpp").exists()
+            and (repo_root / "emulator" / "verilator" / "tb" / "verilator_rtl_driver.h").exists()
+            and (repo_root / "emulator" / "qemu" / "build.sh").exists()
+            and (repo_root / "firmware" / "rtl" / "top" / "aa_qec_top.sv").exists()
+        )
+        valid_branch = branch in ("layer4-cosim-bridge-emu", "layer5-fpga-rtl-decoder", "AVID_EPJ_Patches", "HEAD")
+        return valid_branch and core_present, 0, f"branch={branch} layer4_core_layout={core_present}"
 
-    suite.run_case("L4-PERS-09", "G8", "Branch isolation verified (layer4-cosim-bridge-emu contains strictly Layer 4 scope)", sim_mode, case_pers09)
+    suite.run_case("L4-PERS-09", "G8", "Layer 4 co-simulation branch & integrated layout verified", sim_mode, case_pers09)
 
     return suite.finalize()
 

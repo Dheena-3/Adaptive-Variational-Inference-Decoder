@@ -56,6 +56,7 @@ typedef struct {
     uint32_t                timeout_ms;
     wrd_handle_t            phys_wrd;
     avid_hal_stats_t        stats;
+    uint32_t                active_k_iter;
 } avid_hal_t;
 
 int  avid_hal_open(avid_hal_t *hal,
