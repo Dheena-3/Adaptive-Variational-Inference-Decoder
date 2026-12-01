@@ -37,24 +37,117 @@ for arg in "$@"; do
   esac
 done
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+canon_path() {
+  if command -v readlink >/dev/null 2>&1; then
+    readlink -f -- "$1" 2>/dev/null && return 0
+  fi
+  if [[ -d "$1" ]]; then
+    (cd -P -- "$1" 2>/dev/null && pwd -P) && return 0
+  fi
+  printf '%s\n' "$1"
+}
+
+SCRIPT_DIR="$(cd -P -- "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "${SCRIPT_DIR}"
 
-# Auto-detect or bootstrap sibling layer1..layer5 worktrees (for Cloud Shell portability)
-PARENT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-if [[ -d "${PARENT_DIR}/layer1" && -d "${PARENT_DIR}/layer2" && -d "${PARENT_DIR}/layer3" && -d "${PARENT_DIR}/layer5" ]]; then
+# Auto-detect or bootstrap sibling layer1..layer5 worktrees pinned to recorded README commits
+REPO_URL="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder.git"
+declare -A BRANCH_MAP=(
+  [layer1]="layer1-noise-stimulus"
+  [layer2]="layer2-r2d2-training-deploy"
+  [layer3]="layer3-slow-loop-software"
+  [layer4]="layer4-cosim-bridge-emu"
+  [layer5]="layer5-fpga-rtl-decoder"
+  [research_tests]="research-publication-tests"
+)
+declare -A RECORDED_COMMIT_MAP=(
+  [layer1]="809c359"
+  [layer2]="f1cf5d5"
+  [layer3]="b49d0ea"
+  [layer4]="190b206"
+  [layer5]="d3159f3"
+  [research_tests]="a6f930b"
+)
+
+verify_or_clone_pinned() {
+  local dir_path="$1"
+  local key="$2"
+  local br="${BRANCH_MAP[${key}]}"
+  local exp_sha="${RECORDED_COMMIT_MAP[${key}]}"
+  if [[ ! -d "${dir_path}" ]]; then
+    git clone -q -b "${br}" --single-branch "${REPO_URL}" "${dir_path}"
+    git -C "${dir_path}" checkout -q "${exp_sha}"
+  fi
+  if [[ ! -d "${dir_path}/.git" ]]; then
+    echo "[FATAL] ${dir_path} (${key}) is not a git checkout matching recorded commit ${exp_sha}." >&2
+    exit 2
+  fi
+  local act_full
+  act_full="$(git -C "${dir_path}" rev-parse HEAD)"
+  local exp_full
+  exp_full="$(git -C "${dir_path}" rev-parse --verify "${exp_sha}^{commit}" 2>/dev/null || true)"
+  if [[ -z "${exp_full}" || "${act_full}" != "${exp_full}" ]]; then
+    echo "[FATAL] Checkout mismatch for '${key}' (${dir_path}): HEAD is ${act_full:0:7}, expected recorded commit ${exp_sha}." >&2
+    exit 2
+  fi
+}
+
+is_non_aliasing_root() {
+  local cand="$1"
+  local drv_l5="$2"
+  local drv_rt="$3"
+  local l5c rtc
+  l5c="$(canon_path "${cand}/layer5")"
+  rtc="$(canon_path "${cand}/research_tests")"
+  [[ "${l5c}" != "${drv_l5}" && "${drv_l5}" != "${l5c}/"* && "${drv_rt}" != "${l5c}/"* && "${rtc}" != "${drv_rt}" && "${drv_rt}" != "${rtc}/"* && "${rtc}" != "${drv_l5}" && "${rtc}" != "${drv_l5}/"* ]]
+}
+
+pick_non_aliasing_root() {
+  local drv_l5="$1"
+  local drv_rt="$2"
+  local cand
+  for cand in "${HOME}/avid-e2e" "${HOME}/avid-e2e-pinned" "${HOME}/avid-e2e-workspace"; do
+    if is_non_aliasing_root "${cand}" "${drv_l5}" "${drv_rt}"; then
+      printf '%s\n' "${cand}"
+      return 0
+    fi
+  done
+  mktemp -d "${TMPDIR:-/tmp}/avid-e2e-pinned.XXXXXX"
+}
+
+PARENT_DIR="$(cd -P -- "${SCRIPT_DIR}/.." && pwd -P)"
+GRANDPARENT_DIR="$(cd -P -- "${PARENT_DIR}/.." && pwd -P)"
+if [[ -d "${SCRIPT_DIR}/.git" && -d "${PARENT_DIR}/layer1" && -d "${PARENT_DIR}/layer2" && -d "${PARENT_DIR}/layer3" && -d "${PARENT_DIR}/layer5" && "$(canon_path "${PARENT_DIR}/research_tests")" == "${SCRIPT_DIR}" ]]; then
   export AVID_LAYERS_ROOT="${PARENT_DIR}"
-elif [[ -d "${HOME}/avid-e2e/layer1" && -d "${HOME}/avid-e2e/layer2" && -d "${HOME}/avid-e2e/layer3" && -d "${HOME}/avid-e2e/layer5" ]]; then
-  export AVID_LAYERS_ROOT="${HOME}/avid-e2e"
+elif [[ ! -d "${SCRIPT_DIR}/.git" && -d "${GRANDPARENT_DIR}/layer1" && -d "${GRANDPARENT_DIR}/layer2" && -d "${GRANDPARENT_DIR}/layer3" && -d "${GRANDPARENT_DIR}/layer5" ]] && is_non_aliasing_root "${GRANDPARENT_DIR}" "${PARENT_DIR}" "${SCRIPT_DIR}"; then
+  export AVID_LAYERS_ROOT="${GRANDPARENT_DIR}"
+elif [[ ! -d "${SCRIPT_DIR}/.git" ]]; then
+  export AVID_LAYERS_ROOT="$(pick_non_aliasing_root "${PARENT_DIR}" "${SCRIPT_DIR}")"
 else
-  echo "[Bootstrap] Cloning Layer 1, 2, 3, 5 branches into ${HOME}/avid-e2e for standalone execution..."
-  mkdir -p "${HOME}/avid-e2e"
-  REPO_URL="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder.git"
-  [[ -d "${HOME}/avid-e2e/layer1" ]] || git clone -q -b layer1-noise-stimulus --single-branch "${REPO_URL}" "${HOME}/avid-e2e/layer1"
-  [[ -d "${HOME}/avid-e2e/layer2" ]] || git clone -q -b layer2-r2d2-training-deploy --single-branch "${REPO_URL}" "${HOME}/avid-e2e/layer2"
-  [[ -d "${HOME}/avid-e2e/layer3" ]] || git clone -q -b layer3-slow-loop-software --single-branch "${REPO_URL}" "${HOME}/avid-e2e/layer3"
-  [[ -d "${HOME}/avid-e2e/layer5" ]] || git clone -q -b layer5-fpga-rtl-decoder --single-branch "${REPO_URL}" "${HOME}/avid-e2e/layer5"
   export AVID_LAYERS_ROOT="${HOME}/avid-e2e"
+fi
+
+mkdir -p "${AVID_LAYERS_ROOT}"
+
+# Verify or clone ALL 5 pinned layer checkouts BEFORE dispatching to the pinned publication runner (a6f930b)
+for req_layer in layer1 layer2 layer3 layer4 layer5; do
+  verify_or_clone_pinned "${AVID_LAYERS_ROOT}/${req_layer}" "${req_layer}"
+done
+
+if [[ -d "${SCRIPT_DIR}/.git" ]]; then
+  verify_or_clone_pinned "${SCRIPT_DIR}" "research_tests"
+elif [[ -f "${PARENT_DIR}/firmware/rtl/top/aa_qec_top.sv" ]]; then
+  # Embedded driver copy: keep it separate from pinned checkouts and dispatch to the pinned research_tests checkout
+  verify_or_clone_pinned "${AVID_LAYERS_ROOT}/research_tests" "research_tests"
+  if [[ -z "${AVID_RESEARCH_PINNED_DISPATCHED:-}" ]]; then
+    export AVID_RESEARCH_PINNED_DISPATCHED=1
+    exec bash "${AVID_LAYERS_ROOT}/research_tests/run_research_tests.sh" "$@"
+  fi
+  echo "[FATAL] Failed to dispatch from embedded driver copy to pinned research_tests (${RECORDED_COMMIT_MAP[research_tests]})." >&2
+  exit 2
+else
+  echo "[FATAL] research_tests directory (${SCRIPT_DIR}) has no standalone git metadata (${RECORDED_COMMIT_MAP[research_tests]})." >&2
+  exit 2
 fi
 
 if ! command -v verilator >/dev/null 2>&1; then

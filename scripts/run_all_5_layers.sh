@@ -53,14 +53,32 @@ declare -A BRANCH_MAP=(
     [5]="layer5-fpga-rtl-decoder"
 )
 
-echo "=== [Step 2/4] Preparing All 5 Validated AVID Layer Branches ==="
+declare -A RECORDED_COMMIT_MAP=(
+    [1]="809c359"
+    [2]="f1cf5d5"
+    [3]="b49d0ea"
+    [4]="190b206"
+    [5]="d3159f3"
+)
+
+echo "=== [Step 2/4] Preparing All 5 Validated AVID Layer Checkouts (Pinned Commits) ==="
 for i in 1 2 3 4 5; do
     BR="${BRANCH_MAP[$i]}"
-    if [[ ! -d "${E2E_ROOT}/layer${i}/.git" ]]; then
-        git clone -b "${BR}" --single-branch "${REPO_URL}" "${E2E_ROOT}/layer${i}"
+    EXP_SHA="${RECORDED_COMMIT_MAP[$i]}"
+    LDIR="${E2E_ROOT}/layer${i}"
+    if [[ ! -d "${LDIR}" ]]; then
+        git clone -b "${BR}" --single-branch "${REPO_URL}" "${LDIR}"
+        git -C "${LDIR}" checkout -q "${EXP_SHA}"
+    elif [[ ! -d "${LDIR}/.git" ]]; then
+        echo "[FATAL] Existing directory ${LDIR} is not a git repository (expected commit ${EXP_SHA})." >&2
+        exit 2
     else
-        git -C "${E2E_ROOT}/layer${i}" fetch origin "${BR}"
-        git -C "${E2E_ROOT}/layer${i}" reset --hard "origin/${BR}"
+        ACT_FULL="$(git -C "${LDIR}" rev-parse HEAD)"
+        EXP_FULL="$(git -C "${LDIR}" rev-parse --verify "${EXP_SHA}^{commit}" 2>/dev/null || true)"
+        if [[ -z "${EXP_FULL}" || "${ACT_FULL}" != "${EXP_FULL}" ]]; then
+            echo "[FATAL] Layer ${i} checkout mismatch in ${LDIR}: HEAD is ${ACT_FULL:0:7}, expected recorded commit ${EXP_SHA}." >&2
+            exit 2
+        fi
     fi
 done
 

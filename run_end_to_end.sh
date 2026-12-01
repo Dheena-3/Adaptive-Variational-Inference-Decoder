@@ -26,19 +26,55 @@ export OMP_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 mkdir -p "${MPLCONFIGDIR}"
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+canon_path() {
+  if command -v readlink >/dev/null 2>&1; then
+    readlink -f -- "$1" 2>/dev/null && return 0
+  fi
+  if [[ -d "$1" ]]; then
+    (cd -P -- "$1" 2>/dev/null && pwd -P) && return 0
+  fi
+  printf '%s\n' "$1"
+}
+
+is_non_aliasing_root() {
+  local cand="$1"
+  local drv_l5="$2"
+  local drv_rt="$3"
+  local l5c rtc
+  l5c="$(canon_path "${cand}/layer5")"
+  rtc="$(canon_path "${cand}/research_tests")"
+  [[ "${l5c}" != "${drv_l5}" && "${drv_l5}" != "${l5c}/"* && "${drv_rt}" != "${l5c}/"* && "${rtc}" != "${drv_rt}" && "${drv_rt}" != "${rtc}/"* && "${rtc}" != "${drv_l5}" && "${rtc}" != "${drv_l5}/"* ]]
+}
+
+pick_non_aliasing_root() {
+  local drv_l5="$1"
+  local drv_rt="$2"
+  local cand
+  for cand in "${HOME}/avid-e2e" "${HOME}/avid-e2e-pinned" "${HOME}/avid-e2e-workspace"; do
+    if is_non_aliasing_root "${cand}" "${drv_l5}" "${drv_rt}"; then
+      printf '%s\n' "${cand}"
+      return 0
+    fi
+  done
+  mktemp -d "${TMPDIR:-/tmp}/avid-e2e-pinned.XXXXXX"
+}
+
+SCRIPT_DIR="$(cd -P -- "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_URL="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder.git"
 
 # Auto-detect standalone `layer5-fpga-rtl-decoder` checkout vs. multi-folder workspace
 if [[ -f "${SCRIPT_DIR}/firmware/rtl/top/aa_qec_top.sv" && -f "${SCRIPT_DIR}/scripts/run_layer5.sh" ]]; then
-  LAYER5_DIR="${SCRIPT_DIR}"
-  RESEARCH_TESTS_DIR="${SCRIPT_DIR}/research_tests"
-  PARENT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-  if [[ -d "${PARENT_DIR}/layer1" && -d "${PARENT_DIR}/layer2" && -d "${PARENT_DIR}/layer3" && -d "${PARENT_DIR}/layer4" ]]; then
+  PARENT_DIR="$(cd -P -- "${SCRIPT_DIR}/.." && pwd -P)"
+  DRIVER_RT_CANON="$(canon_path "${SCRIPT_DIR}/research_tests")"
+  # Only reuse PARENT_DIR if it holds sibling layer1..4 AND neither layer5 nor research_tests aliases the driver
+  if [[ -d "${PARENT_DIR}/layer1" && -d "${PARENT_DIR}/layer2" && -d "${PARENT_DIR}/layer3" && -d "${PARENT_DIR}/layer4" ]] && is_non_aliasing_root "${PARENT_DIR}" "${SCRIPT_DIR}" "${DRIVER_RT_CANON}"; then
     LAYERS_BASE="${PARENT_DIR}"
   else
-    LAYERS_BASE="${HOME}/avid-e2e"
+    # Keep driver checkout separate from pinned layer1..5 & research_tests targets across all fallback paths and symlinks
+    LAYERS_BASE="$(pick_non_aliasing_root "${SCRIPT_DIR}" "${DRIVER_RT_CANON}")"
   fi
+  LAYER5_DIR="${LAYERS_BASE}/layer5"
+  RESEARCH_TESTS_DIR="${LAYERS_BASE}/research_tests"
   if [[ -d "${SCRIPT_DIR}/manuscript" ]]; then
     MANUSCRIPT_DIR="${SCRIPT_DIR}/manuscript"
   elif [[ -d "${PARENT_DIR}/manuscript" ]]; then
@@ -142,27 +178,58 @@ declare -A BRANCH_MAP=(
   [research_tests]="research-publication-tests"
 )
 
+declare -A RECORDED_COMMIT_MAP=(
+  [layer1]="809c359"
+  [layer2]="f1cf5d5"
+  [layer3]="b49d0ea"
+  [layer4]="190b206"
+  [layer5]="d3159f3"
+  [research_tests]="a6f930b"
+)
+
+ensure_pinned_checkout() {
+  local dir_path="$1"
+  local name="$2"
+  local branch="$3"
+  local expected_sha="$4"
+
+  if [[ ! -d "${dir_path}" ]]; then
+    echo "[Stage 2] Cloning missing '${name}' (branch: ${branch}) into ${dir_path} at pinned commit ${expected_sha}..."
+    git clone -b "${branch}" --single-branch "${REPO_URL}" "${dir_path}"
+    git -C "${dir_path}" checkout -q "${expected_sha}"
+  fi
+
+  if [[ -d "${dir_path}/.git" ]]; then
+    local actual_full
+    actual_full="$(git -C "${dir_path}" rev-parse HEAD)"
+    local expected_full
+    expected_full="$(git -C "${dir_path}" rev-parse --verify "${expected_sha}^{commit}" 2>/dev/null || true)"
+    if [[ -z "${expected_full}" || "${actual_full}" != "${expected_full}" ]]; then
+      echo "[FATAL] Checkout mismatch for '${name}' (${dir_path}): HEAD is ${actual_full:0:7}, expected recorded commit ${expected_sha}." >&2
+      exit 2
+    fi
+  elif [[ "${name}" == "research_tests" && -d "${LAYER5_DIR}/.git" && "$(cd "${dir_path}" && pwd)" == "$(cd "${LAYER5_DIR}/research_tests" && pwd)" ]]; then
+    local l5_full
+    l5_full="$(git -C "${LAYER5_DIR}" rev-parse HEAD)"
+    local l5_expected
+    l5_expected="$(git -C "${LAYER5_DIR}" rev-parse --verify "${RECORDED_COMMIT_MAP[layer5]}^{commit}" 2>/dev/null || true)"
+    if [[ -z "${l5_expected}" || "${l5_full}" != "${l5_expected}" ]]; then
+      echo "[FATAL] Embedded 'research_tests' parent checkout mismatch (${LAYER5_DIR}): HEAD is ${l5_full:0:7}, expected ${RECORDED_COMMIT_MAP[layer5]}." >&2
+      exit 2
+    fi
+  else
+    echo "[FATAL] Directory '${dir_path}' for '${name}' is not a verified git checkout matching recorded commit ${expected_sha}." >&2
+    exit 2
+  fi
+}
+
 if [[ "${RUN_LAYERS}" -eq 1 || "${RUN_PUB_GATE}" -eq 1 ]]; then
   mkdir -p "${LAYERS_BASE}"
-  for idx in 1 2 3 4; do
+  for idx in 1 2 3 4 5; do
     dname="layer${idx}"
-    if [[ ! -d "${LAYERS_BASE}/${dname}" ]]; then
-      br="${BRANCH_MAP[${dname}]}"
-      echo "[Stage 2] Cloning missing '${dname}' (branch: ${br}) into ${LAYERS_BASE}/${dname}..."
-      git clone -b "${br}" --single-branch "${REPO_URL}" "${LAYERS_BASE}/${dname}"
-    fi
+    ensure_pinned_checkout "${LAYERS_BASE}/${dname}" "${dname}" "${BRANCH_MAP[${dname}]}" "${RECORDED_COMMIT_MAP[${dname}]}"
   done
-  if [[ ! -d "${LAYER5_DIR}" ]]; then
-    echo "[Stage 2] Cloning missing 'layer5' (branch: layer5-fpga-rtl-decoder) into ${LAYER5_DIR}..."
-    git clone -b "layer5-fpga-rtl-decoder" --single-branch "${REPO_URL}" "${LAYER5_DIR}"
-  fi
-  if [[ "${LAYERS_BASE}" != "$(cd "${LAYER5_DIR}/.." && pwd)" && ! -e "${LAYERS_BASE}/layer5" ]]; then
-    ln -s "${LAYER5_DIR}" "${LAYERS_BASE}/layer5"
-  fi
-  if [[ ! -d "${RESEARCH_TESTS_DIR}" ]]; then
-    echo "[Stage 2] Cloning missing 'research_tests' (branch: research-publication-tests)..."
-    git clone -b "research-publication-tests" --single-branch "${REPO_URL}" "${RESEARCH_TESTS_DIR}"
-  fi
+  ensure_pinned_checkout "${RESEARCH_TESTS_DIR}" "research_tests" "${BRANCH_MAP[research_tests]}" "${RECORDED_COMMIT_MAP[research_tests]}"
 fi
 
 # ------------------------------------------------------------------------------
