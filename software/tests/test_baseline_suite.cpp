@@ -190,7 +190,7 @@ static void test_trained_r2d2_checkpoint_and_actions() {
 }
 
 static int run_parity_csv_mode(const char* in_csv, const char* out_csv) {
-    avid::deployment::R2D2Runtime rt;
+    avid::deployment::R2D2RuntimeV1 rt;
     std::string err;
     if (!rt.load_default_checkpoint(&err)) {
         fprintf(stderr, "Failed to load default checkpoint: %s\n", err.c_str());

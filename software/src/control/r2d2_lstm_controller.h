@@ -44,11 +44,11 @@ struct AvidR2D2ControlDecision {
 
 class AvidR2D2LSTMController {
 public:
-    static constexpr int INPUT_DIM  = avid::deployment::R2D2_INPUT_DIM;
+    static constexpr int INPUT_DIM  = avid::deployment::R2D2_V1_INPUT_DIM;
     static constexpr int HIDDEN_DIM = avid::deployment::R2D2_HIDDEN_DIM;
     static constexpr int OUTPUT_DIM = 16; /* 1 V(h) + 6 A(h,a) + 9 per-qubit gain residuals */
 
-    avid::deployment::R2D2Runtime runtime_;
+    avid::deployment::R2D2RuntimeV1 runtime_;
     double prev_theta_[21];
     bool has_prev_theta_;
     int step_count;
