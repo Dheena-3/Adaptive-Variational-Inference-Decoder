@@ -169,6 +169,11 @@ bool R2D2RuntimeV1::load_checkpoint(const std::string& path, std::string* err_ms
     return load_r2d2_v1_binary_checkpoint(path, weights_, err_msg);
 }
 
+bool R2D2RuntimeV1::load_default_checkpoint(std::string* err_msg) {
+    reset_state();
+    return load_default_r2d2_v1_checkpoint(weights_, err_msg);
+}
+
 void R2D2RuntimeV1::reset_state() {
     std::memset(h_, 0, sizeof(h_));
     std::memset(c_, 0, sizeof(c_));

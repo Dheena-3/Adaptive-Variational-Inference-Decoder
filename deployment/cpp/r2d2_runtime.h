@@ -55,9 +55,11 @@ class R2D2RuntimeV1 {
 public:
     R2D2RuntimeV1();
     bool load_checkpoint(const std::string& path, std::string* err_msg = nullptr);
+    bool load_default_checkpoint(std::string* err_msg = nullptr);
     void reset_state();
     R2D2InferenceOutput step(const double raw_features[R2D2_V1_INPUT_DIM]);
     bool is_loaded() const { return weights_.loaded_from_checkpoint; }
+    const std::string& checkpoint_path() const { return weights_.checkpoint_path; }
 
 private:
     R2D2ModelWeightsV1 weights_{};

@@ -87,6 +87,10 @@ bool load_default_r2d2_checkpoint(
     R2D2ModelWeights& out_weights,
     std::string* err_msg = nullptr);
 
+bool load_default_r2d2_v1_checkpoint(
+    R2D2ModelWeightsV1& out_weights,
+    std::string* err_msg = nullptr);
+
 }  // namespace deployment
 }  // namespace avid
 

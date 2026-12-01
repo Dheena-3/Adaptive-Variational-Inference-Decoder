@@ -263,5 +263,46 @@ bool load_default_r2d2_checkpoint(
     return false;
 }
 
+bool load_default_r2d2_v1_checkpoint(
+    R2D2ModelWeightsV1& out_weights,
+    std::string* err_msg) {
+    std::vector<std::string> candidate_paths;
+    if (const char* env_path = std::getenv("AVID_V1_CHECKPOINT_PATH")) {
+        if (env_path[0] != '\0') {
+            candidate_paths.emplace_back(env_path);
+        }
+    }
+    const char* rel_candidates[] = {
+        "checkpoints/r2d2_v1_trained.bin",
+        "checkpoints/v1/r2d2_v1_trained.bin",
+        "../checkpoints/r2d2_v1_trained.bin",
+        "../checkpoints/v1/r2d2_v1_trained.bin",
+        "../../checkpoints/r2d2_v1_trained.bin",
+        "../../checkpoints/v1/r2d2_v1_trained.bin",
+    };
+    for (const char* rel : rel_candidates) {
+        candidate_paths.emplace_back(rel);
+    }
+    append_exe_relative_candidates(candidate_paths, "checkpoints/r2d2_v1_trained.bin");
+    append_exe_relative_candidates(candidate_paths, "checkpoints/v1/r2d2_v1_trained.bin");
+
+    std::string last_err;
+    for (const auto& candidate : candidate_paths) {
+        std::ifstream probe(candidate, std::ios::binary);
+        if (probe.good()) {
+            probe.close();
+            if (load_r2d2_v1_binary_checkpoint(candidate, out_weights, &last_err)) {
+                return true;
+            }
+        }
+    }
+    if (err_msg) {
+        *err_msg = last_err.empty()
+                       ? "Could not locate checkpoints/r2d2_v1_trained.bin"
+                       : last_err;
+    }
+    return false;
+}
+
 }  // namespace deployment
 }  // namespace avid
