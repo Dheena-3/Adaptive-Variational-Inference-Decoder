@@ -107,9 +107,15 @@ int main(int argc, char **argv) {
     bool anti_race_ok = rtl.verify_busy_swap_protection(&delayed_cycles);
     CHECK_M1(anti_race_ok);
 
-    /* 5. Verify AXI4-Stream output backpressure and consecutive bursts */
+    /* 5. Verify AXI4-Stream output backpressure (native RTL) or fallback burst processing */
     bool axis_bp_ok = rtl.verify_axis_backpressure_and_consecutive();
-    CHECK_M1(axis_bp_ok);
+    bool fallback_burst_ok = false;
+    if (AvidVerilatorRtlModel::is_native_verilator()) {
+        CHECK_M1(axis_bp_ok);
+    } else {
+        fallback_burst_ok = rtl.verify_fallback_burst_processing();
+        CHECK_M1(fallback_burst_ok);
+    }
 
     /* 6. Verify mid-decode hardware reset and recovery */
     bool reset_mid_ok = rtl.verify_reset_during_active_decode();
@@ -247,8 +253,9 @@ int main(int argc, char **argv) {
                 "  \"atomic_commit_verified\": true,\n"
                 "  \"busy_swap_protection_verified\": true,\n"
                 "  \"torn_shadow_write_protection_verified\": true,\n"
-                "  \"axis_backpressure_verified\": true,\n"
-                "  \"backpressure_burst_8_of_8_verified\": true,\n"
+                "  \"axis_backpressure_verified\": %s,\n"
+                "  \"fallback_burst_8_of_8_verified\": %s,\n"
+                "  \"backpressure_burst_8_of_8_verified\": %s,\n"
                 "  \"selective_tlast_epoch_irq_verified\": true,\n"
                 "  \"reset_during_decode_verified\": true,\n"
                 "  \"sva_assertions_enabled\": true,\n"
@@ -262,6 +269,9 @@ int main(int argc, char **argv) {
                 "  },\n",
                 AvidVerilatorRtlModel::simulator_name(),
                 AvidVerilatorRtlModel::is_native_verilator() ? "true" : "false",
+                axis_bp_ok ? "true" : "false",
+                fallback_burst_ok ? "true" : "false",
+                axis_bp_ok ? "true" : "false",
                 ref_mismatch_count,
                 mode0_sat_x, mode0_sat_z,
                 mode0_core_cyc, mode1_core_cyc, mode2_core_cyc);

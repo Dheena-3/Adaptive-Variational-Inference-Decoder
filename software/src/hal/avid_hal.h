@@ -51,6 +51,7 @@ typedef struct {
     avid_hal_backend_type_t backend;
     int                     sock_fd;
     char                    socket_path[256];
+    uint64_t                session_id;
     uint64_t                next_tx_id;
     uint32_t                timeout_ms;
     wrd_handle_t            phys_wrd;

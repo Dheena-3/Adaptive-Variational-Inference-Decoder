@@ -43,7 +43,7 @@ if(AVID_USE_VERILATOR)
             "${REPO_ROOT}/emulator/verilator/tb/verilator_rtl_driver.h"
         VERBATIM
     )
-    add_custom_target(avid_cosim_bridge ALL DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/avid_cosim_bridge")
+    add_custom_target(avid_cosim_bridge_target ALL DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/avid_cosim_bridge")
 
     add_custom_command(
         OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/standalone_rtl_tb"
@@ -61,7 +61,7 @@ if(AVID_USE_VERILATOR)
             "${REPO_ROOT}/emulator/verilator/tb/verilator_rtl_driver.h"
         VERBATIM
     )
-    add_custom_target(standalone_rtl_tb ALL DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/standalone_rtl_tb")
+    add_custom_target(standalone_rtl_tb_target ALL DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/standalone_rtl_tb")
 else()
     add_executable(avid_cosim_bridge
         src/cosim_bridge_main.cpp

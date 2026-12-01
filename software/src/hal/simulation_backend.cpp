@@ -9,6 +9,7 @@
  * =========================================================================*/
 #include "avid_hal.h"
 #include "../custom_engine/cycle_accurate_bp_engine.h"
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -17,6 +18,14 @@
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <sys/un.h>
+
+static uint64_t alloc_hal_session_id() {
+    static std::atomic<uint32_t> s_seq{1u};
+    uint64_t pid_part = static_cast<uint64_t>(static_cast<uint32_t>(getpid())) & 0xFFFFFFFFULL;
+    uint64_t seq_part = static_cast<uint64_t>(s_seq.fetch_add(1u, std::memory_order_relaxed));
+    uint64_t sid = (pid_part << 32) | (seq_part & 0xFFFFFFFFULL);
+    return (sid == 0ULL) ? 1ULL : sid;
+}
 
 extern int  avid_hal_open_physical(avid_hal_t *hal, uint32_t phys_base_addr);
 extern void avid_hal_close_physical(avid_hal_t *hal);
@@ -206,6 +215,7 @@ int avid_hal_open(avid_hal_t *hal,
     std::memset(hal, 0, sizeof(*hal));
     hal->backend = backend;
     hal->sock_fd = -1;
+    hal->session_id = alloc_hal_session_id();
     hal->next_tx_id = 1000;
     hal->timeout_ms = 2000;
 
@@ -261,8 +271,9 @@ int avid_hal_mmio_write(avid_hal_t *hal,
     char req[512], resp[512];
     uint64_t tx_id = hal->next_tx_id++;
     std::snprintf(req, sizeof(req),
-        "{\"protocol_version\":1,\"transaction_id\":%llu,\"operation\":\"MMIO_WRITE\","
+        "{\"protocol_version\":1,\"session_id\":%llu,\"transaction_id\":%llu,\"operation\":\"MMIO_WRITE\","
         "\"address\":\"0x%08X\",\"data\":\"0x%08X\",\"byte_enable\":%u}\n",
+        (unsigned long long)hal->session_id,
         (unsigned long long)tx_id, offset, data, (unsigned)(byte_enable & 0xFu));
     if (send_bridge_request(hal, tx_id, req, resp, sizeof(resp)) != 0) return -1;
     hal->stats.mmio_writes++;
@@ -281,8 +292,9 @@ int avid_hal_mmio_read(avid_hal_t *hal,
     char req[512], resp[512];
     uint64_t tx_id = hal->next_tx_id++;
     std::snprintf(req, sizeof(req),
-        "{\"protocol_version\":1,\"transaction_id\":%llu,\"operation\":\"MMIO_READ\","
+        "{\"protocol_version\":1,\"session_id\":%llu,\"transaction_id\":%llu,\"operation\":\"MMIO_READ\","
         "\"address\":\"0x%08X\",\"byte_enable\":15}\n",
+        (unsigned long long)hal->session_id,
         (unsigned long long)tx_id, offset);
     if (send_bridge_request(hal, tx_id, req, resp, sizeof(resp)) != 0) return -1;
     *rdata = (uint32_t)extract_json_u64(resp, "rdata", 0u);
@@ -353,8 +365,9 @@ int avid_hal_send_syndrome(avid_hal_t *hal,
     char req[512], resp[512];
     uint64_t tx_id = hal->next_tx_id++;
     std::snprintf(req, sizeof(req),
-        "{\"protocol_version\":1,\"transaction_id\":%llu,\"operation\":\"SYNDROME_TRANSFER\","
+        "{\"protocol_version\":1,\"session_id\":%llu,\"transaction_id\":%llu,\"operation\":\"SYNDROME_TRANSFER\","
         "\"address\":\"0x00000000\",\"data\":\"0x%04X\",\"tlast\":%s,\"byte_enable\":3}\n",
+        (unsigned long long)hal->session_id,
         (unsigned long long)tx_id, (unsigned)packed_synd, tlast ? "true" : "false");
     if (send_bridge_request(hal, tx_id, req, resp, sizeof(resp)) != 0) return -1;
     if (corr_x) *corr_x = (uint16_t)extract_json_u64(resp, "corr_x", 0u);
@@ -389,8 +402,9 @@ int avid_hal_reset_rtl(avid_hal_t *hal,
     char req[512], resp[512];
     uint64_t tx_id = hal->next_tx_id++;
     std::snprintf(req, sizeof(req),
-        "{\"protocol_version\":1,\"transaction_id\":%llu,\"operation\":\"RESET\","
+        "{\"protocol_version\":1,\"session_id\":%llu,\"transaction_id\":%llu,\"operation\":\"RESET\","
         "\"address\":\"0x00000000\",\"data\":\"0x%08X\",\"byte_enable\":15}\n",
+        (unsigned long long)hal->session_id,
         (unsigned long long)tx_id, reset_cycles);
     if (send_bridge_request(hal, tx_id, req, resp, sizeof(resp)) != 0) return -1;
     hal->stats.reset_operations++;

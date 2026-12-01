@@ -87,11 +87,19 @@ def main() -> int:
     )
 
     def case_m3_03() -> tuple[bool, int, str]:
-        ok_tids = [r["tx_id"] for r in records if r["status"] == "OK"]
-        strictly_inc = all(ok_tids[i] < ok_tids[i + 1] for i in range(len(ok_tids) - 1))
-        return strictly_inc and len(ok_tids) == len(set(ok_tids)), final_cyc, f"accepted tx_ids={ok_tids}"
+        by_session: dict[int, list[int]] = {}
+        for r in records:
+            if r["status"] == "OK":
+                if "session_id" not in r:
+                    return False, final_cyc, "missing session_id field in OK trace record"
+                by_session.setdefault(int(r["session_id"]), []).append(int(r["tx_id"]))
+        strictly_inc = all(
+            all(tids[i] < tids[i + 1] for i in range(len(tids) - 1)) and len(tids) == len(set(tids))
+            for tids in by_session.values()
+        )
+        return bool(by_session) and strictly_inc, final_cyc, f"per-session accepted tx_ids={by_session}"
 
-    suite.run_case("L4-M3-03", "G2", "Accepted OK records have unique strictly increasing transaction_ids", sim_mode, case_m3_03)
+    suite.run_case("L4-M3-03", "G2", "Accepted OK records carry session_id with unique strictly increasing transaction_ids per session", sim_mode, case_m3_03)
 
     suite.run_case(
         "L4-M3-04",
@@ -122,9 +130,17 @@ def main() -> int:
     suite.run_case(
         "L4-M3-06",
         "G3,G8",
-        "Every record satisfies sim_time_ns == 4 * completed_cycle",
+        "Every record satisfies sim_time_ns == 4 * accepted_cycle and completed_sim_time_ns == 4 * completed_cycle",
         sim_mode,
-        lambda: (all(r["sim_time_ns"] == 4 * r["completed_cycle"] for r in records), final_cyc, "sim_time_ns == 4 * completed_cycle across all records"),
+        lambda: (
+            all(
+                r["sim_time_ns"] == 4 * r["accepted_cycle"]
+                and r.get("completed_sim_time_ns") == 4 * r["completed_cycle"]
+                for r in records
+            ),
+            final_cyc,
+            "sim_time_ns == 4 * accepted_cycle across all records",
+        ),
     )
 
     suite.run_case(

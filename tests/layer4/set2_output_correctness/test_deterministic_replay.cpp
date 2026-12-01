@@ -23,6 +23,7 @@ static bool execute_single_replay(const std::string &bridge_bin, int run_idx, Re
 
     avid_hal_t hal;
     if (avid_hal_open(&hal, AVID_HAL_BACKEND_SIMULATION, br.sock_path.c_str(), WRD_BASE_ADDR) != 0) return false;
+    hal.session_id = 1u; /* Fix deterministic session_id across independent replay runs */
 
     uint64_t cyc = 0;
     if (avid_hal_reset_rtl(&hal, 12u, &cyc) != 0) return false;

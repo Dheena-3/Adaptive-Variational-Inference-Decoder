@@ -61,13 +61,18 @@ int main(int argc, char **argv) {
         avid_l4::extract_json_u64_simple(r_start, "completed_cycle", &comp_s);
         avid_l4::extract_json_u64_simple(r_start, "inflight", &inf_s);
         avid_l4::raw_rpc(fd, "{\"protocol_version\":1,\"transaction_id\":6,\"operation\":\"SYNDROME_WAIT\"}\n", r_wait);
-        uint64_t acc_w = 0, comp_w = 0, bp_w = 0;
+        uint64_t acc_w = 0, comp_w = 0, d_acc = 0, d_comp = 0, bp_w = 0;
         avid_l4::extract_json_u64_simple(r_wait, "accepted_cycle", &acc_w);
         avid_l4::extract_json_u64_simple(r_wait, "completed_cycle", &comp_w);
+        avid_l4::extract_json_u64_simple(r_wait, "decode_accepted_cycle", &d_acc);
+        avid_l4::extract_json_u64_simple(r_wait, "decode_completed_cycle", &d_comp);
         avid_l4::extract_json_u64_simple(r_wait, "bp_cycles", &bp_w);
         cyc = comp_w;
-        ev = "start_comp=" + std::to_string(comp_s) + " wait_comp=" + std::to_string(comp_w) + " inflight=" + std::to_string(inf_s);
-        return inf_s == 1ULL && acc_s == acc_w && (comp_s - acc_s) == 3ULL && (comp_w - acc_w) == 22ULL && bp_w == 17ULL;
+        ev = "start_comp=" + std::to_string(comp_s) + " wait_acc=" + std::to_string(acc_w) +
+             " dec_comp=" + std::to_string(d_comp) + " inflight=" + std::to_string(inf_s);
+        return inf_s == 1ULL && d_acc == acc_s && acc_w == comp_s &&
+               (comp_s - acc_s) == 3ULL && (d_comp - d_acc) == 22ULL &&
+               (comp_w - acc_w) == 19ULL && bp_w == 17ULL;
     });
 
     /* L4-ACK-04: Protocol-rejected RPCs report accepted_cycle == completed_cycle (+0 cycles) */

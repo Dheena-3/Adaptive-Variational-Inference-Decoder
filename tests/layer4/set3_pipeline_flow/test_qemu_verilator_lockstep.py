@@ -129,6 +129,9 @@ def main() -> int:
     suite.run_case("L4-LOCK-03", "G5", "Live QEMU ARM64 Cortex-A53 (64-bit) <-> Bridge <-> Verilator Vaa_qec_top 64-round lockstep", sim_mode, case_lock03)
 
     # L4-LOCK-04: Cross-ISA bit-exact transaction equivalence (32b ARMv7 == 64b ARM64 == 64b x86_64)
+    def strip_session(recs: list[dict]) -> list[dict]:
+        return [{k: v for k, v in r.items() if k != "session_id"} for r in recs]
+
     def case_lock04() -> tuple[bool, int, str]:
         _, bm_a9, gt_a9, bt_a9 = runs["cortex-a9"]
         _, bm_a64, gt_a64, bt_a64 = runs["aarch64"]
@@ -139,7 +142,8 @@ def main() -> int:
 
         ok = (
             strip_isa(gt_a9) == strip_isa(gt_a64) == strip_isa(gt_x86)
-            and bt_a9 == bt_a64 == bt_x86
+            and all(isinstance(r.get("session_id"), int) for r in bt_a9 + bt_a64 + bt_x86)
+            and strip_session(bt_a9) == strip_session(bt_a64) == strip_session(bt_x86)
             and bm_a9 == bm_a64 == bm_x86
         )
         return ok, bm_a9["final_sim_cycle"], f"{len(bt_a9)} bridge JSONL records bit-identical across ARM32, ARM64, and x86_64"
@@ -185,7 +189,8 @@ def main() -> int:
         # K=4, Mode=2 -> 4 + 5*4 = 24 core cycles, 9 + 5*4 = 29 AXI cycles
         synd_evs = [r for r in gt_a9 if r["event"] == "SYNDROME"]
         ok = (
-            bt_a9 == bt_a64
+            all(isinstance(r.get("session_id"), int) for r in bt_a9 + bt_a64)
+            and strip_session(bt_a9) == strip_session(bt_a64)
             and all(r["bp_cycles"] == 24 and (r["completed_cycle"] - r["accepted_cycle"]) == 29 for r in synd_evs)
             and gm_a9["syndrome_satisfied"] == 32
             and gm_a64["syndrome_satisfied"] == 32

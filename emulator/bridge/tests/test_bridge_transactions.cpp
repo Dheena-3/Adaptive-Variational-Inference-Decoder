@@ -130,8 +130,38 @@ int main(int argc, char **argv) {
     CHECK_TRUE(hal.stats.reconnect_events == 1u, "reconnect_events != 1");
     CHECK_TRUE(avid_hal_mmio_read(&hal, 0x050u, &rdata, &c2) == 0, "mmio_read after reconnect failed");
     CHECK_TRUE(rdata == 1u, "epoch_count state lost across reconnect");
-
     avid_hal_close(&hal);
+
+    /* 8. Verify fresh HAL session opens cleanly at initial next_tx_id (1000) without RESET,
+     *    Unicode-escaped JSON keys (\u006Fperation) parse cleanly, raw NUL frames are rejected,
+     *    and escaped quotes/newlines in unknown operations do not break JSONL logging. */
+    avid_hal_close(&hal);
+    avid_hal_t hal2;
+    CHECK_TRUE(avid_hal_open(&hal2, AVID_HAL_BACKEND_SIMULATION, socket_path, 0x43C01000u) == 0, "fresh hal2 open failed");
+    CHECK_TRUE(avid_hal_mmio_read(&hal2, 0x050u, &rdata, &c2) == 0, "fresh hal2 initial tx_id=1000 failed without RESET");
+    CHECK_TRUE(rdata == 1u, "fresh hal2 lost RTL epoch_count==1");
+
+    const char *uni_req = "{\"protocol_version\":1,\"session_id\":77,\"transaction_id\":1,\"\\u006Fperation\":\"MMIO_READ\",\"address\":\"0x00000050\"}\n";
+    CHECK_TRUE(send_raw_and_read_line(hal2.sock_fd, uni_req, resp, sizeof(resp), false) == 0, "unicode key req failed");
+    CHECK_TRUE(std::strstr(resp, "\"status\":\"OK\"") != nullptr, "unicode key \\u006Fperation rejected");
+
+    const char *inj_op = "{\"protocol_version\":1,\"session_id\":77,\"transaction_id\":2,\"operation\":\"BAD\\\"\\nOP\"}\n";
+    CHECK_TRUE(send_raw_and_read_line(hal2.sock_fd, inj_op, resp, sizeof(resp), false) == 0, "inj_op req failed");
+    CHECK_TRUE(std::strstr(resp, "ERR_UNKNOWN_OP") != nullptr, "inj_op not ERR_UNKNOWN_OP");
+
+    const char nul_frame[] = "{\"protocol_version\":1,\"session_id\":77,\"transaction_id\":3,\"operation\":\"MMIO_READ\",\"address\":\"0x00000050\"}\0trailing\n";
+    CHECK_TRUE(write(hal2.sock_fd, nul_frame, sizeof(nul_frame) - 1) == (ssize_t)(sizeof(nul_frame) - 1), "nul_frame write failed");
+    size_t nr = 0;
+    while (nr + 1 < sizeof(resp)) {
+        char ch = 0;
+        if (read(hal2.sock_fd, &ch, 1) <= 0) break;
+        resp[nr++] = ch;
+        if (ch == '\n') break;
+    }
+    resp[nr] = '\0';
+    CHECK_TRUE(std::strstr(resp, "ERR_MALFORMED_JSON") != nullptr, "raw NUL frame was not rejected");
+
+    avid_hal_close(&hal2);
     printf("[Bridge M3] HAL <-> Bridge <-> RTL positive, chunked-I/O, negative & reconnect tests passed (bp_cycles=%u, axis_cycles=22, final_cycle=%llu)\n",
            bp_cycles,
            (unsigned long long)c2);
