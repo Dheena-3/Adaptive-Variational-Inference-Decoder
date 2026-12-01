@@ -1,0 +1,50 @@
+checkpoints/r2d2_v1_trained.json:13:    "path": "r2d2_v1_trained.bin",
+checkpoints/r2d2_v1_trained.json:19:    "path": "r2d2_v1_trained.onnx",
+deployment/cpp/model_loader.cpp:38:        out_paths.push_back(dir + "/checkpoints/r2d2_v1_trained.bin");
+deployment/cpp/model_loader.cpp:138:    candidate_paths.emplace_back("checkpoints/r2d2_v1_trained.bin");
+deployment/cpp/model_loader.cpp:139:    candidate_paths.emplace_back("../checkpoints/r2d2_v1_trained.bin");
+deployment/cpp/model_loader.cpp:140:    candidate_paths.emplace_back("../../checkpoints/r2d2_v1_trained.bin");
+deployment/cpp/model_loader.cpp:141:    candidate_paths.emplace_back("../../../checkpoints/r2d2_v1_trained.bin");
+deployment/cpp/model_loader.cpp:156:                       ? "Could not locate checkpoints/r2d2_v1_trained.bin"
+tests/layer3/scripts/generate_traceability_report.py:94:            15: "test_confidence_calibration.py",
+tests/layer3/set3_pipeline_flow/optimizer_execution/test_solver_call_path.cpp:69:        std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set3_pipeline_flow/fsm_to_hal/test_fsm_to_hal_action.cpp:135:            " --checkpoint " + opts.repo_root + "/checkpoints/r2d2_v1_trained.bin" + san_dl +
+tests/layer3/set3_pipeline_flow/scheduler_integration/test_commit_scheduling.cpp:65:        ASSERT_TRUE(r2d2.load_checkpoint(opts.repo_root + "/checkpoints/r2d2_v1_trained.bin"));
+tests/layer3/set3_pipeline_flow/scheduler_integration/test_fast_slow_loop_separation.cpp:93:                " --checkpoint " + opts.repo_root + "/checkpoints/r2d2_v1_trained.bin"
+tests/layer3/set3_pipeline_flow/scheduler_integration/test_fast_slow_loop_separation.cpp:257:        ASSERT_TRUE(r2d2.load_checkpoint(opts.repo_root + "/checkpoints/r2d2_v1_trained.bin", &err));
+tests/layer3/set3_pipeline_flow/end_to_end/test_stationary_flow.cpp:244:    const std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set3_pipeline_flow/end_to_end/test_stationary_flow.cpp:307:        ctx.record().test_description = "Run correlated_noise and heldout_multi_pair_12_67 over live AF_UNIX simulation bridge and compare vs static B0 LER";
+tests/layer3/set3_pipeline_flow/end_to_end/test_stationary_flow.cpp:328:            opts.daemon_bin + " --scenario heldout_multi_pair_12_67 --rounds 2048 --window 256 --seed 2026"
+tests/layer3/common/test_ids.yaml:1011:  test_name: Statistical calibration
+tests/layer3/common/test_ids.yaml:1014:  test_file: test_confidence_calibration.py
+tests/layer3/common/test_ids.yaml:1016:  description: Statistical calibration
+tests/layer3/common/test_ids.yaml:1180:  description: Correlated-noise transition — Compare `stationary_noise` vs `correlated_noise` vs `heldout_multi_pair_12_67`
+tests/layer3/common/test_ids.yaml:1705:    (`r2d2_v1_trained.bin`) & explicit note that warm disk-checkpoint restoration is not implemented (`INCONCLUSIVE` for warm
+tests/layer3/common/test_ids.yaml:2325:  test_name: Confidence calibration
+tests/layer3/common/test_ids.yaml:2330:  description: Confidence calibration
+tests/layer3/common/test_ids.yaml:2334:  production_mapping: Estimator calibration report
+tests/layer3/set4_execution_recovery/startup_shutdown/test_daemon_startup.cpp:72:    const std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set4_execution_recovery/fault_injection/test_malformed_packet_recovery.cpp:54:    const std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set4_execution_recovery/runtime_stress/test_long_running_daemon.cpp:63:    const std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set4_execution_recovery/persistence/test_warm_resume.cpp:71:    const std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set4_execution_recovery/persistence/test_warm_resume.cpp:182:            opts.daemon_bin + " --scenario heldout_multi_pair_12_67 --rounds 768 --window 256 --seed 9090 --backend physical"
+tests/layer3/set4_execution_recovery/concurrency/test_race_conditions.cpp:90:    const std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set1_input_contracts/runtime_config/test_config_consumption.cpp:22:        ctx.record().fixture = "checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set1_input_contracts/runtime_config/test_config_consumption.cpp:26:        std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set1_input_contracts/runtime_config/test_config_consumption.cpp:56:    ctx.record().fixture = "checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set1_input_contracts/runtime_config/test_config_consumption.cpp:66:    std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set1_input_contracts/integration/test_daemon_histogram_path.cpp:24:    std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set1_input_contracts/integration/test_invalid_input_propagation.cpp:42:    std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set1_input_contracts/integration/test_stage6_producer_compatibility.cpp:120:    std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set2_output_statistics/CMakeLists.txt:80:avid_register_set2_py_case(L3-STAT-015 statistical/test_confidence_calibration.py)
+tests/layer3/set2_output_statistics/statistical/test_confidence_calibration.py:2:"""Set 2E Asymptotic Fisher Confidence Interval Calibration: L3-STAT-015."""
+tests/layer3/set2_output_statistics/statistical/test_confidence_calibration.py:32:        args, "fisher_information_confidence_interval_calibration",
+tests/layer3/set2_output_statistics/README.md:12:- `statistical/` (`>= 30` independent seeds per experiment, reporting Bias, Variance, RMSE, 95% CI, quotient-orbit recovery, and aggregate failure-ratio LER): `test_stationary_recovery.py`, `test_drift_recovery.py`, `test_correlated_noise.py`, `test_burst_contamination.py`, `test_sample_size_sensitivity.py`, `test_seed_variance.py`, `test_prior_sensitivity.py`, `test_initialization_sensitivity.py`, `test_model_mismatch.py`, `test_false_trigger_rate.py`, `test_missed_trigger_rate.py`, `test_confidence_calibration.py`, `test_identifiable_parameter_recovery.py`, `test_logical_error_rate.py`, `test_reproducibility.py` (`L3-STAT-001..015`).
+tests/layer3/set2_output_statistics/fsm_output/test_fsm_action_output.cpp:129:        std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set2_output_statistics/fsm_output/test_fsm_action_output.cpp:181:        std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/set2_output_statistics/fsm_output/test_fsm_action_output.cpp:203:        std::string ckpt = opts.repo_root + "/checkpoints/r2d2_v1_trained.bin";
+tests/layer3/acceptance/test_traceability.yaml:948:  test_name: Statistical calibration
+tests/layer3/acceptance/test_traceability.yaml:950:  primary_owner: tests/layer3/set2_output_statistics/statistical/test_confidence_calibration.py
+tests/layer3/acceptance/test_traceability.yaml:1622:  expected_result: Restart `avid_daemon` cleanly -> verify documented fresh deterministic initialization from checkpoint (`r2d2_v1_trained.bin`)
+tests/layer3/acceptance/test_traceability.yaml:2242:  test_name: Confidence calibration
+tests/layer3/acceptance/test_traceability.yaml:2245:  production_target: Estimator calibration report
