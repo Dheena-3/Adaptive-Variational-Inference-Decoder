@@ -1,0 +1,297 @@
+  1280	            } else {
+  1281	                /* Dual-basis Exact 16-State Joint-DP L-BFGS on BOTH hist_x and hist_z */
+  1282	                last_nll = g_solver.fit_histogram(g_model_z, hist_x, lbfgs_max_iters, &diag_z);
+  1283	                g_solver.fit_histogram(g_model_x, hist_z, std::min(12, lbfgs_max_iters), &diag_x);
+  1284	                last_marginal_nll = diag_z.legacy_marginal_nll;
+  1285	                last_grad_inf     = diag_z.final_grad_inf_norm;
+  1286	                last_lbfgs_iters  = diag_z.iterations_executed;
+  1287	            }
+  1288	
+  1289	            /* Step Controller to obtain causal action parameters (Fixes M1, M3, M4) */
+  1290	            double r2d2_gains[9] = {1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0};
+  1291	            uint32_t rec_k = 3u;
+  1292	            double pair_weight_scale = 0.0;
+  1293	            int selected_action_id = 0;
+  1294	            bool action_recalibrate = false;
+  1295	            bool action_fallback = false;
+  1296	            double temporal_beta = 0.0;
+  1297	
+  1298	            if (std::strcmp(controller_mode, "avid_r2d2") == 0) {
+  1299	                const uint32_t new_triggers = (g_fast_detector.trigger_count >= prev_fast_triggers)
+  1300	                                                  ? (g_fast_detector.trigger_count - prev_fast_triggers)
+  1301	                                                  : 0u;
+  1302	                prev_fast_triggers = g_fast_detector.trigger_count;
+  1303	                const double density_jump = std::abs(sub_non_triv - prev_non_triv);
+  1304	                prev_non_triv = sub_non_triv;
+  1305	                const double burst_score = std::clamp(
+  1306	                    3.20 * std::max(0.0, density_jump - 0.035) +
+  1307	                    (subepoch_fast_adapt ? 0.65 : 0.04) +
+  1308	                    ((new_triggers > 0u && density_jump >= 0.05) ? 0.25 : 0.0),
+  1309	                    0.02,
+  1310	                    0.95);
+  1311	                g_r2d2.step_causal(
+  1312	                    hist_x,
+  1313	                    hist_z,
+  1314	                    acc_rounds,
+  1315	                    g_model_z.theta_.data(),
+  1316	                    last_nll,
+  1317	                    r2d2_gains,
+  1318	                    &rec_k,
+  1319	                    burst_score,
+  1320	                    &pair_weight_scale,
+  1321	                    &selected_action_id,
+  1322	                    &action_recalibrate,
+  1323	                    &action_fallback,
+  1324	                    &temporal_beta);
+  1325	
+  1326	                if (!is_corrupted_epoch) {
+  1327	                    const double scale_w = (double)target_win / (double)std::max(1u, acc_rounds);
+  1328	                    const double smooth_non_triv = has_smooth_hist
+  1329	                        ? (1.0 - (smooth_hist_x_f[0] / (double)std::max(1, target_win)))
+  1330	                        : sub_non_triv;
+  1331	                    if (!has_smooth_hist || action_recalibrate || subepoch_fast_adapt ||
+  1332	                        density_jump >= 0.035 ||
+  1333	                        (sub_non_triv < 0.23 && (sub_non_triv - smooth_non_triv) >= 0.004)) {
+  1334	                        for (int s = 0; s < 16; ++s) {
+  1335	                            smooth_hist_x_f[s] = (double)hist_x[s] * scale_w;
+  1336	                            smooth_hist_z_f[s] = (double)hist_z[s] * scale_w;
+  1337	                        }
+  1338	                        has_smooth_hist = true;
+  1339	                    } else if (temporal_beta > 0.0) {
+  1340	                        uint32_t eval_hx[16] = {0};
+  1341	                        uint32_t eval_hz[16] = {0};
+  1342	                        for (int s = 0; s < 16; ++s) {
+  1343	                            smooth_hist_x_f[s] = temporal_beta * smooth_hist_x_f[s] +
+  1344	                                                 (1.0 - temporal_beta) * ((double)hist_x[s] * scale_w);
+  1345	                            smooth_hist_z_f[s] = temporal_beta * smooth_hist_z_f[s] +
+  1346	                                                 (1.0 - temporal_beta) * ((double)hist_z[s] * scale_w);
+  1347	                            eval_hx[s] = (uint32_t)std::max(0L, std::lround(smooth_hist_x_f[s]));
+  1348	                            eval_hz[s] = (uint32_t)std::max(0L, std::lround(smooth_hist_z_f[s]));
+  1349	                        }
+  1350	                        last_nll = g_solver.fit_histogram(g_model_z, eval_hx, std::min(22, lbfgs_max_iters), &diag_z);
+  1351	                        g_solver.fit_histogram(g_model_x, eval_hz, std::min(12, lbfgs_max_iters), &diag_x);
+  1352	                        last_marginal_nll = diag_z.legacy_marginal_nll;
+  1353	                        last_grad_inf     = diag_z.final_grad_inf_norm;
+  1354	                        last_lbfgs_iters  = diag_z.iterations_executed;
+  1355	                    }
+  1356	                }
+  1357	            } else if (std::strcmp(controller_mode, "marginal_lbfgs") == 0) {
+  1358	                pair_weight_scale = 0.95;
+  1359	                rec_k = 3u;
+  1360	            } else if (std::strcmp(controller_mode, "joint_dp_proj") == 0 ||
+  1361	                       std::strcmp(controller_mode, "heuristic") == 0) {
+  1362	                pair_weight_scale = 1.0;
+  1363	                rec_k = 4u;
+  1364	            } else if (std::strcmp(controller_mode, "b2_pid") == 0) {
+  1365	                /* B2 Classical PID controller on syndrome excitation rate */
+  1366	                const double non_triv = 1.0 - ((double)hist_x[0] / (double)std::max(1u, acc_rounds));
+  1367	                pair_weight_scale = std::clamp(2.5 * (non_triv - 0.08), 0.0, 1.15);
+  1368	                rec_k = (non_triv > 0.22) ? 5u : 4u;
+  1369	            } else if (std::strcmp(controller_mode, "b3_covariance") == 0) {
+  1370	                /* B3 Empirical syndrome covariance tracker */
+  1371	                pair_weight_scale = 0.90;
+  1372	                rec_k = 5u;
+  1373	            } else if (std::strcmp(controller_mode, "b4_oracle") == 0) {
+  1374	                pair_weight_scale = 1.25;
+  1375	                rec_k = 5u;
+  1376	            }
+  1377	            rec_k = std::clamp(rec_k, AVID_HAL_MIN_BP_ITER, AVID_HAL_MAX_BP_ITER);
+  1378	
+  1379	            bool deadline_ok = avid_profiler_end(&g_prof_est);
+  1380	            sum_est_us += g_prof_est.last_elapsed_us;
+  1381	            if (g_prof_est.last_elapsed_us > max_est_us) max_est_us = g_prof_est.last_elapsed_us;
+  1382	
+  1383	            /* Record parameter & orbit recovery accuracy against exact 21-D ground truth */
+  1384	            sum_orbit_rmse   += g_model_z.compute_orbit_rmse(true_theta_z);
+  1385	            sum_param21_rmse += g_model_z.compute_param_21_rmse(true_theta_z);
+  1386	
+  1387	            /* Generate Q7.8 candidate weights for X-errors (cand_q78_x) and Z-errors (cand_q78_z) */
+  1388	            double p_eff_x[9], p_eff_z[9];
+  1389	            for (int v = 0; v < 9; v++) {
+  1390	                p_eff_x[v] = g_model_x.effective_p(v);
+  1391	                p_eff_z[v] = g_model_z.effective_p(v);
+  1392	            }
+  1393	
+  1394	            int16_t cand_q78_x[9], cand_q78_z[9];
+  1395	            bool bounds_ok_x = avid_quantize_and_validate_bank(p_eff_x, cand_q78_x);
+  1396	            bool bounds_ok_z = avid_quantize_and_validate_bank(p_eff_z, cand_q78_z);
+  1397	            bool bounds_ok   = bounds_ok_x && bounds_ok_z && !action_fallback;
+  1398	
+  1399	            if (pair_weight_scale > 0.0 && bounds_ok) {
+  1400	                const double *gains_ptr = (std::strcmp(controller_mode, "avid_r2d2") == 0) ? r2d2_gains : nullptr;
+  1401	                g_model_z.to_pair_projected_q7_8_llr(cand_q78_z, gains_ptr, pair_weight_scale);
+  1402	                g_model_x.to_pair_projected_q7_8_llr(cand_q78_x, nullptr, pair_weight_scale);
+  1403	
+  1404	                /* Detect first epoch where any hotspot pair reduces effective LLR below baseline */
+  1405	                int16_t min_cand = cand_q78_z[0];
+  1406	                int16_t max_cand = cand_q78_z[0];
+  1407	                for (int q = 1; q < 9; ++q) {
+  1408	                    if (cand_q78_z[q] < min_cand) min_cand = cand_q78_z[q];
+  1409	                    if (cand_q78_z[q] > max_cand) max_cand = cand_q78_z[q];
+  1410	                }
+  1411	                if (adaptation_delay_epochs < 0 && (max_cand - min_cand > 96)) {
+  1412	                    adaptation_delay_epochs = epochs + 1;
+  1413	                }
+  1414	            }
+  1415	
+  1416	            int16_t sel_q78_z[9], sel_q78_x[9];
+  1417	            bool should_commit = false;
+  1418	            const bool is_lbfgs_mode = (std::strcmp(controller_mode, "static") != 0 &&
+  1419	                                        std::strcmp(controller_mode, "tuned_static") != 0 &&
+  1420	                                        std::strcmp(controller_mode, "marginal_lbfgs") != 0 &&
+  1421	                                        std::strcmp(controller_mode, "b4_oracle") != 0);
+  1422	            const bool est_ok = (last_nll > 0.0 && std::isfinite(last_nll)) &&
+  1423	                                (!is_lbfgs_mode || is_corrupted_epoch || diag_z.converged);
+  1424	            const bool hal_bus_ok = (g_hal.stats.rejected_transactions == prev_hal_rejected);
+  1425	            prev_hal_rejected = g_hal.stats.rejected_transactions;
+  1426	
+  1427	            avid_fallback_step(&g_fallback,
+  1428	                               est_ok,
+  1429	                               deadline_ok,
+  1430	                               bounds_ok,
+  1431	                               hal_bus_ok,
+  1432	                               cand_q78_z,
+  1433	                               sel_q78_z,
+  1434	                               &should_commit);
+  1435	
+  1436	            for (int q = 0; q < 9; q++) {
+  1437	                sel_q78_x[q] = (g_fallback.state == AVID_FSM_NORMAL_ADAPTIVE) ? cand_q78_x[q] : AVID_Q78_DEFAULT;
+  1438	            }
+  1439	
+  1440	            if (g_fallback.state != AVID_FSM_NORMAL_ADAPTIVE) {
+  1441	                fallback_events++;
+  1442	                if (!bounds_ok || !NoiseModel::validate_parameter_bounds(g_model_z.theta_) ||
+  1443	                    !NoiseModel::validate_parameter_bounds(g_model_x.theta_)) {
+  1444	                    g_model_z.init(0.012, 0.004);
+  1445	                    g_model_x.init(0.005, 0.002);
+  1446	                    has_smooth_hist = false;
+  1447	                }
+  1448	            }
+  1449	
+  1450	            /* Scenario-specific hardware reset tests */
+  1451	            if (epochs == 1 && (std::strcmp(scenario, "reset_recovery") == 0 ||
+  1452	                                std::strcmp(scenario, "reset_during_operation") == 0)) {
+  1453	                reset_cleared_commits = hw_epoch;
+  1454	                avid_hal_reset_rtl(&g_hal, 10, &last_cycle);
+  1455	                avid_validator_init(&g_dma_ring.validator);
+  1456	                g_dma_ring.has_active_epoch = false;
+  1457	                g_r2d2.reset_hidden();
+  1458	            }
+  1459	
+  1460	            /* Write controller-selected BP iteration budget K to hardware register 0x054 (Fixes M4) */
+  1461	            if (std::strcmp(scenario, "variable_k_adaptation") == 0) {
+  1462	                uint32_t k_step = (uint32_t)((epochs % 5) + 1);
+  1463	                active_k_iters = k_step;
+  1464	                avid_hal_set_bp_iterations(&g_hal, k_step, &last_cycle);
+  1465	            } else if (std::strcmp(controller_mode, "avid_r2d2") == 0 ||
+  1466	                       std::strcmp(controller_mode, "b2_pid") == 0 ||
+  1467	                       std::strcmp(controller_mode, "b3_covariance") == 0 ||
+  1468	                       std::strcmp(controller_mode, "b4_oracle") == 0) {
+  1469	                active_k_iters = rec_k;
+  1470	                avid_hal_set_bp_iterations(&g_hal, rec_k, &last_cycle);
+  1471	            }
+  1472	
+  1473	            /* Schedule causal weight commit via avid_causal_scheduler_t (immediate when commit_delay_rounds == 0) */
+  1474	            if (should_commit || g_fallback.state == AVID_FSM_SAFE_STATIC_PRIOR) {
+  1475	                std::memcpy(g_pending_q78_x, sel_q78_x, sizeof(g_pending_q78_x));
+  1476	                avid_scheduler_schedule_commit(&g_scheduler, static_cast<uint64_t>(rounds_attempted), sel_q78_z);
+  1477	                int16_t ready_now_z[9] = {0};
+  1478	                if (avid_scheduler_poll_commit_ready(&g_scheduler, static_cast<uint64_t>(rounds_attempted), ready_now_z)) {
+  1479	                    if (avid_hal_write_weights_and_commit(&g_hal, g_pending_q78_x, ready_now_z, &hw_epoch, &last_cycle) == 0) {
+  1480	                        adaptive_epoch_commits++;
+  1481	                        std::memcpy(last_committed_q78_x, g_pending_q78_x, sizeof(last_committed_q78_x));
+  1482	                        std::memcpy(last_committed_q78_z, ready_now_z, sizeof(last_committed_q78_z));
+  1483	                        if (!stim_fp) {
+  1484	                            avid_dma_ring_set_active_epoch(&g_dma_ring, static_cast<uint16_t>(hw_epoch));
+  1485	                        }
+  1486	                    }
+  1487	                }
+  1488	            }
+  1489	
+  1490	            if (!subepoch_fast_adapt) {
+  1491	                std::memset(hist_x, 0, sizeof(hist_x));
+  1492	                std::memset(hist_z, 0, sizeof(hist_z));
+  1493	                acc_rounds = 0;
+  1494	            }
+  1495	            epochs++;
+  1496	
+  1497	            if (single_shot_test && epochs >= 2) {
+  1498	                printf("[avid_daemon] Self-test passed: epochs=%d swap_cnt=%u nll=%.4f elapsed=%.2f us\n",
+  1499	                       epochs, (unsigned)hw_epoch, last_nll, g_prof_est.last_elapsed_us);
+  1500	                break;
+  1501	            }
+  1502	        }
+  1503	
+  1504	        if (!single_shot_test && static_cast<int>(rounds_attempted) >= total_rounds) {
+  1505	            break;
+   230	                    const double rel = std::clamp(activity[q] / std::max(0.01, max_act), 0.25, 1.0);
+   231	                    dec.qubit_gains[q] = std::clamp(1.0 - (0.14 + 0.45 * net_mag) * rel, 0.72, 0.88);
+   232	                } else if (activity[q] < 0.004) {
+   233	                    dec.qubit_gains[q] = std::clamp(1.0 + (0.12 + 0.40 * net_mag), 1.12, 1.26);
+   234	                }
+   235	            }
+   236	        }
+   237	        return dec;
+   238	    }
+   239	
+   240	    AvidR2D2ControlDecision step_from_features(const double features[8]) {
+   241	        const avid::deployment::R2D2InferenceOutput inf = runtime_.step(features);
+   242	        AvidR2D2ControlDecision dec{};
+   243	        dec.action_id = inf.action_id;
+   244	        dec.action_name = inf.action_name;
+   245	        dec.pair_weight_scale = inf.pair_weight_scale;
+   246	        dec.bp_iterations = static_cast<uint32_t>(inf.bp_iterations);
+   247	        dec.temporal_beta = inf.temporal_beta;
+   248	        dec.recalibrate = inf.recalibrate;
+   249	        dec.fallback = inf.fallback;
+   250	        dec.state_value = inf.state_value;
+   251	        for (int a = 0; a < 6; ++a) {
+   252	            dec.q_values[a] = inf.q_values[a];
+   253	            last_q_vector[a] = inf.q_values[a];
+   254	        }
+   255	        for (int q = 0; q < 9; ++q) {
+   256	            dec.qubit_gains[q] = std::clamp(1.0 + inf.qubit_gains[q], 0.70, 1.30);
+   257	        }
+   258	
+   259	        last_action_id = dec.action_id;
+   260	        last_pair_weight_scale = dec.pair_weight_scale;
+   261	        last_recalibrate = dec.recalibrate;
+   262	        last_fallback = dec.fallback;
+   263	        last_q_value = static_cast<float>(dec.q_values[dec.action_id]);
+   264	        last_td_weight = 1.0f / static_cast<float>(1.0 + 0.25 * features[4] * features[4]);
+   265	        if (dec.action_id >= 0 && dec.action_id < 6) {
+   266	            action_histogram[dec.action_id]++;
+   267	        }
+   268	        step_count++;
+   269	        return dec;
+   270	    }
+   271	
+   272	    /* Backwards-compatible wrapper that also outputs pair_weight_scale and action flags */
+   273	    void step_causal(const uint32_t hist_x[16],
+   274	                     const uint32_t hist_z[16],
+   275	                     uint32_t window_rounds,
+   276	                     const double theta_21[21],
+   277	                     double fit_nll,
+   278	                     double gain_out[9],
+   279	                     uint32_t *recommended_k_out,
+   280	                     double burst_score = 0.0,
+   281	                     double *pair_weight_scale_out = nullptr,
+   282	                     int *action_id_out = nullptr,
+   283	                     bool *recalibrate_out = nullptr,
+   284	                     bool *fallback_out = nullptr,
+   285	                     double *temporal_beta_out = nullptr) {
+   286	        const AvidR2D2ControlDecision dec = step_causal_decision(
+   287	            hist_x, hist_z, window_rounds, theta_21, fit_nll, burst_score);
+   288	        for (int q = 0; q < 9; ++q) {
+   289	            gain_out[q] = dec.qubit_gains[q];
+   290	        }
+   291	        if (recommended_k_out) *recommended_k_out = dec.bp_iterations;
+   292	        if (pair_weight_scale_out) *pair_weight_scale_out = dec.pair_weight_scale;
+   293	        if (action_id_out) *action_id_out = dec.action_id;
+   294	        if (recalibrate_out) *recalibrate_out = dec.recalibrate;
+   295	        if (fallback_out) *fallback_out = dec.fallback;
+   296	        if (temporal_beta_out) *temporal_beta_out = dec.temporal_beta;
+   297	    }
+   298	
+   299	    static AvidR2D2MemoryAudit get_memory_audit() {
+   300	        AvidR2D2MemoryAudit m;
