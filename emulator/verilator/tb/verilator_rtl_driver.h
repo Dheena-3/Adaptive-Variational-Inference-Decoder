@@ -14,8 +14,8 @@
  *                           4 + 5*K cycles (19 cycles = 76.0 ns @ K=3) for
  *                           cfg_osd_mode == 2 (Post-BP OSD-0 stage)
  *   - axi_egress_cycles   : 3 cycles (12.0 ns) — axis_correction_tx + epoch_irq reg
- *   - total_axis_cycles   : 5 + bp_core_cycles = 7 + 5*K cycles
- *                           (22 cycles = 88.0 ns end-to-end @ K=3)
+ *   - total_axis_cycles   : 5 + bp_core_cycles = 7 + 5*K cycles (Modes 0/1) or
+ *                           9 + 5*K cycles (Mode 2)
  * =========================================================================*/
 #pragma once
 
@@ -32,6 +32,12 @@
 #include "verilated.h"
 #include "verilated_vcd_c.h"
 #endif
+
+enum class AsyncSyndromeWaitStatus {
+    OK = 0,
+    NOT_INFLIGHT = 1,
+    TIMEOUT = 2
+};
 
 struct RtlDecodeTrace {
     uint8_t  sx;
@@ -80,22 +86,31 @@ public:
     uint8_t  last_rresp;
     bool     last_epoch_irq;
 
-    /* Async / stepped in-flight decode state for mid-decode MMIO/RESET over socket */
+    /* Async / stepped in-flight decode state for mid-decode MMIO/RESET over socket.
+     * Timeout recovery policy: if finish_async_syndrome() hits its cycle guard
+     * while output transfer is stalled (e.g. m_axis_correction_tready == 0),
+     * inflight_active remains true so a subsequent SYNDROME_WAIT can retry once
+     * backpressure clears (or RESET can abort the pipeline cleanly). */
     bool     inflight_active;
     uint8_t  inflight_sx;
     uint8_t  inflight_sz;
     bool     inflight_tlast;
+    uint32_t inflight_lat_max_iter;
+    uint32_t inflight_lat_osd_mode;
     uint64_t inflight_start_cycle;
     uint64_t inflight_accepted_cycle;
+    uint64_t inflight_end_cycle;
     uint32_t inflight_busy_cycles;
     uint32_t inflight_ingress_cycles;
     uint32_t inflight_egress_cycles;
     bool     inflight_seen_busy;
+    bool     inflight_xfer_seen;
     bool     inflight_done;
     uint16_t inflight_corr_x;
     uint16_t inflight_corr_z;
     bool     inflight_irq;
     uint32_t fallback_busy_remaining;
+    uint32_t fallback_egress_remaining;
 
     AvidVerilatorRtlModel(uint32_t clk_period_ns = 4, uint32_t initial_reset_cycles = 10)
         : sim_cycle(0),
@@ -120,17 +135,22 @@ public:
           inflight_sx(0),
           inflight_sz(0),
           inflight_tlast(false),
+          inflight_lat_max_iter(3),
+          inflight_lat_osd_mode(1),
           inflight_start_cycle(0),
           inflight_accepted_cycle(0),
+          inflight_end_cycle(0),
           inflight_busy_cycles(0),
           inflight_ingress_cycles(0),
           inflight_egress_cycles(0),
           inflight_seen_busy(false),
+          inflight_xfer_seen(false),
           inflight_done(false),
           inflight_corr_x(0),
           inflight_corr_z(0),
           inflight_irq(false),
-          fallback_busy_remaining(0) {
+          fallback_busy_remaining(0),
+          fallback_egress_remaining(0) {
 #if defined(USE_VERILATOR) && USE_VERILATOR
         ctxp = new VerilatedContext();
         ctxp->traceEverOn(true);
@@ -199,17 +219,20 @@ public:
             active_x[i]      = 0x0232;
             active_z[i]      = 0x0232;
         }
-        swap_pending            = false;
-        bp_busy                 = false;
-        epoch_count             = 0;
-        cfg_max_iter            = 3;
-        cfg_osd_mode            = 1;
-        last_bresp              = 0;
-        last_rresp              = 0;
-        last_epoch_irq          = false;
-        inflight_active         = false;
-        inflight_done           = false;
-        fallback_busy_remaining = 0;
+        swap_pending              = false;
+        bp_busy                   = false;
+        epoch_count               = 0;
+        cfg_max_iter              = 3;
+        cfg_osd_mode              = 1;
+        last_bresp                = 0;
+        last_rresp                = 0;
+        last_epoch_irq            = false;
+        inflight_active           = false;
+        inflight_xfer_seen        = false;
+        inflight_done             = false;
+        inflight_end_cycle        = 0;
+        fallback_busy_remaining   = 0;
+        fallback_egress_remaining = 0;
     }
 
     void open_waveform(const char *vcd_path) {
@@ -262,15 +285,21 @@ public:
             top->eval();
             if (tfp) tfp->dump(static_cast<uint64_t>(sim_time_ns * 1000u));
 
+            /* Capture pre-posedge idle & egress handshake state to match RTL sequential logic */
+            bool pre_edge_idle = (top->bp_core_busy_mon == 0);
+            bool pre_edge_out_hs = (top->m_axis_correction_tvalid != 0) &&
+                                   (top->m_axis_correction_tready != 0);
+            uint32_t pre_edge_out_word = top->m_axis_correction_tdata;
+
             top->aclk = 1;
             top->eval();
             if (tfp) tfp->dump(static_cast<uint64_t>((sim_time_ns + (clock_period_ns / 2)) * 1000u));
             bp_busy = (top->bp_core_busy_mon != 0);
             if (top->epoch_irq) {
                 last_epoch_irq = true;
-                if (inflight_active) inflight_irq = true;
+                if (inflight_active && !inflight_done) inflight_irq = true;
             }
-            if (swap_pending && !bp_busy) {
+            if (swap_pending && pre_edge_idle) {
                 for (int i = 0; i < 9; i++) {
                     active_x[i] = commit_snap_x[i];
                     active_z[i] = commit_snap_z[i];
@@ -279,19 +308,35 @@ public:
                 epoch_count++;
             }
             if (inflight_active && !inflight_done) {
-                if (top->bp_core_busy_mon) {
-                    inflight_seen_busy = true;
-                    inflight_busy_cycles++;
-                } else if (!inflight_seen_busy) {
-                    inflight_ingress_cycles++;
+                if (inflight_xfer_seen) {
+                    if (pre_edge_out_hs) {
+                        /* Post-transfer registered epoch_irq boundary cycle */
+                        inflight_egress_cycles++;
+                        inflight_done      = true;
+                        inflight_end_cycle = sim_cycle + 1ULL;
+                    }
                 } else {
-                    inflight_egress_cycles++;
-                }
-                if (top->m_axis_correction_tvalid && top->m_axis_correction_tready) {
-                    uint32_t out_word = top->m_axis_correction_tdata;
-                    inflight_corr_x = (uint16_t)(out_word & 0x1FFu);
-                    inflight_corr_z = (uint16_t)((out_word >> 9) & 0x1FFu);
-                    inflight_done   = true;
+                    if (top->bp_core_busy_mon) {
+                        inflight_seen_busy = true;
+                        inflight_busy_cycles++;
+                    } else if (!inflight_seen_busy) {
+                        inflight_ingress_cycles++;
+                    } else {
+                        inflight_egress_cycles++;
+                    }
+                    if (pre_edge_out_hs) {
+                        /* Output word transferred on this rising edge; epoch_irq is already updated */
+                        inflight_corr_x    = (uint16_t)(pre_edge_out_word & 0x1FFu);
+                        inflight_corr_z    = (uint16_t)((pre_edge_out_word >> 9) & 0x1FFu);
+                        inflight_done      = true;
+                        inflight_end_cycle = sim_cycle + 1ULL;
+                    } else if (top->m_axis_correction_tvalid && top->m_axis_correction_tready) {
+                        /* Output TVALID asserted after this edge with TREADY=1; transfer + IRQ complete next edge */
+                        uint32_t out_word  = top->m_axis_correction_tdata;
+                        inflight_corr_x    = (uint16_t)(out_word & 0x1FFu);
+                        inflight_corr_z    = (uint16_t)((out_word >> 9) & 0x1FFu);
+                        inflight_xfer_seen = true;
+                    }
                 }
             }
 #else
@@ -302,25 +347,36 @@ public:
                              bp_busy ? 1 : 0,
                              swap_pending ? 1 : 0);
             }
-            if (fallback_busy_remaining > 0) {
-                fallback_busy_remaining--;
-                if (fallback_busy_remaining == 0) {
-                    bp_busy = false;
-                    if (inflight_active && !inflight_done) {
-                        inflight_corr_x = eval_rtl_bp_reference(inflight_sz, active_x, (int)cfg_max_iter, true, cfg_osd_mode);
-                        inflight_corr_z = eval_rtl_bp_reference(inflight_sx, active_z, (int)cfg_max_iter, false, cfg_osd_mode);
-                        inflight_irq    = inflight_tlast;
-                        inflight_done   = true;
-                    }
-                }
-            }
-            if (swap_pending && !bp_busy) {
+            bool pre_edge_idle = !bp_busy;
+            if (swap_pending && pre_edge_idle) {
                 for (int i = 0; i < 9; i++) {
                     active_x[i] = commit_snap_x[i];
                     active_z[i] = commit_snap_z[i];
                 }
                 swap_pending = false;
                 epoch_count++;
+            }
+            if (fallback_busy_remaining > 0) {
+                fallback_busy_remaining--;
+                if (fallback_busy_remaining == 0) {
+                    bp_busy = false;
+                    if (inflight_active && !inflight_done) {
+                        inflight_corr_x = eval_rtl_bp_reference(
+                            inflight_sz, active_x, (int)inflight_lat_max_iter, true, inflight_lat_osd_mode);
+                        inflight_corr_z = eval_rtl_bp_reference(
+                            inflight_sx, active_z, (int)inflight_lat_max_iter, false, inflight_lat_osd_mode);
+                        fallback_egress_remaining = 3u;
+                    }
+                }
+            } else if (fallback_egress_remaining > 0) {
+                fallback_egress_remaining--;
+                if (fallback_egress_remaining == 0 && inflight_active && !inflight_done) {
+                    inflight_irq       = inflight_tlast;
+                    if (inflight_tlast) last_epoch_irq = true;
+                    inflight_egress_cycles = 3u;
+                    inflight_done      = true;
+                    inflight_end_cycle = sim_cycle + 1ULL;
+                }
             }
 #endif
             sim_cycle++;
@@ -360,21 +416,17 @@ public:
         return sim_cycle;
     }
 
-    bool axil_write(uint32_t addr, uint32_t data, uint8_t byte_enable,
-                    uint64_t *completed_cycle_out, uint64_t *accepted_cycle_out = nullptr) {
-        uint64_t start_c = sim_cycle;
+private:
+    bool apply_mirror_axil_write(uint32_t addr, uint32_t data, uint8_t byte_enable, bool pre_locked) {
         uint16_t wmask = 0;
         if (byte_enable & 0x1u) wmask |= 0x00FFu;
         if (byte_enable & 0x2u) wmask |= 0xFF00u;
 
-#if defined(USE_VERILATOR) && USE_VERILATOR
-        bp_busy = (top->bp_core_busy_mon != 0);
-#endif
         bool valid_write = true;
         if ((addr & 0x3u) != 0u) {
             valid_write = false;
         } else if (addr < 36u) {
-            if (swap_pending && bp_busy) {
+            if (pre_locked) {
                 valid_write = false;
             } else {
                 int idx = (int)(addr >> 2);
@@ -382,7 +434,7 @@ public:
                 shadow_x[idx] = (int16_t)((cur & ~wmask) | ((uint16_t)data & wmask));
             }
         } else if (addr >= 0x24u && addr < 0x48u) {
-            if (swap_pending && bp_busy) {
+            if (pre_locked) {
                 valid_write = false;
             } else {
                 int idx = (int)((addr - 0x24u) >> 2);
@@ -390,7 +442,7 @@ public:
                 shadow_z[idx] = (int16_t)((cur & ~wmask) | ((uint16_t)data & wmask));
             }
         } else if (addr == 0x48u) {
-            if (swap_pending && bp_busy) {
+            if (pre_locked) {
                 valid_write = false;
             } else if ((data & 1u) && (byte_enable & 1u)) {
                 for (int i = 0; i < 9; i++) {
@@ -408,8 +460,15 @@ public:
         } else {
             valid_write = false;
         }
+        return valid_write;
+    }
 
+public:
+    bool axil_write(uint32_t addr, uint32_t data, uint8_t byte_enable,
+                    uint64_t *completed_cycle_out, uint64_t *accepted_cycle_out = nullptr) {
+        uint64_t start_c = sim_cycle;
 #if defined(USE_VERILATOR) && USE_VERILATOR
+        bool pre_locked = swap_pending && (top->bp_core_busy_mon != 0);
         top->s_axil_awaddr  = addr;
         top->s_axil_awvalid = 1;
         top->s_axil_wdata   = data;
@@ -417,13 +476,17 @@ public:
         top->s_axil_wvalid  = 1;
         top->s_axil_bready  = 1;
         step_clock(1);
+        bool valid_write = apply_mirror_axil_write(addr, data, byte_enable, pre_locked);
         last_bresp = (uint8_t)top->s_axil_bresp;
         top->s_axil_awvalid = 0;
         top->s_axil_wvalid  = 0;
         step_clock(1);
 #else
+        bool pre_locked = swap_pending && bp_busy;
+        step_clock(1);
+        bool valid_write = apply_mirror_axil_write(addr, data, byte_enable, pre_locked);
         last_bresp = valid_write ? 0u : 2u;
-        step_clock(2);
+        step_clock(1);
 #endif
         if (accepted_cycle_out)  *accepted_cycle_out  = start_c;
         if (completed_cycle_out) *completed_cycle_out = sim_cycle;
@@ -433,23 +496,6 @@ public:
     /* Split AW and W channel handshake test: AW-before-W (Section 2.2 AXI-Lite verification) */
     bool axil_write_split_aw_w(uint32_t addr, uint32_t data, uint8_t byte_enable,
                                uint32_t aw_to_w_delay_cycles, uint64_t *accepted_cycle) {
-        uint16_t wmask = 0;
-        if (byte_enable & 0x1u) wmask |= 0x00FFu;
-        if (byte_enable & 0x2u) wmask |= 0xFF00u;
-
-        bool valid_write = ((addr & 0x3u) == 0u);
-        if (valid_write && addr < 36u && !(swap_pending && bp_busy)) {
-            int idx = (int)(addr >> 2);
-            uint16_t cur = (uint16_t)shadow_x[idx];
-            shadow_x[idx] = (int16_t)((cur & ~wmask) | ((uint16_t)data & wmask));
-        } else if (valid_write && addr >= 0x24u && addr < 0x48u && !(swap_pending && bp_busy)) {
-            int idx = (int)((addr - 0x24u) >> 2);
-            uint16_t cur = (uint16_t)shadow_z[idx];
-            shadow_z[idx] = (int16_t)((cur & ~wmask) | ((uint16_t)data & wmask));
-        } else if (addr >= 0x48u) {
-            valid_write = false;
-        }
-
 #if defined(USE_VERILATOR) && USE_VERILATOR
         top->s_axil_awaddr  = addr;
         top->s_axil_awvalid = 1;
@@ -457,42 +503,31 @@ public:
         step_clock(1);
         top->s_axil_awvalid = 0;
         if (aw_to_w_delay_cycles > 0) step_clock(aw_to_w_delay_cycles);
+        bool pre_locked = swap_pending && (top->bp_core_busy_mon != 0);
         top->s_axil_wdata   = data;
         top->s_axil_wstrb   = byte_enable & 0xFu;
         top->s_axil_wvalid  = 1;
         top->s_axil_bready  = 1;
         step_clock(1);
+        bool valid_write = apply_mirror_axil_write(addr, data, byte_enable, pre_locked);
         last_bresp = (uint8_t)top->s_axil_bresp;
         top->s_axil_wvalid  = 0;
         step_clock(1);
 #else
+        if (aw_to_w_delay_cycles > 0) step_clock(aw_to_w_delay_cycles);
+        bool pre_locked = swap_pending && bp_busy;
+        step_clock(1);
+        bool valid_write = apply_mirror_axil_write(addr, data, byte_enable, pre_locked);
         last_bresp = valid_write ? 0u : 2u;
-        step_clock(2 + aw_to_w_delay_cycles);
+        step_clock(1);
 #endif
         if (accepted_cycle) *accepted_cycle = sim_cycle;
-        return (last_bresp == 0u);
+        return valid_write && (last_bresp == 0u);
     }
 
     /* Split W-before-AW channel handshake test (Verifies w_data_lat / w_valid_lat buffering) */
     bool axil_write_split_w_aw(uint32_t addr, uint32_t data, uint8_t byte_enable,
                                uint32_t w_to_aw_delay_cycles, uint64_t *accepted_cycle) {
-        uint16_t wmask = 0;
-        if (byte_enable & 0x1u) wmask |= 0x00FFu;
-        if (byte_enable & 0x2u) wmask |= 0xFF00u;
-
-        bool valid_write = ((addr & 0x3u) == 0u);
-        if (valid_write && addr < 36u && !(swap_pending && bp_busy)) {
-            int idx = (int)(addr >> 2);
-            uint16_t cur = (uint16_t)shadow_x[idx];
-            shadow_x[idx] = (int16_t)((cur & ~wmask) | ((uint16_t)data & wmask));
-        } else if (valid_write && addr >= 0x24u && addr < 0x48u && !(swap_pending && bp_busy)) {
-            int idx = (int)((addr - 0x24u) >> 2);
-            uint16_t cur = (uint16_t)shadow_z[idx];
-            shadow_z[idx] = (int16_t)((cur & ~wmask) | ((uint16_t)data & wmask));
-        } else if (addr >= 0x48u) {
-            valid_write = false;
-        }
-
 #if defined(USE_VERILATOR) && USE_VERILATOR
         top->s_axil_wdata   = data;
         top->s_axil_wstrb   = byte_enable & 0xFu;
@@ -501,19 +536,25 @@ public:
         step_clock(1);
         top->s_axil_wvalid  = 0;
         if (w_to_aw_delay_cycles > 0) step_clock(w_to_aw_delay_cycles);
+        bool pre_locked = swap_pending && (top->bp_core_busy_mon != 0);
         top->s_axil_awaddr  = addr;
         top->s_axil_awvalid = 1;
         top->s_axil_bready  = 1;
         step_clock(1);
+        bool valid_write = apply_mirror_axil_write(addr, data, byte_enable, pre_locked);
         last_bresp = (uint8_t)top->s_axil_bresp;
         top->s_axil_awvalid = 0;
         step_clock(1);
 #else
+        if (w_to_aw_delay_cycles > 0) step_clock(w_to_aw_delay_cycles);
+        bool pre_locked = swap_pending && bp_busy;
+        step_clock(1);
+        bool valid_write = apply_mirror_axil_write(addr, data, byte_enable, pre_locked);
         last_bresp = valid_write ? 0u : 2u;
-        step_clock(2 + w_to_aw_delay_cycles);
+        step_clock(1);
 #endif
         if (accepted_cycle) *accepted_cycle = sim_cycle;
-        return (last_bresp == 0u);
+        return valid_write && (last_bresp == 0u);
     }
 
     bool axil_read(uint32_t addr, uint32_t *rdata,
@@ -746,12 +787,16 @@ public:
     bool start_async_syndrome(uint8_t sx, uint8_t sz, bool tlast, uint64_t *accepted_cycle_out) {
         if (inflight_active) return false;
         inflight_active         = true;
+        inflight_xfer_seen      = false;
         inflight_done           = false;
         inflight_sx             = sx & 0xFu;
         inflight_sz             = sz & 0xFu;
         inflight_tlast          = tlast;
+        inflight_lat_max_iter   = cfg_max_iter;
+        inflight_lat_osd_mode   = cfg_osd_mode;
         inflight_start_cycle    = sim_cycle;
         inflight_accepted_cycle = sim_cycle;
+        inflight_end_cycle      = 0;
         inflight_busy_cycles    = 0;
         inflight_ingress_cycles = 1;
         inflight_egress_cycles  = 0;
@@ -772,20 +817,23 @@ public:
         top->s_axis_syndrome_tlast    = 0;
         step_clock(2); /* Enter ST_INIT: bp_core_busy_mon == 1 */
 #else
-        uint32_t core_cycles = (cfg_osd_mode == 2u) ? (4u + 5u * cfg_max_iter) : (2u + 5u * cfg_max_iter);
+        uint32_t core_cycles = (inflight_lat_osd_mode == 2u)
+                                   ? (4u + 5u * inflight_lat_max_iter)
+                                   : (2u + 5u * inflight_lat_max_iter);
         step_clock(2);
         bp_busy = true;
-        fallback_busy_remaining = core_cycles;
+        fallback_busy_remaining   = core_cycles;
+        fallback_egress_remaining = 0u;
         step_clock(1); /* 1 cycle into BP active */
-        inflight_busy_cycles = core_cycles;
+        inflight_busy_cycles    = core_cycles;
         inflight_ingress_cycles = 2u;
 #endif
         if (accepted_cycle_out) *accepted_cycle_out = inflight_accepted_cycle;
         return bp_busy;
     }
 
-    bool finish_async_syndrome(RtlDecodeTrace *out_tr) {
-        if (!inflight_active || !out_tr) return false;
+    AsyncSyndromeWaitStatus finish_async_syndrome_ex(RtlDecodeTrace *out_tr) {
+        if (!inflight_active || !out_tr) return AsyncSyndromeWaitStatus::NOT_INFLIGHT;
         std::memset(out_tr, 0, sizeof(*out_tr));
         out_tr->sx             = inflight_sx;
         out_tr->sz             = inflight_sz;
@@ -796,8 +844,11 @@ public:
         for (int guard = 0; guard < 120 && !inflight_done; guard++) {
             step_clock(1);
         }
-        step_clock(1); /* capture registered epoch_irq pulse */
-        inflight_egress_cycles++;
+        if (!inflight_done) {
+            /* Keep inflight_active == true so a subsequent SYNDROME_WAIT can retry
+             * once m_axis_correction_tready backpressure clears (or RESET aborts). */
+            return AsyncSyndromeWaitStatus::TIMEOUT;
+        }
         out_tr->corr_x             = inflight_corr_x;
         out_tr->corr_z             = inflight_corr_z;
         out_tr->axi_ingress_cycles = inflight_ingress_cycles;
@@ -805,22 +856,29 @@ public:
         out_tr->axi_egress_cycles  = inflight_egress_cycles;
         out_tr->epoch_irq_pulsed   = inflight_irq;
 #else
-        while (fallback_busy_remaining > 0) {
+        for (int guard = 0; guard < 120 && !inflight_done; guard++) {
             step_clock(1);
         }
-        step_clock(3);
+        if (!inflight_done) {
+            return AsyncSyndromeWaitStatus::TIMEOUT;
+        }
         out_tr->corr_x             = inflight_corr_x;
         out_tr->corr_z             = inflight_corr_z;
-        out_tr->axi_ingress_cycles = 2u;
+        out_tr->axi_ingress_cycles = inflight_ingress_cycles;
         out_tr->bp_core_cycles     = inflight_busy_cycles;
-        out_tr->axi_egress_cycles  = 3u;
+        out_tr->axi_egress_cycles  = inflight_egress_cycles;
         out_tr->epoch_irq_pulsed   = inflight_irq;
 #endif
-        out_tr->end_cycle         = sim_cycle;
+        out_tr->end_cycle         = inflight_end_cycle;
         out_tr->total_axis_cycles = (uint32_t)(out_tr->end_cycle - out_tr->start_cycle);
         inflight_active           = false;
+        inflight_xfer_seen        = false;
         inflight_done             = false;
-        return true;
+        return AsyncSyndromeWaitStatus::OK;
+    }
+
+    bool finish_async_syndrome(RtlDecodeTrace *out_tr) {
+        return finish_async_syndrome_ex(out_tr) == AsyncSyndromeWaitStatus::OK;
     }
 
     RtlDecodeTrace decode_syndrome(uint8_t sx, uint8_t sz, bool tlast = true) {
@@ -880,13 +938,15 @@ public:
          *   - (2 + 5*K) cycles BP core (or 4 + 5*K in post-BP OSD mode 2)
          *   - 3 cycles AXI4-Stream TX FIFO + output handshake + epoch_irq reg
          *   Total = 7 + 5*K cycles (22 cycles @ K=3). */
+        uint32_t lat_iter = cfg_max_iter;
+        uint32_t lat_osd  = cfg_osd_mode;
         step_clock(2);
         bp_busy = true;
-        uint32_t core_cycles = (cfg_osd_mode == 2u) ? (4u + 5u * cfg_max_iter) : (2u + 5u * cfg_max_iter);
+        uint32_t core_cycles = (lat_osd == 2u) ? (4u + 5u * lat_iter) : (2u + 5u * lat_iter);
         step_clock(core_cycles);
         bp_busy = false;
-        tr.corr_x = eval_rtl_bp_reference(tr.sz, active_x, (int)cfg_max_iter, true, cfg_osd_mode);
-        tr.corr_z = eval_rtl_bp_reference(tr.sx, active_z, (int)cfg_max_iter, false, cfg_osd_mode);
+        tr.corr_x = eval_rtl_bp_reference(tr.sz, active_x, (int)lat_iter, true, lat_osd);
+        tr.corr_z = eval_rtl_bp_reference(tr.sx, active_z, (int)lat_iter, false, lat_osd);
         step_clock(3);
         tr.epoch_irq_pulsed   = tlast;
         tr.end_cycle          = sim_cycle;
@@ -962,7 +1022,31 @@ public:
 #endif
     }
 
-    /* Section 2.2: Verify AXI-Stream output backpressure & consecutive back-to-back packets */
+    /* Section 2.2: Verify synchronous 8-syndrome burst processing in C++ fallback mode */
+    bool verify_fallback_burst_processing() {
+        struct FifoItem { uint8_t sx; bool last; };
+        std::deque<FifoItem> rx_fifo;
+        const size_t FIFO_CAP = 16;
+        uint8_t burst_sx[8] = {0x1u, 0x2u, 0x3u, 0x4u, 0x6u, 0x8u, 0xCu, 0x9u};
+        for (int i = 0; i < 8; i++) {
+            if (rx_fifo.size() >= FIFO_CAP) return false;
+            rx_fifo.push_back({burst_sx[i], i == 7});
+            step_clock(1);
+        }
+        int completed = 0, irq_count = 0;
+        while (!rx_fifo.empty()) {
+            FifoItem it = rx_fifo.front();
+            rx_fifo.pop_front();
+            RtlDecodeTrace tr = decode_syndrome(it.sx, 0u, it.last);
+            completed++;
+            if (tr.epoch_irq_pulsed) irq_count++;
+        }
+        return (completed == 8) && (irq_count == 1);
+    }
+
+    /* Section 2.2: Verify AXI-Stream output backpressure & consecutive back-to-back packets
+     * Strictly requires observing an actual m_axis_correction_tready=0 output stall and release;
+     * returns false in C++ fallback mode where pin-level output backpressure is not modeled. */
     bool verify_axis_backpressure_and_consecutive() {
 #if defined(USE_VERILATOR) && USE_VERILATOR
         top->m_axis_correction_tready = 0;
@@ -1029,27 +1113,7 @@ public:
         step_clock(2);
         return (completed == 8) && (tlast_count == 1) && (irq_count == 1);
 #else
-        /* Genuine 16-entry elastic FIFO simulation in C++ fallback mode (DEF-L4-08) */
-        struct FifoItem { uint8_t sx; bool last; };
-        std::deque<FifoItem> rx_fifo;
-        const size_t FIFO_CAP = 16;
-        uint8_t burst_sx[8] = {0x1u, 0x2u, 0x3u, 0x4u, 0x6u, 0x8u, 0xCu, 0x9u};
-        for (int i = 0; i < 8; i++) {
-            if (rx_fifo.size() >= FIFO_CAP) return false;
-            rx_fifo.push_back({burst_sx[i], i == 7});
-            step_clock(1);
-        }
-        int completed = 0, tlast_count = 0, irq_count = 0;
-        while (!rx_fifo.empty()) {
-            FifoItem it = rx_fifo.front();
-            rx_fifo.pop_front();
-            RtlDecodeTrace tr = decode_syndrome(it.sx, 0u, it.last);
-            (void)tr;
-            completed++;
-            if (it.last) tlast_count++;
-            if (tr.epoch_irq_pulsed) irq_count++;
-        }
-        return (completed == 8) && (tlast_count == 1) && (irq_count == 1);
+        return false;
 #endif
     }
 
