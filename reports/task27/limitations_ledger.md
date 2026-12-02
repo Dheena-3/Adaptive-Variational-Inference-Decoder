@@ -33,3 +33,21 @@ Decision: Pending
 Required corrections:
 Evidence or commit reviewed:
 
+
+## Additional verification finding — Sachin Stim demonstration
+
+Source: verification/sachin/stim_demo/avid_stim.py
+
+Verified from source inspection:
+- The circuit builder is named build_one_round(theta).
+- Its docstring describes a nine-qubit code-capacity circuit with Z/ZZ noise and ideal X-check readout.
+- It defines four X-check detector outcomes and logical observable X0*X3*X6.
+- The sampling function compiles a detector sampler and converts four detector bits into a 4-bit syndrome index.
+
+Interpretation:
+- This is evidence of a one-round code-capacity Stim demonstration.
+- It is not evidence of a distance-5 implementation.
+- It is not evidence of four-round noisy measurement validation.
+- Do not use this demonstration as a substitute for the required V2 d=5/readout experiment.
+
+Status: Verified source-code scope; experiment-level d=5/readout acceptance remains open.
