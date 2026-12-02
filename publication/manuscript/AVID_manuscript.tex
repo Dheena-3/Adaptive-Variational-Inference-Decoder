@@ -1,0 +1,19 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\title{AVID V2: Dual-Timescale Adaptive Variational Decoding — Reproducible Engineering and Statistical Validation Package}
+\author{Tirtha Haque}
+\date{2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This manuscript artifact summarizes the reproducible end-to-end engineering validation, matched statistical inference over independent trajectories, failure-injection safety audits, and simulation-based latency characterization of the five-layer AVID V2 QEC architecture, scoped strictly to Tirtha Haque's implementation and experimental package.
+\end{abstract}
+\section{Architecture Summary}
+AVID V2 separates the fast hardware Q7.8 belief-propagation/OSD-0 decoder (`aa\_qec\_top.sv`) from the slow adaptive Bayesian controller (`avid\_daemon` executing the 82-D V2 R2D2 LSTM policy and shadow/active atomic bank commits). Physical timing is evaluated solely via Verilator RTL simulation and co-simulation bridge traces; no physical FPGA board timing is claimed.
+\section{Experimental Evidence}
+Matched experiments EXP-01 through EXP-11 are archived immutably in `research\_tests/results/raw/scientific\_campaign\_trials.jsonl`, analyzed read-only by `analyse\_campaign.py`, and reported with trajectory-level 10,000-resample BCa bootstrap CIs, Wilcoxon signed-rank tests, and declared-family Holm-Bonferroni adjustments in `AVID\_Statistical\_Report.md`.
+\section{Limitations}
+Explicit limitations, including absence of physical FPGA board tests, primary rotated distance `d=3` scope, simulation-derived Verilator timing, and exclusion of Dhaya's external mathematical oracle derivations, are documented in `publication/limitations/limitations\_ledger.md`.
+\end{document}

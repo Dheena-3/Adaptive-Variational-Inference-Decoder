@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProvenanceRecord",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "git_commit",
+    "git_branch",
+    "working_tree_clean",
+    "checkpoint_sha256",
+    "configuration_sha256",
+    "timestamp_utc"
+  ],
+  "properties": {
+    "git_commit": {"type": "string", "minLength": 40, "maxLength": 40},
+    "git_branch": {"type": "string", "minLength": 1},
+    "working_tree_clean": {"type": "boolean"},
+    "checkpoint_sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+    "configuration_sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+    "timestamp_utc": {"type": "string", "minLength": 10}
+  }
+}

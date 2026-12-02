@@ -1,0 +1,1123 @@
+{
+  "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8",
+  "intervals": [
+    {
+      "experiment_id": "EXP-02",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 16,
+      "bca_95_ci": [
+        -0.04620361328125,
+        -0.038299560546875
+      ],
+      "percentile_95_ci": [
+        -0.046234130859375,
+        -0.038330078125
+      ],
+      "student_t_95_ci": [
+        -0.046825783259022646,
+        -0.037768943303477354
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 3383,
+          "shots": 32768,
+          "rate": 0.103240966796875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.09996649684191336,
+          "ci95_high": 0.10658595265675688
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1997,
+          "shots": 32768,
+          "rate": 0.060943603515625,
+          "confidence_level": 0.95,
+          "ci95_low": 0.05837715171786778,
+          "ci95_high": 0.06358821758432744
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-03_corr_12",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.08504231770833333,
+        -0.06306966145833333
+      ],
+      "percentile_95_ci": [
+        -0.08610026041666667,
+        -0.06494140625
+      ],
+      "student_t_95_ci": [
+        -0.08842492891175302,
+        -0.06326777942158032
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1632,
+          "shots": 12288,
+          "rate": 0.1328125,
+          "confidence_level": 0.95,
+          "ci95_low": 0.12685884673782957,
+          "ci95_high": 0.1389406579306922
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 700,
+          "shots": 12288,
+          "rate": 0.056966145833333336,
+          "confidence_level": 0.95,
+          "ci95_low": 0.05293271360741944,
+          "ci95_high": 0.06121099190747455
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-04",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.035074869791666664,
+        -0.0205078125
+      ],
+      "percentile_95_ci": [
+        -0.035563151041666664,
+        -0.021077473958333332
+      ],
+      "student_t_95_ci": [
+        -0.0373198741831966,
+        -0.0198090320668034
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1665,
+          "shots": 12288,
+          "rate": 0.135498046875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.12949279183457998,
+          "ci95_high": 0.1416765173715802
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1314,
+          "shots": 12288,
+          "rate": 0.10693359375,
+          "confidence_level": 0.95,
+          "ci95_low": 0.10152252089754205,
+          "ci95_high": 0.11253163241821064
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-06",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 16,
+      "bca_95_ci": [
+        -0.1060791015625,
+        -0.09564208984375
+      ],
+      "percentile_95_ci": [
+        -0.10638427734375,
+        -0.095947265625
+      ],
+      "student_t_95_ci": [
+        -0.1071744032992698,
+        -0.0953402451382302
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 2510,
+          "shots": 16384,
+          "rate": 0.1531982421875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.14771451040785316,
+          "ci95_high": 0.15880538840140804
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 851,
+          "shots": 16384,
+          "rate": 0.05194091796875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.04859229118318625,
+          "ci95_high": 0.055449711400759064
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-08",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.005859375000000003,
+        0.0007595486111111124
+      ],
+      "percentile_95_ci": [
+        -0.00509982638888889,
+        0.0011935763888888881
+      ],
+      "student_t_95_ci": [
+        -0.005375187481950446,
+        0.0020114722041726677
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1314,
+          "shots": 18432,
+          "rate": 0.0712890625,
+          "confidence_level": 0.95,
+          "ci95_low": 0.06761517110011715,
+          "ci95_high": 0.07509888060019931
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1283,
+          "shots": 18432,
+          "rate": 0.0696072048611111,
+          "confidence_level": 0.95,
+          "ci95_low": 0.0659743348790601,
+          "ci95_high": 0.07337654920213013
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-05_shots_64",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.07358056238584339,
+        -0.05859375
+      ],
+      "percentile_95_ci": [
+        -0.07307942708333333,
+        -0.058268229166666664
+      ],
+      "student_t_95_ci": [
+        -0.0744183733285479,
+        -0.05676652250478544
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1887,
+          "shots": 12288,
+          "rate": 0.153564453125,
+          "confidence_level": 0.95,
+          "ci95_low": 0.14723181433639765,
+          "ci95_high": 0.16006164874013468
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1081,
+          "shots": 12288,
+          "rate": 0.08797200520833333,
+          "confidence_level": 0.95,
+          "ci95_low": 0.08302111256442783,
+          "ci95_high": 0.0931190559139546
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-05_shots_128",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.09700520833333333,
+        -0.06956555899010934
+      ],
+      "percentile_95_ci": [
+        -0.09765625,
+        -0.07039388020833333
+      ],
+      "student_t_95_ci": [
+        -0.10064950341714436,
+        -0.06829580908285564
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1887,
+          "shots": 12288,
+          "rate": 0.153564453125,
+          "confidence_level": 0.95,
+          "ci95_low": 0.14723181433639765,
+          "ci95_high": 0.16006164874013468
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 849,
+          "shots": 12288,
+          "rate": 0.069091796875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.06466948601805898,
+          "ci95_high": 0.07371950755748029
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-05_shots_256",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.105712890625,
+        -0.075439453125
+      ],
+      "percentile_95_ci": [
+        -0.107666015625,
+        -0.08138020833333333
+      ],
+      "student_t_95_ci": [
+        -0.11234529778651664,
+        -0.0808513167968167
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1887,
+          "shots": 12288,
+          "rate": 0.153564453125,
+          "confidence_level": 0.95,
+          "ci95_low": 0.14723181433639765,
+          "ci95_high": 0.16006164874013468
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 700,
+          "shots": 12288,
+          "rate": 0.056966145833333336,
+          "confidence_level": 0.95,
+          "ci95_low": 0.05293271360741944,
+          "ci95_high": 0.06121099190747455
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-05_shots_512",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.10872395833333333,
+        -0.09895833333333333
+      ],
+      "percentile_95_ci": [
+        -0.10856119791666667,
+        -0.09879557291666667
+      ],
+      "student_t_95_ci": [
+        -0.10949196754855521,
+        -0.09786480328477813
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1887,
+          "shots": 12288,
+          "rate": 0.153564453125,
+          "confidence_level": 0.95,
+          "ci95_low": 0.14723181433639765,
+          "ci95_high": 0.16006164874013468
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 613,
+          "shots": 12288,
+          "rate": 0.049886067708333336,
+          "confidence_level": 0.95,
+          "ci95_low": 0.04610305452040821,
+          "ci95_high": 0.05388405171133109
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-05_shots_1024",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.10921223958333333,
+        -0.09822591145833333
+      ],
+      "percentile_95_ci": [
+        -0.10896809895833333,
+        -0.09798177083333333
+      ],
+      "student_t_95_ci": [
+        -0.1099658089892333,
+        -0.09690268059410004
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1887,
+          "shots": 12288,
+          "rate": 0.153564453125,
+          "confidence_level": 0.95,
+          "ci95_low": 0.14723181433639765,
+          "ci95_high": 0.16006164874013468
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 616,
+          "shots": 12288,
+          "rate": 0.050130208333333336,
+          "confidence_level": 0.95,
+          "ci95_low": 0.04633822533768195,
+          "ci95_high": 0.05413703876236552
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-01",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        0.0,
+        0.0
+      ],
+      "percentile_95_ci": [
+        0.0,
+        0.0
+      ],
+      "student_t_95_ci": [
+        0.0,
+        0.0
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 362,
+          "shots": 12288,
+          "rate": 0.029459635416666668,
+          "confidence_level": 0.95,
+          "ci95_low": 0.026541128466577475,
+          "ci95_high": 0.03260374997773274
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 362,
+          "shots": 12288,
+          "rate": 0.029459635416666668,
+          "confidence_level": 0.95,
+          "ci95_low": 0.026541128466577475,
+          "ci95_high": 0.03260374997773274
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-01",
+      "comparison_id": "C1_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        0.0,
+        0.0
+      ],
+      "percentile_95_ci": [
+        0.0,
+        0.0
+      ],
+      "student_t_95_ci": [
+        0.0,
+        0.0
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 362,
+          "shots": 12288,
+          "rate": 0.029459635416666668,
+          "confidence_level": 0.95,
+          "ci95_low": 0.026541128466577475,
+          "ci95_high": 0.03260374997773274
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 362,
+          "shots": 12288,
+          "rate": 0.029459635416666668,
+          "confidence_level": 0.95,
+          "ci95_low": 0.026541128466577475,
+          "ci95_high": 0.03260374997773274
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-02",
+      "comparison_id": "C1_vs_C0",
+      "independent_units": 16,
+      "bca_95_ci": [
+        -0.04693603515625,
+        -0.03825926704175747
+      ],
+      "percentile_95_ci": [
+        -0.047027587890625,
+        -0.038360595703125
+      ],
+      "student_t_95_ci": [
+        -0.047662452285460066,
+        -0.037847801620789934
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 3383,
+          "shots": 32768,
+          "rate": 0.103240966796875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.09996649684191336,
+          "ci95_high": 0.10658595265675688
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1982,
+          "shots": 32768,
+          "rate": 0.06048583984375,
+          "confidence_level": 0.95,
+          "ci95_low": 0.0579285458476829,
+          "ci95_high": 0.06312137973327264
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-02",
+      "comparison_id": "C2_vs_C1",
+      "independent_units": 16,
+      "bca_95_ci": [
+        -0.00042724609375,
+        0.002105712890625
+      ],
+      "percentile_95_ci": [
+        -0.000579833984375,
+        0.001708984375
+      ],
+      "student_t_95_ci": [
+        -0.0008395873886265046,
+        0.0017551147323765046
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1982,
+          "shots": 32768,
+          "rate": 0.06048583984375,
+          "confidence_level": 0.95,
+          "ci95_low": 0.0579285458476829,
+          "ci95_high": 0.06312137973327264
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1997,
+          "shots": 32768,
+          "rate": 0.060943603515625,
+          "confidence_level": 0.95,
+          "ci95_low": 0.05837715171786778,
+          "ci95_high": 0.06358821758432744
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-03_corr_04",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.013649184243736942,
+        0.0023600260416666665
+      ],
+      "percentile_95_ci": [
+        -0.013916015625,
+        0.001953125
+      ],
+      "student_t_95_ci": [
+        -0.015428064751530666,
+        0.003221033501530666
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 818,
+          "shots": 12288,
+          "rate": 0.06656901041666667,
+          "confidence_level": 0.95,
+          "ci95_low": 0.06222396061317209,
+          "ci95_high": 0.07112070489153657
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 743,
+          "shots": 12288,
+          "rate": 0.060465494791666664,
+          "confidence_level": 0.95,
+          "ci95_low": 0.05631508300545765,
+          "ci95_high": 0.0648255762120735
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-03_corr_08",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.055419921875,
+        -0.041015625
+      ],
+      "percentile_95_ci": [
+        -0.055745442708333336,
+        -0.041341145833333336
+      ],
+      "student_t_95_ci": [
+        -0.057030136856428826,
+        -0.040137831893571174
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1225,
+          "shots": 12288,
+          "rate": 0.09969075520833333,
+          "confidence_level": 0.95,
+          "ci95_low": 0.09444832165336443,
+          "ci95_high": 0.10512365792816356
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 628,
+          "shots": 12288,
+          "rate": 0.051106770833333336,
+          "confidence_level": 0.95,
+          "ci95_low": 0.047279160500245644,
+          "ci95_high": 0.05514873564172137
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-03_corr_16",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.11735026041666667,
+        -0.08439127604166667
+      ],
+      "percentile_95_ci": [
+        -0.11889851888020832,
+        -0.08650716145833333
+      ],
+      "student_t_95_ci": [
+        -0.1226844900130386,
+        -0.08402123915362805
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 2069,
+          "shots": 12288,
+          "rate": 0.16837565104166666,
+          "confidence_level": 0.95,
+          "ci95_low": 0.16179785243190054,
+          "ci95_high": 0.1751109231673422
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 799,
+          "shots": 12288,
+          "rate": 0.06502278645833333,
+          "confidence_level": 0.95,
+          "ci95_low": 0.0607259822380433,
+          "ci95_high": 0.06952699981087841
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-04",
+      "comparison_id": "C2_vs_C1",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.015462239583333334,
+        -0.000244140625
+      ],
+      "percentile_95_ci": [
+        -0.015950520833333332,
+        -0.0008951822916666666
+      ],
+      "student_t_95_ci": [
+        -0.01781173195557644,
+        0.0002336069555764434
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1422,
+          "shots": 12288,
+          "rate": 0.11572265625,
+          "confidence_level": 0.95,
+          "ci95_low": 0.11011744430986575,
+          "ci95_high": 0.12151059316039604
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1314,
+          "shots": 12288,
+          "rate": 0.10693359375,
+          "confidence_level": 0.95,
+          "ci95_low": 0.10152252089754205,
+          "ci95_high": 0.11253163241821064
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-05_shots_0",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        -0.052652994791666664,
+        -0.024428109233591695
+      ],
+      "percentile_95_ci": [
+        -0.05419921875,
+        -0.031168619791666668
+      ],
+      "student_t_95_ci": [
+        -0.0588259139061977,
+        -0.03069231526046897
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1887,
+          "shots": 12288,
+          "rate": 0.153564453125,
+          "confidence_level": 0.95,
+          "ci95_low": 0.14723181433639765,
+          "ci95_high": 0.16006164874013468
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1337,
+          "shots": 12288,
+          "rate": 0.10880533854166667,
+          "confidence_level": 0.95,
+          "ci95_low": 0.1033519920232635,
+          "ci95_high": 0.1144447468423097
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-06",
+      "comparison_id": "C1_vs_C0",
+      "independent_units": 16,
+      "bca_95_ci": [
+        -0.06219482421875,
+        -0.0440673828125
+      ],
+      "percentile_95_ci": [
+        -0.06182861328125,
+        -0.0438232421875
+      ],
+      "student_t_95_ci": [
+        -0.06257566399155276,
+        -0.04252687507094723
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 2510,
+          "shots": 16384,
+          "rate": 0.1531982421875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.14771451040785316,
+          "ci95_high": 0.15880538840140804
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1649,
+          "shots": 16384,
+          "rate": 0.10064697265625,
+          "confidence_level": 0.95,
+          "ci95_low": 0.09608079373761559,
+          "ci95_high": 0.10535547001166068
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-06",
+      "comparison_id": "C2_vs_C1",
+      "independent_units": 16,
+      "bca_95_ci": [
+        -0.05767822265625,
+        -0.037841796875
+      ],
+      "percentile_95_ci": [
+        -0.05816650390625,
+        -0.03857421875
+      ],
+      "student_t_95_ci": [
+        -0.05964772317393628,
+        -0.03776438620106372
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1649,
+          "shots": 16384,
+          "rate": 0.10064697265625,
+          "confidence_level": 0.95,
+          "ci95_low": 0.09608079373761559,
+          "ci95_high": 0.10535547001166068
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 851,
+          "shots": 16384,
+          "rate": 0.05194091796875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.04859229118318625,
+          "ci95_high": 0.055449711400759064
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-06",
+      "comparison_id": "C2_vs_V1",
+      "independent_units": 16,
+      "bca_95_ci": [
+        -0.1060791015625,
+        -0.09564208984375
+      ],
+      "percentile_95_ci": [
+        -0.10638427734375,
+        -0.095947265625
+      ],
+      "student_t_95_ci": [
+        -0.1071744032992698,
+        -0.0953402451382302
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 2510,
+          "shots": 16384,
+          "rate": 0.1531982421875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.14771451040785316,
+          "ci95_high": 0.15880538840140804
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 851,
+          "shots": 16384,
+          "rate": 0.05194091796875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.04859229118318625,
+          "ci95_high": 0.055449711400759064
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-06",
+      "comparison_id": "C2_vs_Oracle",
+      "independent_units": 16,
+      "bca_95_ci": [
+        -0.00506591796875,
+        0.0008351209465882192
+      ],
+      "percentile_95_ci": [
+        -0.0054931640625,
+        -0.000244140625
+      ],
+      "student_t_95_ci": [
+        -0.00615710072185403,
+        -0.00019055552814596947
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 903,
+          "shots": 16384,
+          "rate": 0.05511474609375,
+          "confidence_level": 0.95,
+          "ci95_low": 0.05166914549549514,
+          "ci95_high": 0.058719327636291715
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 851,
+          "shots": 16384,
+          "rate": 0.05194091796875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.04859229118318625,
+          "ci95_high": 0.055449711400759064
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-09",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        0.0,
+        0.0
+      ],
+      "percentile_95_ci": [
+        0.0,
+        0.0
+      ],
+      "student_t_95_ci": [
+        0.0,
+        0.0
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 304,
+          "shots": 12288,
+          "rate": 0.024739583333333332,
+          "confidence_level": 0.95,
+          "ci95_low": 0.02206552634148972,
+          "ci95_high": 0.027641863172796464
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 304,
+          "shots": 12288,
+          "rate": 0.024739583333333332,
+          "confidence_level": 0.95,
+          "ci95_low": 0.02206552634148972,
+          "ci95_high": 0.027641863172796464
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-10",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 12,
+      "bca_95_ci": [
+        0.0,
+        0.0
+      ],
+      "percentile_95_ci": [
+        0.0,
+        0.0
+      ],
+      "student_t_95_ci": [
+        0.0,
+        0.0
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 439,
+          "shots": 6144,
+          "rate": 0.07145182291666667,
+          "confidence_level": 0.95,
+          "ci95_low": 0.06513438561131163,
+          "ci95_high": 0.07817964582157642
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 439,
+          "shots": 6144,
+          "rate": 0.07145182291666667,
+          "confidence_level": 0.95,
+          "ci95_low": 0.06513438561131163,
+          "ci95_high": 0.07817964582157642
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    {
+      "experiment_id": "EXP-11",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 8,
+      "bca_95_ci": [
+        -0.041839599609375,
+        -0.03466796875
+      ],
+      "percentile_95_ci": [
+        -0.042083740234375,
+        -0.035003662109375
+      ],
+      "student_t_95_ci": [
+        -0.04324719437877936,
+        -0.03414538374622064
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 3014,
+          "shots": 32768,
+          "rate": 0.09197998046875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.08887189943535463,
+          "ci95_high": 0.09516060211386694
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1746,
+          "shots": 32768,
+          "rate": 0.05328369140625,
+          "confidence_level": 0.95,
+          "ci95_low": 0.050876303011687614,
+          "ci95_high": 0.05577064562136174
+        }
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    }
+  ]
+}

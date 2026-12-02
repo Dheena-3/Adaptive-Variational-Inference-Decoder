@@ -1,0 +1,32 @@
+{
+  "experiment_id": "EXP-07",
+  "run_id": "avid_campaign_20261202T143041Z_d48edc97",
+  "git_commit": "d48edc9765ec378e1796a1b147cd3889f64154f8",
+  "git_branch": "AVID_EPJ_Patches",
+  "working_tree_clean": true,
+  "dirty_diff_sha256": null,
+  "checkpoint_sha256": "4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da",
+  "configuration_sha256": "3a3b5f488e43d7f79540b391f7a55e60c76543bb45e0fe134f44b9698a976157",
+  "stimulus_generator_version": "avid-canonical-stream-v2.0",
+  "simulator_version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "verilator_version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "python_version": "3.12.3",
+  "numpy_version": "2.4.6",
+  "scipy_version": "1.17.1",
+  "hostname": "cs-198042033213-default",
+  "random_seed": 70001,
+  "created_at_utc": "2026-12-02T14:31:53.316286+00:00",
+  "experiment_parameters": {
+    "name": "live_bridge_stress",
+    "purpose": "verify_nonblocking_fast_path_and_commit_safety",
+    "num_rounds": 1536,
+    "calibration_shots": 256,
+    "metrics": [
+      "fast_path_latency",
+      "commit_latency",
+      "reconciliation",
+      "dropped_events"
+    ]
+  },
+  "trial_count": 2
+}

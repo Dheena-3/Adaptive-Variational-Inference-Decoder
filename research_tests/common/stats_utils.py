@@ -1,148 +1,242 @@
 """Paired Statistical Analysis & Confidence Interval Utilities (`stats_utils.py`).
 
-Implements the publication-gate statistical requirement:
-  - Paired trajectory LER differences Delta_i = LER_baseline(seed_i) - LER_method(seed_i)
-  - Parametric 95% Student-t confidence intervals
-  - Non-parametric BCa / percentile paired bootstrap 95% confidence intervals (B = 5,000 resamples)
-  - Paired two-sided t-test and Wilcoxon signed-rank p-values
-  - Holm-Bonferroni step-down family-wise error control
+Delegates to modular cluster bootstrap, CI, and multiple-testing modules while maintaining
+compatibility with legacy Group A/B/C/E/F suite callers.
 """
 
 from __future__ import annotations
 
-from typing import Dict, List, Sequence
+from typing import Any, Dict, List, Mapping, Sequence, Tuple
 import numpy as np
 from scipy import stats
+
+from common.cluster_bootstrap import (
+    paired_bca_bootstrap_ci,
+    paired_percentile_bootstrap_ci,
+)
+from common.confidence_intervals import (
+    paired_mean_ci,
+    pooled_binomial_descriptive_ci,
+)
+from common.multiple_testing import holm_bonferroni
+
+
+def paired_ler_differences(
+    control: Sequence[float] | Mapping[str, float],
+    treatment: Sequence[float] | Mapping[str, float],
+) -> np.ndarray:
+    """Return per-trajectory `treatment - control` LER differences with strict matching."""
+    if isinstance(control, Mapping) or isinstance(treatment, Mapping):
+        if not (isinstance(control, Mapping) and isinstance(treatment, Mapping)):
+            raise TypeError("Both control and treatment must be Mappings when matching by ID")
+        c_keys = set(control.keys())
+        t_keys = set(treatment.keys())
+        if c_keys != t_keys:
+            raise ValueError(
+                f"Unmatched trajectory IDs: missing_in_treatment={sorted(c_keys - t_keys)}, "
+                f"missing_in_control={sorted(t_keys - c_keys)}"
+            )
+        ordered = sorted(c_keys)
+        c_arr = np.asarray([float(control[k]) for k in ordered], dtype=np.float64)
+        t_arr = np.asarray([float(treatment[k]) for k in ordered], dtype=np.float64)
+    else:
+        c_arr = np.asarray(control, dtype=np.float64)
+        t_arr = np.asarray(treatment, dtype=np.float64)
+        if c_arr.shape != t_arr.shape or c_arr.ndim != 1 or c_arr.size < 1:
+            raise ValueError(f"Mismatched or empty paired arrays: {c_arr.shape} vs {t_arr.shape}")
+
+    if not (np.all(np.isfinite(c_arr)) and np.all(np.isfinite(t_arr))):
+        raise ValueError("Non-finite LER values in paired comparison")
+    return t_arr - c_arr
+
+
+def paired_wilcoxon(differences: Sequence[float]) -> Dict[str, Any]:
+    """Two-sided Wilcoxon signed-rank test without silent substitution by a t-test."""
+    arr = np.asarray(differences, dtype=np.float64)
+    if arr.ndim != 1 or arr.size < 1:
+        raise ValueError(f"Expected 1D non-empty array, got {arr.shape}")
+    nonzero = arr[np.abs(arr) > 1e-15]
+    if nonzero.size == 0:
+        return {
+            "hypothesis_test": "wilcoxon_signed_rank",
+            "status": "all_zero_differences",
+            "statistic": 0.0,
+            "p_value": 1.0,
+            "n_total": int(arr.size),
+            "n_nonzero": 0,
+            "fallback_used": False,
+            "valid_test": False,
+            "note": "All paired differences are zero; no meaningful rank test.",
+        }
+    if nonzero.size < 6:
+        # Exact Wilcoxon works for small n>=1 in modern SciPy, though low power; flag fallback_status explicitly
+        try:
+            res = stats.wilcoxon(nonzero, alternative="two-sided", zero_method="wilcox", method="exact")
+            return {
+                "hypothesis_test": "wilcoxon_signed_rank_exact",
+                "status": "small_nonzero_sample_exact",
+                "statistic": float(res.statistic),
+                "p_value": float(res.pvalue),
+                "n_total": int(arr.size),
+                "n_nonzero": int(nonzero.size),
+                "fallback_used": False,
+                "valid_test": True,
+                "note": "Low non-zero trajectory count; exact signed-rank p-value reported.",
+            }
+        except Exception as exc:
+            return {
+                "hypothesis_test": "wilcoxon_signed_rank",
+                "status": "insufficient_nonzero_units",
+                "statistic": 0.0,
+                "p_value": 1.0,
+                "n_total": int(arr.size),
+                "n_nonzero": int(nonzero.size),
+                "fallback_used": True,
+                "valid_test": False,
+                "note": f"Wilcoxon unavailable: {exc}",
+            }
+
+    res = stats.wilcoxon(nonzero, alternative="two-sided", zero_method="wilcox")
+    return {
+        "hypothesis_test": "wilcoxon_signed_rank",
+        "status": "ok",
+        "statistic": float(res.statistic),
+        "p_value": float(res.pvalue),
+        "n_total": int(arr.size),
+        "n_nonzero": int(nonzero.size),
+        "fallback_used": False,
+        "valid_test": True,
+        "note": "ok",
+    }
+
+
+def calculate_effect_size(
+    control: Sequence[float],
+    treatment: Sequence[float],
+) -> Dict[str, float]:
+    """Compute paired trajectory-level absolute difference, absolute reduction, relative reduction, and Cohen dz."""
+    c_arr = np.asarray(control, dtype=np.float64)
+    t_arr = np.asarray(treatment, dtype=np.float64)
+    if c_arr.shape != t_arr.shape or c_arr.ndim != 1 or c_arr.size < 1:
+        raise ValueError("control and treatment must be same-length 1D sequences")
+    mean_c = float(np.mean(c_arr))
+    mean_t = float(np.mean(t_arr))
+    diff = t_arr - c_arr
+    red = c_arr - t_arr
+    abs_diff = float(np.mean(diff))
+    abs_red = float(np.mean(red))
+    rel_red = 100.0 * abs_red / max(mean_c, 1e-12)
+    sd_d = float(np.std(diff, ddof=1)) if diff.size >= 2 else 0.0
+    dz = float(abs_red / max(sd_d, 1e-12)) if sd_d > 1e-15 else 0.0
+    return {
+        "control_ler": mean_c,
+        "treatment_ler": mean_t,
+        "absolute_ler_difference": abs_diff,
+        "absolute_ler_reduction": abs_red,
+        "relative_ler_reduction_pct": float(rel_red),
+        "cohen_dz": dz,
+    }
 
 
 def compute_paired_ler_ci_and_tests(
     ler_baseline: Sequence[float],
     ler_candidate: Sequence[float],
-    num_bootstrap: int = 5000,
+    num_bootstrap: int = 10000,
     ci_level: float = 0.95,
-    seed: int = 20261119,
-) -> Dict[str, float | bool]:
-    """Compute paired LER reduction statistics, 95% CIs (bootstrap + Student-t), and p-values.
-
-    Positive `mean_delta_ler` means `ler_candidate < ler_baseline` (improvement).
-    """
+    seed: int = 2026,
+) -> Dict[str, Any]:
+    """Compute trajectory-level BCa & percentile bootstrap CIs, Student-t CI, and Wilcoxon test."""
     b = np.asarray(ler_baseline, dtype=np.float64)
     c = np.asarray(ler_candidate, dtype=np.float64)
     if b.shape != c.shape or b.ndim != 1 or b.size < 2:
         raise ValueError(f"Expected 1D paired arrays of size >= 2, got {b.shape} vs {c.shape}")
 
     n = int(b.size)
-    deltas = b - c  # positive => candidate reduces LER
-    mean_b = float(np.mean(b))
-    mean_c = float(np.mean(c))
-    mean_d = float(np.mean(deltas))
-    sd_d = float(np.std(deltas, ddof=1))
-    se_d = sd_d / np.sqrt(n)
+    reductions = b - c  # positive => candidate reduces LER
+    eff = calculate_effect_size(b, c)
+    t_ci = paired_mean_ci(reductions, confidence=ci_level)
+    bca_ci = paired_bca_bootstrap_ci(reductions, confidence=ci_level, n_resamples=num_bootstrap, seed=seed)
+    pct_ci = paired_percentile_bootstrap_ci(reductions, confidence=ci_level, n_resamples=num_bootstrap, seed=seed)
+    w_res = paired_wilcoxon(reductions)
 
-    alpha = 1.0 - float(ci_level)
-    t_crit = float(stats.t.ppf(1.0 - 0.5 * alpha, df=n - 1))
-    t_ci_low = mean_d - t_crit * se_d
-    t_ci_high = mean_d + t_crit * se_d
-
-    rng = np.random.default_rng(int(seed))
-    boot_idx = rng.integers(0, n, size=(int(num_bootstrap), n))
-    boot_means = np.mean(deltas[boot_idx], axis=1)
-    boot_ci_low = float(np.percentile(boot_means, 100.0 * (0.5 * alpha)))
-    boot_ci_high = float(np.percentile(boot_means, 100.0 * (1.0 - 0.5 * alpha)))
-
-    # Relative reduction (%) and bootstrap CI on relative reduction (%)
-    boot_b = np.mean(b[boot_idx], axis=1)
-    boot_c = np.mean(c[boot_idx], axis=1)
-    boot_rel_pct = 100.0 * (boot_b - boot_c) / np.maximum(boot_b, 1e-12)
-    rel_pct = 100.0 * (mean_b - mean_c) / max(mean_b, 1e-12)
-    rel_ci_low = float(np.percentile(boot_rel_pct, 100.0 * (0.5 * alpha)))
-    rel_ci_high = float(np.percentile(boot_rel_pct, 100.0 * (1.0 - 0.5 * alpha)))
-
-    if sd_d < 1e-15:
+    if t_ci["std"] < 1e-15:
         t_stat = 0.0
-        p_ttest = 1.0 if abs(mean_d) < 1e-15 else 0.0
+        p_ttest = 1.0 if abs(eff["absolute_ler_reduction"]) < 1e-15 else 0.0
     else:
         t_res = stats.ttest_rel(b, c)
         t_stat = float(t_res.statistic)
         p_ttest = float(t_res.pvalue)
 
-    nonzero = deltas[np.abs(deltas) > 1e-15]
-    if nonzero.size < 3:
-        p_wilcoxon = p_ttest
-    else:
-        try:
-            w_res = stats.wilcoxon(nonzero, alternative="two-sided", zero_method="wilcox")
-            p_wilcoxon = float(w_res.pvalue)
-        except ValueError:
-            p_wilcoxon = p_ttest
+    rng = np.random.default_rng(int(seed))
+    boot_idx = rng.integers(0, n, size=(int(num_bootstrap), n))
+    boot_b = np.mean(b[boot_idx], axis=1)
+    boot_c = np.mean(c[boot_idx], axis=1)
+    alpha = 1.0 - float(ci_level)
+    boot_rel_pct = 100.0 * (boot_b - boot_c) / np.maximum(boot_b, 1e-12)
+    rel_ci_low = float(np.percentile(boot_rel_pct, 100.0 * (0.5 * alpha)))
+    rel_ci_high = float(np.percentile(boot_rel_pct, 100.0 * (1.0 - 0.5 * alpha)))
 
-    cohen_dz = float(mean_d / max(sd_d, 1e-12)) if sd_d > 1e-15 else 0.0
-    statistically_significant = bool((boot_ci_low > 0.0) and (p_ttest < 0.05))
+    bca_lo, bca_hi = bca_ci["confidence_interval"]
+    pct_lo, pct_hi = pct_ci["confidence_interval"]
+    stat_sig = bool((bca_lo > 0.0) and w_res["valid_test"] and (w_res["p_value"] < 0.05))
 
     return {
         "n_paired_seeds": n,
-        "mean_ler_baseline": mean_b,
-        "mean_ler_candidate": mean_c,
-        "mean_delta_ler": mean_d,
-        "std_delta_ler": sd_d,
-        "se_delta_ler": float(se_d),
-        "t_ci95_low": float(t_ci_low),
-        "t_ci95_high": float(t_ci_high),
-        "boot_ci95_low": boot_ci_low,
-        "boot_ci95_high": boot_ci_high,
-        "relative_reduction_pct": float(rel_pct),
+        "independent_units": n,
+        "mean_ler_baseline": eff["control_ler"],
+        "mean_ler_candidate": eff["treatment_ler"],
+        "mean_delta_ler": eff["absolute_ler_reduction"],
+        "absolute_ler_difference": eff["absolute_ler_difference"],
+        "std_delta_ler": t_ci["std"],
+        "se_delta_ler": t_ci["se"],
+        "t_ci95_low": float(t_ci["confidence_interval"][0]),
+        "t_ci95_high": float(t_ci["confidence_interval"][1]),
+        "boot_ci95_method": "paired_trajectory_bca_bootstrap",
+        "boot_ci95_low": float(bca_lo),
+        "boot_ci95_high": float(bca_hi),
+        "percentile_boot_ci95_low": float(pct_lo),
+        "percentile_boot_ci95_high": float(pct_hi),
+        "bootstrap_seed": int(seed),
+        "bootstrap_resamples": int(num_bootstrap),
+        "relative_reduction_pct": eff["relative_ler_reduction_pct"],
         "relative_reduction_ci95_low_pct": rel_ci_low,
         "relative_reduction_ci95_high_pct": rel_ci_high,
         "paired_t_stat": t_stat,
         "p_value_paired_t": p_ttest,
-        "p_value_wilcoxon": p_wilcoxon,
-        "cohen_dz": cohen_dz,
-        "significant_improvement_95pct": statistically_significant,
+        "hypothesis_test": w_res["hypothesis_test"],
+        "hypothesis_test_status": w_res["status"],
+        "hypothesis_test_fallback_used": w_res["fallback_used"],
+        "wilcoxon_statistic": w_res["statistic"],
+        "p_value_wilcoxon": float(w_res["p_value"]),
+        "cohen_dz": eff["cohen_dz"],
+        "significant_improvement_95pct": stat_sig,
     }
 
 
-def holm_bonferroni_adjust(p_values: Sequence[float]) -> List[float]:
-    """Compute Holm-Bonferroni step-down adjusted p-values."""
-    m = len(p_values)
-    if m == 0:
-        return []
-    indexed = sorted(enumerate(float(p) for p in p_values), key=lambda kv: kv[1])
-    adj = [0.0] * m
-    running_max = 0.0
-    for rank, (orig_idx, p_val) in enumerate(indexed):
-        scaled = min(1.0, p_val * float(m - rank))
-        running_max = max(running_max, scaled)
-        adj[orig_idx] = running_max
-    return adj
+def holm_bonferroni_adjust(p_values: Sequence[float], family_name: str = "legacy_unspecified") -> List[float]:
+    """Compute Holm-Bonferroni step-down adjusted p-values cleanly."""
+    res = holm_bonferroni(
+        p_values,
+        family_name=family_name,
+        is_exploratory=(family_name == "legacy_unspecified"),
+        require_declared_family=False,
+    )
+    return list(res["adjusted_list"])
 
 
 def mean_and_ci95(values: Sequence[float]) -> Dict[str, float]:
     """Return sample mean, SD, and 95% t-interval `[ci_low, ci_high]`."""
-    arr = np.asarray(values, dtype=np.float64)
-    n = int(arr.size)
-    m = float(np.mean(arr))
-    if n < 2:
-        return {"mean": m, "std": 0.0, "ci95_low": m, "ci95_high": m, "half_width": 0.0}
-    sd = float(np.std(arr, ddof=1))
-    hw = float(stats.t.ppf(0.975, df=n - 1)) * sd / np.sqrt(n)
+    res = paired_mean_ci(values, confidence=0.95)
+    lo, hi = res["confidence_interval"]
     return {
-        "mean": m,
-        "std": sd,
-        "ci95_low": m - hw,
-        "ci95_high": m + hw,
-        "half_width": hw,
+        "mean": res["estimate"],
+        "std": res["std"],
+        "ci95_low": float(lo),
+        "ci95_high": float(hi),
+        "half_width": float(0.5 * (hi - lo)),
     }
 
 
-def clopper_pearson_ci(failures: int, trials: int, alpha: float = 0.05) -> Dict[str, float]:
-    """Exact two-sided Clopper-Pearson binomial confidence interval."""
-    n = int(trials)
-    k = int(failures)
-    if n <= 0:
-        raise ValueError("trials must be > 0")
-    if k < 0 or k > n:
-        raise ValueError("failures must be in [0, trials]")
-    rate = float(k) / float(n)
-    low = 0.0 if k == 0 else float(stats.beta.ppf(0.5 * alpha, k, n - k + 1))
-    high = 1.0 if k == n else float(stats.beta.ppf(1.0 - 0.5 * alpha, k + 1, n - k))
-    return {"rate": rate, "ci95_low": low, "ci95_high": high}
+def clopper_pearson_ci(failures: int, trials: int, alpha: float = 0.05) -> Dict[str, Any]:
+    """Descriptive pooled shot-level binomial CI (delegates to confidence_intervals)."""
+    return pooled_binomial_descriptive_ci(failures, trials, confidence=1.0 - float(alpha))

@@ -25,19 +25,19 @@
 ### 2.1 Paired LER Reductions Across Key Benchmarks
 | Comparison | Paired Trajectories | Mean $\Delta\text{LER}$ | Relative Reduction | 95% Bootstrap CI (%) | Paired-$t$ $p$-value | Wilcoxon $p$-value |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`A5` Unseen OOD Aggregate vs. Static `B0`** | `96` | `0.01561` | `-9.76%` | `[-11.65%, -7.94%]` | `4.41e-19` | `2.21e-15` |
-| **`B5` AVID V2 (82-D) vs. Static `B0` (`655k` shots)** | `32` | `0.00397` | `-5.95%` | `[-8.91%, -2.97%]` | `0.0006` | `0.0014` |
-| **`B5` AVID V2 (82-D) vs. Memoryless Joint-DP** | `32` | `0.00348` | `-5.25%` | `[-8.17%, -2.15%]` | `0.0016` | `0.0029` |
-| **`F10` Full-System Verilator RTL: AVID V2 vs. Static `B0`** | `24` | `0.01154` | `-17.19%` | `[-20.99%, -13.21%]` | `3.44e-08` | `2.34e-05` |
-| **`F10` Full-System Verilator RTL: AVID V2 vs. Memoryless** | `24` | `0.01092` | `-16.42%` | `[-20.75%, -11.97%]` | `6.93e-07` | `3.20e-05` |
+| **`A5` Unseen OOD Aggregate vs. Static `B0`** | `96` | `0.01561` | `-9.76%` | `[-11.63%, -7.97%]` | `4.41e-19` | `2.21e-15` |
+| **`B5` AVID V2 (82-D) vs. Static `B0` (`655k` shots)** | `32` | `0.00397` | `-5.95%` | `[-8.92%, -2.96%]` | `0.0006` | `0.0014` |
+| **`B5` AVID V2 (82-D) vs. Memoryless Joint-DP** | `32` | `0.00348` | `-5.25%` | `[-8.15%, -2.24%]` | `0.0016` | `0.0029` |
+| **`F10` Full-System Verilator RTL: AVID V2 vs. Static `B0`** | `24` | `0.01154` | `-17.19%` | `[-21.10%, -13.23%]` | `3.44e-08` | `2.34e-05` |
+| **`F10` Full-System Verilator RTL: AVID V2 vs. Memoryless** | `24` | `0.01092` | `-16.42%` | `[-20.72%, -11.93%]` | `6.93e-07` | `3.20e-05` |
 
 ### 2.2 Reviewer Section 1 — 4-Way Controller Sufficiency Experiment (`C9`)
 | Estimator / Representation | Mean Decoded LER | Predictive Residual TVD | Epoch Weight Jitter $\|\Delta w\|_2$ (nats) | Slow-Loop Compute ($\mu\text{s}$) | Paired $p$-value (AVID V2 vs. Row) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **1. Unconstrained 21-D MLE** | `0.06192` | `0.0627` | `2.425` | `3612.2` | `0.0071` |
-| **2. Observable-Orbit 9-D** | `0.06241` | `0.0639` | `2.762` | `1420.1` | `0.0183` |
-| **3. Prior-Regularized Layer 3 (21-D)** | `0.06592` | `0.0651` | `1.233` | `4619.4` | `0.2034` |
-| **4. Controller-Oriented AVID V2 (82-D)** | **`0.06509`** | `0.0651` | **`1.202`** | `6566.5` | — |
+| **1. Unconstrained 21-D MLE** | `0.06192` | `0.0627` | `2.425` | `3834.6` | `0.0071` |
+| **2. Observable-Orbit 9-D** | `0.06241` | `0.0639` | `2.762` | `1550.1` | `0.0183` |
+| **3. Prior-Regularized Layer 3 (21-D)** | `0.06592` | `0.0651` | `1.233` | `4817.7` | `0.2034` |
+| **4. Controller-Oriented AVID V2 (82-D)** | **`0.06509`** | `0.0651` | **`1.202`** | `6804.5` | — |
 
 **Key Insight (`C8` & `C9`):** Under stationary conditions, $\operatorname{rank}(J_{\mathrm{stack}}) = 9$; across non-stationary operating points, nonlinear parity denominators lift the shared-perturbation rank to `19` (`21 - 2` stabilizer-trivial vertical $Z$-pairs `(1,4)` and `(4,7)` whose X-syndrome is identically `0x0`, with `1%` effective rank `16`), and dual-basis coupling yields rank `17`. Attempting unconstrained 21-D physical inversion amplifies null-space variance (`jitter = 2.425 nats`), whereas prior-regularized Layer 3 + R2D2 V2 achieves the lowest logical error rate and lowest weight jitter without sacrificing control-relevant information.
 

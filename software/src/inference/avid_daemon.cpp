@@ -1262,7 +1262,11 @@ int main(int argc, char *argv[]) {
     std::memcpy(last_committed_q78_x, init_q78_x, sizeof(last_committed_q78_x));
     std::memcpy(last_committed_q78_z, init_q78_z, sizeof(last_committed_q78_z));
     uint64_t prev_hal_rejected = g_hal.stats.rejected_transactions;
-    uint32_t hw_epoch = 0;
+    uint32_t boot_base_epoch = 0u;
+    if (backend == AVID_HAL_BACKEND_SIMULATION) {
+        avid_hal_mmio_read(&g_hal, 0x050u, &boot_base_epoch, &last_cycle);
+    }
+    uint32_t hw_epoch = boot_base_epoch;
     uint32_t initial_boot_commits = 1u;
     uint32_t adaptive_epoch_commits = 0u;
     uint32_t reset_cleared_commits = 0u;
@@ -1279,7 +1283,9 @@ int main(int argc, char *argv[]) {
         avid_hal_close(&g_hal);
         return 1;
     }
-    commit_ack_count = 1u;
+    if (hw_epoch == boot_base_epoch + initial_boot_commits) {
+        commit_ack_count = 1u;
+    }
     active_bank_checksum_after = checksum_q78_pair(init_q78_x, init_q78_z);
 
     FILE *trace_fp = nullptr;
@@ -1492,10 +1498,15 @@ int main(int argc, char *argv[]) {
             /* Poll causal scheduler for delayed weight bank commits due at current round */
             int16_t ready_q78_z[9] = {0};
             if (sachin_sched_poll(&g_scheduler, static_cast<uint64_t>(rounds_attempted), ready_q78_z)) {
-                if (avid_hal_write_weights_and_commit(&g_hal, g_pending_q78_x, ready_q78_z, &hw_epoch, &last_cycle) == 0) {
+                commit_request_count++;
+                const uint32_t hw_ep_before = hw_epoch;
+                if (avid_hal_write_weights_and_commit(&g_hal, g_pending_q78_x, ready_q78_z, &hw_epoch, &last_cycle) == 0 &&
+                    hw_epoch == hw_ep_before + 1u) {
                     adaptive_epoch_commits++;
+                    commit_ack_count++;
                     std::memcpy(last_committed_q78_x, g_pending_q78_x, sizeof(last_committed_q78_x));
                     std::memcpy(last_committed_q78_z, ready_q78_z, sizeof(last_committed_q78_z));
+                    active_bank_checksum_after = checksum_q78_pair(last_committed_q78_x, last_committed_q78_z);
                 }
             }
         }
@@ -1775,6 +1786,7 @@ int main(int argc, char *argv[]) {
                                 std::strcmp(scenario, "reset_during_operation") == 0)) {
                 reset_cleared_commits = hw_epoch;
                 avid_hal_reset_rtl(&g_hal, 10, &last_cycle);
+                hw_epoch = 0u;
                 avid_validator_init(&g_dma_ring.validator);
                 g_dma_ring.has_active_epoch = false;
                 g_r2d2.reset_hidden();
@@ -1796,17 +1808,26 @@ int main(int argc, char *argv[]) {
             /* Schedule causal weight commit via avid_causal_scheduler_t (immediate when commit_delay_rounds == 0) */
             const uint32_t epoch_cksum_before = checksum_q78_pair(last_committed_q78_x, last_committed_q78_z);
             uint32_t epoch_cksum_after = epoch_cksum_before;
+            bool epoch_commit_requested = false;
             bool epoch_commit_acked = false;
+            uint32_t epoch_req_id = 0u;
+            uint64_t commit_cyc_delta = 0ULL;
             if (should_commit || g_fallback.state == AVID_FSM_SAFE_STATIC_PRIOR) {
                 std::memcpy(g_pending_q78_x, sel_q78_x, sizeof(g_pending_q78_x));
                 sachin_sched_schedule(&g_scheduler, static_cast<uint64_t>(rounds_attempted), sel_q78_z);
                 int16_t ready_now_z[9] = {0};
                 if (sachin_sched_poll(&g_scheduler, static_cast<uint64_t>(rounds_attempted), ready_now_z)) {
                     commit_request_count++;
-                    if (avid_hal_write_weights_and_commit(&g_hal, g_pending_q78_x, ready_now_z, &hw_epoch, &last_cycle) == 0) {
+                    epoch_req_id = commit_request_count;
+                    epoch_commit_requested = true;
+                    const uint64_t cyc_before = last_cycle;
+                    const uint32_t hw_ep_before = hw_epoch;
+                    if (avid_hal_write_weights_and_commit(&g_hal, g_pending_q78_x, ready_now_z, &hw_epoch, &last_cycle) == 0 &&
+                        hw_epoch == hw_ep_before + 1u) {
                         adaptive_epoch_commits++;
                         commit_ack_count++;
                         epoch_commit_acked = true;
+                        commit_cyc_delta = (last_cycle >= cyc_before) ? (last_cycle - cyc_before) : 0ULL;
                         std::memcpy(last_committed_q78_x, g_pending_q78_x, sizeof(last_committed_q78_x));
                         std::memcpy(last_committed_q78_z, ready_now_z, sizeof(last_committed_q78_z));
                         epoch_cksum_after = checksum_q78_pair(last_committed_q78_x, last_committed_q78_z);
@@ -1819,13 +1840,14 @@ int main(int argc, char *argv[]) {
             }
             if (trace_fp) {
                 std::fprintf(trace_fp,
-                             "{\"epoch\":%d,\"used_v2_controller\":%s,\"observation_dim\":%d,"
+                             "{\"epoch\":%d,\"request_id\":\"req_%u\",\"used_v2_controller\":%s,\"observation_dim\":%d,"
                              "\"action_id\":%d,\"bp_iterations\":%u,\"pair_weight_scale\":%.4f,"
                              "\"calibration_id\":\"%s\",\"residual_tvd\":%.6f,"
-                             "\"commit_requested\":%s,\"commit_acked\":%s,\"hw_epoch\":%u,"
+                             "\"commit_requested\":%s,\"commit_acked\":%s,\"commit_cycles\":%llu,\"hw_epoch\":%u,"
                              "\"checksum_before\":\"0x%08X\",\"checksum_after\":\"0x%08X\","
                              "\"safety_state\":%u,\"cum_static_fail\":%d,\"cum_avid_fail\":%d,\"rounds\":%u}\n",
                              epochs,
+                             epoch_req_id,
                              g_r2d2.used_v2_controller() ? "true" : "false",
                              g_r2d2.observation_dimension(),
                              selected_action_id,
@@ -1833,8 +1855,9 @@ int main(int argc, char *argv[]) {
                              pair_weight_scale,
                              cal_id.c_str(),
                              last_res_tvd,
-                             (should_commit || g_fallback.state == AVID_FSM_SAFE_STATIC_PRIOR) ? "true" : "false",
+                             epoch_commit_requested ? "true" : "false",
                              epoch_commit_acked ? "true" : "false",
+                             (unsigned long long)commit_cyc_delta,
                              (unsigned)hw_epoch,
                              epoch_cksum_before,
                              epoch_cksum_after,
@@ -1907,8 +1930,8 @@ int main(int argc, char *argv[]) {
             double ci_low = 0.0, ci_high = 0.0;
             wilson_ci95(logical_z_failures, decoded_rounds, &ci_low, &ci_high);
 
-            uint32_t expected_final_epoch = initial_boot_commits + adaptive_epoch_commits - reset_cleared_commits;
-            bool epoch_reconciled = (hw_epoch == expected_final_epoch);
+            uint32_t expected_final_epoch = boot_base_epoch + initial_boot_commits + adaptive_epoch_commits - reset_cleared_commits;
+            bool epoch_reconciled = (hw_epoch == expected_final_epoch) && (commit_request_count == commit_ack_count);
 
             AvidR2D2MemoryAudit mem = AvidR2D2LSTMController::get_memory_audit(g_r2d2.used_v2_controller());
             double post_var_mean = 0.0;

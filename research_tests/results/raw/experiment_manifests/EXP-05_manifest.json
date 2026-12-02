@@ -1,0 +1,45 @@
+{
+  "experiment_id": "EXP-05",
+  "run_id": "avid_campaign_20261202T143041Z_d48edc97",
+  "git_commit": "d48edc9765ec378e1796a1b147cd3889f64154f8",
+  "git_branch": "AVID_EPJ_Patches",
+  "working_tree_clean": true,
+  "dirty_diff_sha256": null,
+  "checkpoint_sha256": "4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da",
+  "configuration_sha256": "3a3b5f488e43d7f79540b391f7a55e60c76543bb45e0fe134f44b9698a976157",
+  "stimulus_generator_version": "avid-canonical-stream-v2.0",
+  "simulator_version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "verilator_version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "python_version": "3.12.3",
+  "numpy_version": "2.4.6",
+  "scipy_version": "1.17.1",
+  "hostname": "cs-198042033213-default",
+  "random_seed": 501,
+  "created_at_utc": "2026-12-02T14:31:50.636877+00:00",
+  "experiment_parameters": {
+    "name": "calibration_budget",
+    "purpose": "evaluate_budget_sensitivity",
+    "noise_family": "hot_pair",
+    "correlation_strength": 0.14,
+    "readout_flip_prob": 0.002,
+    "budgets": [
+      0,
+      64,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "num_rounds": 1024,
+    "epoch_size": 256,
+    "num_trajectories": 12,
+    "seed_start": 501,
+    "arms": [
+      "C0_static",
+      "C1_adaptive_v2",
+      "C2_calibrated_v2"
+    ],
+    "primary_metric": "logical_error_rate"
+  },
+  "trial_count": 216
+}

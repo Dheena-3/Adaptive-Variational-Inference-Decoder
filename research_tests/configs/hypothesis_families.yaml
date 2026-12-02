@@ -1,0 +1,25 @@
+families:
+  primary_adaptation:
+    correction: holm
+    description: "Confirmatory family testing C2_calibrated_v2 vs C0_static across adaptive scenarios"
+    hypotheses:
+      - EXP-02_C2_vs_C0
+      - EXP-03_corr_12_C2_vs_C0
+      - EXP-04_C2_vs_C0
+      - EXP-06_C2_vs_C0
+      - EXP-08_C2_vs_C0
+
+  calibration_budget:
+    correction: holm
+    description: "Shot-budget calibration progression against C0_static control"
+    hypotheses:
+      - EXP-05_shots_64_C2_vs_C0
+      - EXP-05_shots_128_C2_vs_C0
+      - EXP-05_shots_256_C2_vs_C0
+      - EXP-05_shots_512_C2_vs_C0
+      - EXP-05_shots_1024_C2_vs_C0
+
+  secondary_comparisons:
+    correction: holm
+    interpretation: exploratory
+    description: "Secondary and exploratory component/adverse control comparisons"
