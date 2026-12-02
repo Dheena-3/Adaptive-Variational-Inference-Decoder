@@ -51,3 +51,23 @@ Interpretation:
 - Do not use this demonstration as a substitute for the required V2 d=5/readout experiment.
 
 Status: Verified source-code scope; experiment-level d=5/readout acceptance remains open.
+
+## Additional verification finding — delayed weight commit waveform
+
+Source: runs/avid_v1_integration_20261120_161619_s2026/waveforms/delayed_weight_commit.vcd
+
+VCD timescale: 1 ps.
+
+Two observed swap_pending events:
+- First: pending asserted at 91,220 ns; active_z_r[7] changed at 91,222 ns; pending cleared at 91,222 ns.
+- Second: pending asserted at 146,692 ns; active_z_r[7] changed at 146,694 ns; pending cleared at 146,694 ns.
+
+Observed assertion-to-active-weight-change interval: 2 ns for both events.
+Observed active-weight-change-to-pending-clear interval: 0 ns for both events.
+
+Scope and limitation:
+- These are two observed RTL simulation transitions, not a complete request-to-commit latency characterization.
+- They are simulation-derived measurements, not physical FPGA timing.
+- The reset-recovery waveform and broader recovery-time characterization remain to be checked.
+
+Status: Two waveform events inspected; broader timing and recovery acceptance remains open.
