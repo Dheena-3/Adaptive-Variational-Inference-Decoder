@@ -24,4 +24,13 @@ logs/**/*.err
 
 # Temporary artifacts
 artifacts/temporary/
+.Rhistory
+avid_lean.zip
+tests.zip
+AVID_Integrated_Project_Plan_*.pdf
+results/
+.pytest_cache/
+clean_run_logs/*
+!clean_run_logs/full_run_*.log
 firmware/build_layer5/
+
