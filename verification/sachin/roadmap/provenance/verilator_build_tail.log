@@ -1,0 +1,3 @@
+[Verilator Build] Compiling SystemVerilog RTL (aa_qec_top) with Verilator (--assert enabled)...
+[Verilator Build] Built Native Verilated binaries in /Users/sachin/Downloads/QEC2/avid-3e75ef7/emulator/verilator/models (Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101)
+exit=0
