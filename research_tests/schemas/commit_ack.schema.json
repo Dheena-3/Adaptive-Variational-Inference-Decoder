@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CommitAck",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "request_id", "ack_id", "hw_epoch_before", "hw_epoch_after",
+    "checksum_before", "checksum_after", "status"
+  ],
+  "properties": {
+    "request_id": {"type": "string", "minLength": 1},
+    "ack_id": {"type": "string", "minLength": 1},
+    "hw_epoch_before": {"type": "integer", "minimum": 0},
+    "hw_epoch_after": {"type": "integer", "minimum": 0},
+    "checksum_before": {"type": "string", "minLength": 4},
+    "checksum_after": {"type": "string", "minLength": 4},
+    "status": {"type": "string", "enum": ["OK", "REJECTED", "STALE"]}
+  }
+}

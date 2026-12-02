@@ -1,0 +1,70 @@
+"""Category 09: Controlled Scientific Experiments & Ablation Gates (`09_scientific_experiments`)."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+import pytest
+
+from common.paths import RESEARCH_ROOT
+
+
+@pytest.mark.scientific
+@pytest.mark.publication
+def test_scientific_campaign_all_experiments_present_and_verified() -> None:
+    """Verify EXP-01..EXP-08 campaign outputs exist, pass matched gates, and show adaptive/calibrated benefit."""
+    summary_path = RESEARCH_ROOT / "results" / "json" / "scientific_campaign_summary.json"
+    jsonl_path = RESEARCH_ROOT / "results" / "jsonl" / "scientific_campaign_trials.jsonl"
+    if not summary_path.is_file() or not jsonl_path.is_file():
+        script = RESEARCH_ROOT / "09_scientific_experiments" / "run_scientific_campaign.py"
+        subprocess.run([sys.executable, str(script)], check=True)
+
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    exps = summary["experiments"]
+    for eid in ("EXP-01", "EXP-02", "EXP-03", "EXP-04", "EXP-05", "EXP-06", "EXP-07", "EXP-08"):
+        assert eid in exps, f"Missing {eid}"
+
+    # EXP-01: Stationary control does not regress severely
+    e1 = exps["EXP-01"]["arms"]
+    assert e1["C2_calibrated_v2"]["ler"] <= e1["C0_static"]["ler"] + 0.005
+
+    # EXP-02: Non-stationary regime drift improves over static baseline with p_holm < 0.05
+    e2_cmp = exps["EXP-02"]["comparisons"]["C2_vs_C0"]
+    assert e2_cmp["mean_delta_ler"] > 0.0
+    assert e2_cmp["p_holm_adjusted"] < 0.05
+
+    # EXP-03: Correlated hot-pair adaptation improvement (rho=0.12)
+    e3_cmp = exps["EXP-03"]["comparisons"]["C2_vs_C0"]
+    assert e3_cmp["mean_delta_ler"] > 0.0
+    assert e3_cmp["p_holm_adjusted"] < 0.05
+
+    # EXP-05: Calibration budget sweep shows >= 256 shots improves over 0-shot baseline and static
+    b0 = exps["EXP-05"]["budget_sweep"]["0"]
+    b256 = exps["EXP-05"]["budget_sweep"]["256"]
+    assert b256["c2_calibrated_arm"]["ler"] < b256["c0_static_arm"]["ler"]
+    assert b256["c2_calibrated_arm"]["ler"] < b0["c2_calibrated_arm"]["ler"]
+    assert b256["c2_vs_c0"]["mean_delta_ler"] > 0.0
+
+    # EXP-06: Component ablation — calibrated V2 outperforms V1 isotropic and C0 static, oracle <= C0 static
+    e6_arms = exps["EXP-06"]["arms"]
+    assert e6_arms["C2_calibrated_v2"]["ler"] < e6_arms["C0_static"]["ler"]
+    assert e6_arms["C2_calibrated_v2"]["ler"] < e6_arms["A1_v1_isotropic"]["ler"]
+    assert e6_arms["A4_oracle"]["ler"] <= e6_arms["C2_calibrated_v2"]["ler"] + 0.01
+
+    # EXP-07: Live C++ daemon fast-path non-blocking & reconciled commit checks
+    e7_nom = exps["EXP-07"]["nominal_stream"]
+    assert e7_nom["used_v2_controller"] is True
+    assert e7_nom["observation_dimension"] == 82
+    assert e7_nom["calibration_shots"] == 256
+    assert e7_nom["commit_request_count"] > 0
+    assert e7_nom["commit_ack_count"] == e7_nom["commit_request_count"]
+    assert e7_nom["epoch_commit_reconciled"] is True
+    assert float(e7_nom["bp_core_cycles_mean"]) <= 45.0
+
+    # EXP-08: Guards & abrupt switch resilience
+    e8 = exps["EXP-08"]
+    assert e8["guard_verification"]["eval_leakage_rejected"] is True
+    assert e8["guard_verification"]["stale_projection_rejected"] is True
+    assert e8["comparisons"]["C2_vs_C0"]["mean_delta_ler"] > 0.0

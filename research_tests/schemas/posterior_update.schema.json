@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PosteriorUpdate",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "epoch_id", "posterior_mean_21", "posterior_var_21", "hist_x_16", "hist_z_16",
+    "valid_rounds_x", "valid_rounds_z", "estimator_residual_tvd"
+  ],
+  "properties": {
+    "epoch_id": {"type": "integer", "minimum": 0},
+    "posterior_mean_21": {"type": "array", "minItems": 21, "maxItems": 21, "items": {"type": "number", "minimum": 0, "maximum": 0.5}},
+    "posterior_var_21": {"type": "array", "minItems": 21, "maxItems": 21, "items": {"type": "number", "minimum": 0}},
+    "hist_x_16": {"type": "array", "minItems": 16, "maxItems": 16, "items": {"type": "number", "minimum": 0, "maximum": 1}},
+    "hist_z_16": {"type": "array", "minItems": 16, "maxItems": 16, "items": {"type": "number", "minimum": 0, "maximum": 1}},
+    "valid_rounds_x": {"type": "integer", "minimum": 0},
+    "valid_rounds_z": {"type": "integer", "minimum": 0},
+    "estimator_residual_tvd": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}

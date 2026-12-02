@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CommitRequest",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "request_id", "epoch_id", "bank_target", "weights_x_q78", "weights_z_q78", "checksum_before"
+  ],
+  "properties": {
+    "request_id": {"type": "string", "minLength": 1},
+    "epoch_id": {"type": "integer", "minimum": 0},
+    "bank_target": {"type": "string", "const": "shadow"},
+    "weights_x_q78": {"type": "array", "minItems": 9, "maxItems": 9, "items": {"type": "integer", "minimum": 64, "maximum": 8192}},
+    "weights_z_q78": {"type": "array", "minItems": 9, "maxItems": 9, "items": {"type": "integer", "minimum": 64, "maximum": 8192}},
+    "checksum_before": {"type": "string", "minLength": 4}
+  }
+}

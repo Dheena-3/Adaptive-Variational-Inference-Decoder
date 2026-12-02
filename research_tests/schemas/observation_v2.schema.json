@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ObservationV2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["observation_82"],
+  "properties": {
+    "observation_82": {
+      "type": "array",
+      "minItems": 82,
+      "maxItems": 82,
+      "items": {"type": "number"}
+    }
+  }
+}

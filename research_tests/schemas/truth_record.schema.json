@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TruthRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "trial_id", "event_id", "round_idx", "err_z_mask", "err_x_mask",
+    "readout_flip_x", "readout_flip_z", "true_theta_z_21", "true_theta_x_21", "noise_family"
+  ],
+  "properties": {
+    "trial_id": {"type": "string", "minLength": 1},
+    "event_id": {"type": "integer", "minimum": 0},
+    "round_idx": {"type": "integer", "minimum": 0},
+    "err_z_mask": {"type": "integer", "minimum": 0, "maximum": 511},
+    "err_x_mask": {"type": "integer", "minimum": 0, "maximum": 511},
+    "readout_flip_x": {"type": "integer", "minimum": 0, "maximum": 15},
+    "readout_flip_z": {"type": "integer", "minimum": 0, "maximum": 15},
+    "true_theta_z_21": {"type": "array", "minItems": 21, "maxItems": 21, "items": {"type": "number", "minimum": 0, "maximum": 0.5}},
+    "true_theta_x_21": {"type": "array", "minItems": 21, "maxItems": 21, "items": {"type": "number", "minimum": 0, "maximum": 0.5}},
+    "noise_family": {"type": "string", "minLength": 1}
+  }
+}

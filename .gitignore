@@ -2,6 +2,7 @@
 .env
 .venv/
 __pycache__/
+.pytest_cache/
 *.py[cod]
 
 # Build outputs
@@ -31,3 +32,5 @@ results/
 .pytest_cache/
 clean_run_logs/*
 !clean_run_logs/full_run_*.log
+firmware/build_layer5/
+
