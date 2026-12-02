@@ -71,3 +71,23 @@ Scope and limitation:
 - The reset-recovery waveform and broader recovery-time characterization remain to be checked.
 
 Status: Two waveform events inspected; broader timing and recovery acceptance remains open.
+
+## Additional verification finding — reset recovery waveform
+
+Source: runs/avid_v1_integration_20261120_161619_s2026/waveforms/reset_recovery.vcd
+
+VCD timescale: 1 ps. Reset signal: active-low aresetn. Recovery endpoint: first subsequent valid_out rising transition.
+
+Observed reset-release-to-first-valid intervals:
+- Reset cycle 1: 194 ns.
+- Reset cycle 2: 202 ns.
+- Mean of the two observed intervals: 198 ns.
+
+The second cycle was directly identified at reset release 31,184 ns and first valid_out 31,386 ns.
+
+Scope and limitation:
+- Only two reset cycles were inspected.
+- These are RTL simulation-derived intervals, not physical FPGA measurements.
+- The results do not establish worst-case reset recovery across all operating conditions.
+
+Status: Two reset-recovery intervals measured; broader recovery characterization remains open.
