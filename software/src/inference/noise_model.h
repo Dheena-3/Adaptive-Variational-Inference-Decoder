@@ -105,6 +105,8 @@ public:
     ParamVec prior_theta_;
     double   prior_lambda_;
     bool     basis_z_;
+    /* ADDED (Sachin, analysis only): bit g set = labeled calibration vetoes the pair rule at syndrome g */
+    uint16_t pair_rule_veto_mask_ = 0u;
 
 private:
     GradVec  grad_;

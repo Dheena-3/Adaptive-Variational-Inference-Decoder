@@ -482,6 +482,9 @@ void NoiseModel::to_pair_projected_q7_8_llr(int16_t llr_q78[NM_N_QUBIT],
     }
 
     for (uint8_t g = 1u; g < NM_N_STATES; g++) {
+        if ((pair_rule_veto_mask_ >> g) & 1u) {
+            continue; /* ADDED (Sachin): labeled calibration says the single fault is the cause at g */
+        }
         int best_pair_k = -1;
         double best_pair_score = -1.0;
 

@@ -38,6 +38,7 @@
 #include "../control/stage_profiler.h"
 #include "../control/fallback_fsm.h"
 #include "../control/causal_scheduler.h"
+#include <deque> /* ADDED (Sachin): --scheduler-fifo */
 #include "../control/r2d2_lstm_controller.h"
 
 static NoiseModel                 g_model_z; /* Fits hist_x (X-checks) -> Z-error weights active_z */
@@ -46,6 +47,31 @@ static HistogramLBFGSSolver       g_solver;
 static ring_buffer_t              g_ring_buf;
 static avid_causal_scheduler_t    g_scheduler;
 static int16_t                    g_pending_q78_x[9] = {0};
+
+/* ADDED (Sachin, analysis only): --scheduler-fifo. The stock scheduler keeps one pending slot and every new
+ * schedule pushes its due round forward, so with commit delay > window no adaptive commit ever lands. In FIFO
+ * mode each scheduled bank lands at its own window_end + delay (newest due bank wins). Default off. */
+static bool g_sched_fifo = false;
+struct SachinPendingCommit { uint64_t due; int16_t z[9]; int16_t x[9]; };
+static std::deque<SachinPendingCommit> g_sched_queue;
+static void sachin_sched_schedule(avid_causal_scheduler_t *s, uint64_t window_end, const int16_t z[9]) {
+    if (!g_sched_fifo) { avid_scheduler_schedule_commit(s, window_end, z); return; }
+    SachinPendingCommit c;
+    c.due = window_end + s->commit_delay_rounds;
+    std::memcpy(c.z, z, sizeof(c.z));
+    std::memcpy(c.x, g_pending_q78_x, sizeof(c.x));
+    g_sched_queue.push_back(c);
+}
+static bool sachin_sched_poll(avid_causal_scheduler_t *s, uint64_t now, int16_t out[9]) {
+    if (!g_sched_fifo) return avid_scheduler_poll_commit_ready(s, now, out);
+    if (g_sched_queue.empty() || now < g_sched_queue.front().due) return false;
+    SachinPendingCommit c = g_sched_queue.front(); g_sched_queue.pop_front();
+    while (!g_sched_queue.empty() && now >= g_sched_queue.front().due) { c = g_sched_queue.front(); g_sched_queue.pop_front(); }
+    std::memcpy(out, c.z, sizeof(c.z));
+    std::memcpy(g_pending_q78_x, c.x, sizeof(c.x));
+    s->active_epoch_id++;
+    return true;
+}
 static avid_fast_burst_detector_t g_fast_detector;
 static AvidR2D2LSTMController     g_r2d2;
 static avid_hal_t                 g_hal;
@@ -255,6 +281,16 @@ static void wilson_ci95(int failures, int trials, double *ci_low, double *ci_hig
     *ci_high = std::min(1.0, center + half);
 }
 
+/* ADDED (Sachin, analysis only): burst window for the burst_len scenario (set by --burst-start/--burst-rounds) */
+static int g_burst_start  = 2048;
+static int g_burst_rounds = 0;
+
+/* ADDED (Sachin, analysis only): single-qubit rate a that keeps an aliased orbit's parity rate unchanged when a
+ * pair at rate p_pair is replaced by background p_pair_bg: (1-2a)(1-2 p_pair_bg) = (1-2 p_single_bg)(1-2 p_pair) */
+static double alias_match_rate(double p_single_bg, double p_pair, double p_pair_bg) {
+    return 0.5 * (1.0 - (1.0 - 2.0 * p_single_bg) * (1.0 - 2.0 * p_pair) / (1.0 - 2.0 * p_pair_bg));
+}
+
 /* Populate exact 21-parameter ground-truth vector for the current round and scenario (Fixes M8) */
 static void populate_ground_truth_theta(
     const char *scenario,
@@ -315,6 +351,27 @@ static void populate_ground_truth_theta(
             ((int)round_idx >= window_rounds && (int)round_idx < 5 * window_rounds)) {
             true_theta_z(4) = 0.075;
             true_theta_z(9 + 3) = 0.085;
+            in_burst = true;
+        }
+    } else if (std::strcmp(scenario, "alias_single_hot_matched") == 0) {
+        /* ADDED (Sachin, analysis only): exact syndrome-histogram match to correlated_noise; Z3 replaces pair (4,5) */
+        true_theta_z(4) = 0.055;
+        true_theta_z(3) = alias_match_rate(p_base_z, 0.075, p_base_zz);
+        in_burst = true;
+    } else if (std::strcmp(scenario, "heldout_alias_single_08") == 0) {
+        /* ADDED (Sachin, analysis only): exact histogram match to heldout_multi_pair_12_67; Z0 replaces pair (1,2), Z8 replaces pair (6,7) */
+        true_theta_z(1) = 0.042;
+        true_theta_z(2) = 0.042;
+        true_theta_z(6) = 0.045;
+        true_theta_z(7) = 0.045;
+        true_theta_z(0) = alias_match_rate(p_base_z, 0.078, p_base_zz);
+        true_theta_z(8) = alias_match_rate(p_base_z, 0.082, p_base_zz);
+        in_burst = true;
+    } else if (std::strcmp(scenario, "burst_len") == 0) {
+        /* ADDED (Sachin, analysis only): correlated_noise rates inside [g_burst_start, g_burst_start + g_burst_rounds) */
+        if ((int)round_idx >= g_burst_start && (int)round_idx < g_burst_start + g_burst_rounds) {
+            true_theta_z(4) = 0.055;
+            true_theta_z(9 + 3) = 0.075;
             in_burst = true;
         }
     } else if (std::strcmp(scenario, "heldout_multi_pair_12_67") == 0) {
@@ -402,6 +459,9 @@ static bool is_allowed_yaml_scenario(const std::string &sc) {
         "slowly_drifting_noise",
         "correlated_noise",
         "alias_single_hot",
+        "alias_single_hot_matched",
+        "heldout_alias_single_08",
+        "burst_len",
         "correlated_pauli_events",
         "burst_disturbance",
         "delayed_weight_commit",
@@ -646,6 +706,8 @@ int main(int argc, char *argv[]) {
     std::string calibration_mode_str = "auto";
     int         controller_model_ver = 2;
     int         calibration_shots    = 0;
+    int         calibration_labels   = 0;   /* ADDED (Sachin) */
+    long long   calibration_seed     = -1;  /* ADDED (Sachin) */
     uint32_t    osd_mode            = 1u;
     uint64_t    seed                = 42ULL;
     int         total_rounds        = 1024;
@@ -862,6 +924,52 @@ int main(int argc, char *argv[]) {
                 std::fprintf(stderr, "[avid_daemon] Invalid --calibration-mode (expected auto|on|off)\n");
                 return 2;
             }
+        } else if (std::strcmp(argv[i], "--scheduler-fifo") == 0) {
+            g_sched_fifo = true; /* ADDED (Sachin) */
+        } else if (std::strcmp(argv[i], "--calibration-labels") == 0) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "[avid_daemon] Missing value for --calibration-labels\n");
+                return 2;
+            }
+            long long v = 0;
+            if (!parse_strict_i64(argv[++i], &v) || v < 0 || v > 1000000) {
+                std::fprintf(stderr, "[avid_daemon] Invalid --calibration-labels value\n");
+                return 2;
+            }
+            calibration_labels = static_cast<decltype(calibration_labels)>(v);
+        } else if (std::strcmp(argv[i], "--calibration-seed") == 0) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "[avid_daemon] Missing value for --calibration-seed\n");
+                return 2;
+            }
+            long long v = 0;
+            if (!parse_strict_i64(argv[++i], &v) || v < 0 || v > 4000000000LL) {
+                std::fprintf(stderr, "[avid_daemon] Invalid --calibration-seed value\n");
+                return 2;
+            }
+            calibration_seed = static_cast<decltype(calibration_seed)>(v);
+        } else if (std::strcmp(argv[i], "--burst-start") == 0) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "[avid_daemon] Missing value for --burst-start\n");
+                return 2;
+            }
+            long long v = 0;
+            if (!parse_strict_i64(argv[++i], &v) || v < 0 || v > 100000000) {
+                std::fprintf(stderr, "[avid_daemon] Invalid --burst-start value\n");
+                return 2;
+            }
+            g_burst_start = static_cast<decltype(g_burst_start)>(v);
+        } else if (std::strcmp(argv[i], "--burst-rounds") == 0) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "[avid_daemon] Missing value for --burst-rounds\n");
+                return 2;
+            }
+            long long v = 0;
+            if (!parse_strict_i64(argv[++i], &v) || v < 0 || v > 100000000) {
+                std::fprintf(stderr, "[avid_daemon] Invalid --burst-rounds value\n");
+                return 2;
+            }
+            g_burst_rounds = static_cast<decltype(g_burst_rounds)>(v);
         } else if (std::strcmp(argv[i], "--trace-out") == 0) {
             if (i + 1 >= argc) {
                 std::fprintf(stderr, "[avid_daemon] Missing value for --trace-out\n");
@@ -1011,6 +1119,62 @@ int main(int argc, char *argv[]) {
     int16_t init_q78_x[9], init_q78_z[9];
     g_model_x.to_q7_8_llr(init_q78_x);
     g_model_z.to_q7_8_llr(init_q78_z);
+
+    /* ADDED (Sachin, analysis only): labeled calibration -> per-syndrome pair-rule veto.
+     * N labeled shots from the device at round 0 on a separate RNG (declared calibration split). Label = whether the
+     * static single-qubit correction leaves a logical error. Veto the pair rule at syndrome g when the Wilson 95%
+     * upper bound of that failure rate is below 0.5. Labels are never used during evaluation rounds. */
+    int lab_n[16] = {0};
+    int lab_k[16] = {0};
+    unsigned lab_veto = 0u;
+    int lab_used = 0;
+    double lab_elapsed_us = 0.0;
+    std::string lab_nk;
+    if (calibration_labels > 0) {
+        avid_stage_profiler_t lab_prof;
+        avid_profiler_init(&lab_prof, "labeled_calibration", slow_deadline_us);
+        avid_profiler_begin(&lab_prof);
+        const uint64_t lab_seed_base = (calibration_seed >= 0) ? static_cast<uint64_t>(calibration_seed) : (seed + 0x1000000ULL);
+        uint64_t lab_rng = ((lab_seed_base * 0x9E3779B97F4A7C15ULL) ^ 0xC2B2AE3D27D4EB4FULL) | 1ULL;
+        NoiseModel::ParamVec lab_tz;
+        NoiseModel::ParamVec lab_tx;
+        bool lab_b = false;
+        double lab_s3 = 0.0, lab_pm = 0.0;
+        populate_ground_truth_theta(scenario, 0u, total_rounds, window_rounds, lab_tz, lab_tx, &lab_b, &lab_s3, &lab_pm);
+        for (int li = 0; li < calibration_labels; ++li) {
+            uint16_t ez = 0;
+            for (int q = 0; q < 9; ++q) {
+                if (rand_uniform01(&lab_rng) < lab_tz(q)) ez ^= static_cast<uint16_t>(1u << q);
+            }
+            for (int k = 0; k < 12; ++k) {
+                if (rand_uniform01(&lab_rng) < lab_tz(9 + k)) {
+                    ez ^= static_cast<uint16_t>((1u << NM_CROSSTALK_PAIRS[k].i) | (1u << NM_CROSSTALK_PAIRS[k].j));
+                }
+            }
+            if (lab_s3 > 0.0 && rand_uniform01(&lab_rng) < lab_s3) {
+                ez ^= static_cast<uint16_t>((1u << 3) | (1u << 4) | (1u << 5));
+            }
+            uint8_t ls = compute_sx_d3(ez);
+            if (lab_pm > 0.0) {
+                for (int b = 0; b < 4; ++b) {
+                    if (rand_uniform01(&lab_rng) < lab_pm) ls ^= static_cast<uint8_t>(1u << b);
+                }
+            }
+            lab_n[ls & 0xFu]++;
+            if (is_logical_z_error_d3(ez, decode_static_b0_z_d3(ls))) lab_k[ls & 0xFu]++;
+        }
+        for (int g = 1; g < 16; ++g) {
+            if (lab_n[g] <= 0) continue;
+            double lo = 0.0, hi = 1.0;
+            wilson_ci95(lab_k[g], lab_n[g], &lo, &hi);
+            if (hi < 0.5) lab_veto |= (1u << g);
+            lab_nk += std::to_string(g) + ":" + std::to_string(lab_n[g]) + ":" + std::to_string(lab_k[g]) + ";";
+        }
+        g_model_z.pair_rule_veto_mask_ = static_cast<uint16_t>(lab_veto);
+        avid_profiler_end(&lab_prof);
+        lab_elapsed_us = lab_prof.last_elapsed_us;
+        lab_used = calibration_labels;
+    }
 
     /* Isolated Bridge 4 pre-evaluation calibration pass (never touches evaluation RNG or held-out stream) */
     const bool cal_enabled = (calibration_mode_str == "on") ||
@@ -1327,7 +1491,7 @@ int main(int argc, char *argv[]) {
 
             /* Poll causal scheduler for delayed weight bank commits due at current round */
             int16_t ready_q78_z[9] = {0};
-            if (avid_scheduler_poll_commit_ready(&g_scheduler, static_cast<uint64_t>(rounds_attempted), ready_q78_z)) {
+            if (sachin_sched_poll(&g_scheduler, static_cast<uint64_t>(rounds_attempted), ready_q78_z)) {
                 if (avid_hal_write_weights_and_commit(&g_hal, g_pending_q78_x, ready_q78_z, &hw_epoch, &last_cycle) == 0) {
                     adaptive_epoch_commits++;
                     std::memcpy(last_committed_q78_x, g_pending_q78_x, sizeof(last_committed_q78_x));
@@ -1635,9 +1799,9 @@ int main(int argc, char *argv[]) {
             bool epoch_commit_acked = false;
             if (should_commit || g_fallback.state == AVID_FSM_SAFE_STATIC_PRIOR) {
                 std::memcpy(g_pending_q78_x, sel_q78_x, sizeof(g_pending_q78_x));
-                avid_scheduler_schedule_commit(&g_scheduler, static_cast<uint64_t>(rounds_attempted), sel_q78_z);
+                sachin_sched_schedule(&g_scheduler, static_cast<uint64_t>(rounds_attempted), sel_q78_z);
                 int16_t ready_now_z[9] = {0};
-                if (avid_scheduler_poll_commit_ready(&g_scheduler, static_cast<uint64_t>(rounds_attempted), ready_now_z)) {
+                if (sachin_sched_poll(&g_scheduler, static_cast<uint64_t>(rounds_attempted), ready_now_z)) {
                     commit_request_count++;
                     if (avid_hal_write_weights_and_commit(&g_hal, g_pending_q78_x, ready_now_z, &hw_epoch, &last_cycle) == 0) {
                         adaptive_epoch_commits++;
@@ -1660,7 +1824,7 @@ int main(int argc, char *argv[]) {
                              "\"calibration_id\":\"%s\",\"residual_tvd\":%.6f,"
                              "\"commit_requested\":%s,\"commit_acked\":%s,\"hw_epoch\":%u,"
                              "\"checksum_before\":\"0x%08X\",\"checksum_after\":\"0x%08X\","
-                             "\"safety_state\":%u}\n",
+                             "\"safety_state\":%u,\"cum_static_fail\":%d,\"cum_avid_fail\":%d,\"rounds\":%u}\n",
                              epochs,
                              g_r2d2.used_v2_controller() ? "true" : "false",
                              g_r2d2.observation_dimension(),
@@ -1674,7 +1838,10 @@ int main(int argc, char *argv[]) {
                              (unsigned)hw_epoch,
                              epoch_cksum_before,
                              epoch_cksum_after,
-                             (unsigned)g_fallback.state);
+                             (unsigned)g_fallback.state,
+                             static_b0_failures,
+                             logical_z_failures,
+                             (unsigned)rounds_attempted);
             }
 
             if (!subepoch_fast_adapt) {
@@ -1803,7 +1970,11 @@ int main(int argc, char *argv[]) {
                 "    \"status\": \"%s\",\n"
                 "    \"shot_count\": %d,\n"
                 "    \"elapsed_us\": %.2f,\n"
-                "    \"input_hash\": \"%s\"\n"
+                "    \"input_hash\": \"%s\",\n"
+                "    \"labels_used\": %d,\n"
+                "    \"label_veto_mask\": %u,\n"
+                "    \"label_elapsed_us\": %.2f,\n"
+                "    \"label_counts_g_n_k\": \"%s\"\n"
                 "  },\n"
                 "  \"commit_audit\": {\n"
                 "    \"commit_request_count\": %u,\n"
@@ -1911,6 +2082,10 @@ int main(int argc, char *argv[]) {
                 cal_shots_used,
                 cal_elapsed_us,
                 cal_input_hash.c_str(),
+                lab_used,
+                lab_veto,
+                lab_elapsed_us,
+                lab_nk.c_str(),
                 commit_request_count,
                 commit_ack_count,
                 active_bank_checksum_boot_before,
