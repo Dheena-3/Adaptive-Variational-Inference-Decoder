@@ -91,3 +91,24 @@ Scope and limitation:
 - The results do not establish worst-case reset recovery across all operating conditions.
 
 Status: Two reset-recovery intervals measured; broader recovery characterization remains open.
+
+## Additional verification finding — measurement and pipeline regression tests
+
+Measurement tests:
+- tests/test_measurement_parameters.py
+- tests/test_measurement_registry.py
+- tests/test_measurement_sampling.py
+- tests/test_measurement_syndrome_integration.py
+Result: 24 passed in 2.87 seconds.
+
+Pipeline tests:
+- simulation/tests/test_seven_stage_pipeline.py
+- simulation/tests/test_end_to_end_pipeline.py
+Result: 4 passed in 13.05 seconds.
+The end-to-end test for double-buffered weight-bank atomicity passed.
+
+Scope and limitation:
+- These results establish regression-test success for the tested measurement and pipeline paths.
+- They do not establish distance-5 coset/oracle validation or four-round noisy readout acceptance.
+
+Status: 28 existing regression tests passed; d=5 and four-round noisy-readout acceptance remain open.
