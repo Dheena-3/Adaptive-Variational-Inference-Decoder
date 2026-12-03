@@ -224,3 +224,16 @@ The archive contains passing rerun evidence for selected software and RTL checks
 The manuscript should use claims bounded by the exact evidence and measurement scope. In particular, November 30 figures should not be presented as verified outputs of December 3 JSON reruns; component-level software timings should not be described as physical or full end-to-end latency; and Verilator results should not be described as post-route or hardware validation.
 
 This report records the discrepancies and responsible roles. Individual owner names and closure status require confirmation by the project maintainers.
+
+
+## Layer 5 archived rerun update — December 3, 2026
+
+**Rerun results:** Set 4 passed 8/8 checks (L5-FLT-11 through L5-FLT-18). Set 5 passed 18/18 checks (L5-HW-01 through L5-HW-18). Total: 26/26 checks passed.
+
+**Evidence:** `task29_evidence/layer5_set4_results.jsonl` and `task29_evidence/layer5_set5_results.jsonl`. The reruns were executed from the `avid/` checkout and copied into this report repository.
+
+**Resolved test failures:** L5-FLT-15 passed after correcting the standalone testbench source path to an absolute path. L5-HW-01 passed after building the dedicated Verilator model with the bound SVA source included; the generated C++ model contains the expected assertion symbol.
+
+**Provenance discrepancy remains open:** The current Codespaces rerun reports Verilator 5.020, while the archived Layer 5 provenance/test description identifies Verilator 5.048. The checks passed in the current environment, but this does not establish an identical Verilator 5.048 rerun. Reconcile the tool version or qualify the manuscript/build-provenance claim.
+
+**Scope:** These results establish the recorded software/static checks and Verilator-based RTL checks only. They do not establish physical FPGA or post-route hardware validation.
