@@ -53,10 +53,10 @@ Readout flips & 12.83 & -- & $-$31.0\% [$-$32.0, $-$30.1] & $-$30.7\% [$-$31.8, 
 1024 & 4.64 & 8.67 & 6.19 & 6.25 & 100 \\
 256 unl. & 15.81 & 15.50 & 6.72 & 6.96 & -- \\}
 \newcommand{\tabGthree}{%
-Singles Z0,Z8, joint\_dp\_proj & $-$66.6\% [$-$68.3, $-$64.6] & 0.0008 & adj.\ CI $<0$ & yes \\
-Singles Z0,Z8, avid\_r2d2 & $-$40.8\% [$-$43.0, $-$38.6] & 0.0008 & adj.\ CI $<0$ & yes \\
-Pairs (1,2),(6,7), joint\_dp\_proj & $-$12.6\% [$-$15.1, $-$10.0] & 0.0008 & CI $<+2\%$ & yes \\
-Pairs (1,2),(6,7), avid\_r2d2 & $-$10.1\% [$-$12.5, $-$7.7] & 0.0008 & CI $<+2\%$ & yes \\}
+Singles Z0,Z8, joint\_dp\_proj & $-$66.6\% [$-$68.3, $-$64.6] & $<$0.001 & adj.\ CI $<0$ & yes \\
+Singles Z0,Z8, avid\_r2d2 & $-$40.8\% [$-$43.0, $-$38.6] & $<$0.001 & adj.\ CI $<0$ & yes \\
+Pairs (1,2),(6,7), joint\_dp\_proj & $-$12.6\% [$-$15.1, $-$10.0] & $<$0.001 & CI $<+2\%$ & yes \\
+Pairs (1,2),(6,7), avid\_r2d2 & $-$10.1\% [$-$12.5, $-$7.7] & $<$0.001 & CI $<+2\%$ & yes \\}
 \newcommand{\tabDelay}{%
 0.06 & $-$8.7\% [$-$26.9, +0.0] & +0.0\% [+0.0, +0.0] & +0.0\% [+0.0, +0.0] \\
 0.6 & $-$9.3\% [$-$16.4, $-$3.8] & $-$1.1\% [$-$4.5, +1.0] & +0.0\% [+0.0, +0.0] \\
@@ -84,7 +84,7 @@ S14 & My Python port of the projection equals the repo C++ & 0 of 3,000 vectors 
 S15 & Replay ground truth is not the true error & V1: bits 32-49 hold sequence number (rerun 5 Dec: 3,970 failures with sequence numbers vs 361 with true errors and 0 with zeros, identical syndromes); V2: truth set to static LUT output (avid\_daemon.cpp $\sim$line 1086) & observed, needs confirmation \\
 S16 & Repo test and claim audit & 204 pytest passed in 112 s; -31.2\% to -45.9\% reproduces from summary JSON; 36/36 count not mappable & partial \\
 S17 & One shared fixture traced end to end & test\_traj\_00\_s30000, round 208, packet 0x000000d000000104, s\_x=0x4, true error Z3, correction qubit 3, 17 cycles & single fixture \\
-S18 & On an exactly histogram-matched hot single, every adaptive daemon mode raises LER by about 3x vs static & alias\_single\_hot\_matched: joint\_dp\_proj +200.5\% [+193.3,+207.9], avid\_r2d2 +204.5\%, 0/50 seeds better; held-out heldout\_alias\_single\_08: +248\% / +250\% & run here \\
+S18 & On an exactly histogram-matched hot single, every adaptive daemon mode raises LER by about 3x vs static & alias\_single\_hot\_matched: joint\_dp\_proj +200.5\% [+193.3,+207.9], avid\_r2d2 +204.5\%, 0/50 seeds better; held-out heldout\_alias\_single\_08: +248\% / +250\% on seeds 3000-3049, where static is 4.1 SE below exact; +235\% / +238\% on seeds 3050-3099 (static unbiased) & run here \\
 S19 & R2D2 V2 policy adds no clear value over estimator-only modes in the daemon (C7) & hot pair: avid\_r2d2 -50.2\% vs joint\_dp\_proj -49.6\%; all scenarios within $\sim$1 point & run here \\
 S20 & Labeled calibration (my rule, 256 labels) cuts the held-out single-hot harm; G3 pre-registered rule passes & heldout\_alias\_single\_08: joint\_dp\_proj -66.6\% [-68.3,-64.6], avid\_r2d2 -40.8\% [-43.0,-38.6] vs labels off; held-out pair -12.6\% / -10.1\% (no harm) & run here \\
 S21 & Stock causal scheduler never commits when commit delay > window & delay 1500 or 5000 rounds: weight\_bank\_commits = 1, adaptive = static exactly, all 400 such runs & run here \\
@@ -105,3 +105,15 @@ S25 & Labeled calibration rule tolerates label readout errors (post-hoc) & held-
 \newcommand{\nRfiveSingTwenty}{$-$36.7\% [$-$43.3, $-$30.2]}
 \newcommand{\nRfiveSingKTwenty}{$-$67.3\% [$-$68.9, $-$65.2]}
 \newcommand{\nRfivePairTwenty}{$-$5.2\% [$-$8.0, $-$2.7]}
+\newcommand{\nSixStatic}{4.49\%}
+\newcommand{\nSixJdp}{+235.3\% [+228.2, +242.3]}
+\newcommand{\nSixRtwo}{+238.0\% [+229.7, +245.8]}
+\newcommand{\nSixLabJdp}{$-$65.5\% [$-$67.3, $-$63.2]}
+\newcommand{\nSixLabRtwo}{$-$40.1\% [$-$42.1, $-$38.1]}
+\newcommand{\nSixLabJdpStatic}{+15.8\%}
+\newcommand{\nHoSingJdpBayes}{+233.8\%}
+\newcommand{\nHoSingStatic}{4.34\%}
+\newcommand{\nHoSingBayes}{4.53\%}
+\newcommand{\nFifoTwentyExact}{$-$48.36\% [$-$49.66, $-$47.06]}
+\newcommand{\nFifoTwentyStatic}{8.82\%}
+\newcommand{\nFifoTwentyMode}{4.55\%}

@@ -72,7 +72,8 @@ rows = []
 for k, rule in [("heldout_alias_single_08|joint_dp_proj", "adj.\\ CI $<0$"), ("heldout_alias_single_08|avid_r2d2", "adj.\\ CI $<0$"),
                 ("heldout_multi_pair_12_67|joint_dp_proj", "CI $<+2\\%$"), ("heldout_multi_pair_12_67|avid_r2d2", "CI $<+2\\%$")]:
     sc, m = k.split("|"); lab = ("Singles Z0,Z8" if "single" in sc else "Pairs (1,2),(6,7)") + ", " + m.replace("_", r"\_")
-    rows.append(f"{lab} & {ci(g3[k])} & {g3[k]['holm_p']:.4f} & {rule} & {'yes' if g3[k]['met'] else 'no'} \\\\")
+    hp = g3[k]['holm_p']; hps = "$<$0.001" if hp < 0.001 + 1e-12 else f"{hp:.3f}"
+    rows.append(f"{lab} & {ci(g3[k])} & {hps} & {rule} & {'yes' if g3[k]['met'] else 'no'} \\\\")
 write("gthree", "\n".join(rows))
 
 # Table: FIFO delay
@@ -113,4 +114,19 @@ if os.path.exists(P5):
         for k, v in {"RunsRfive": R5["runs"], "RfiveNoop": f"{R5['noop_identical'][0]}/{R5['noop_identical'][1]}",
                      "RfiveSingTen": ci(g(S, "joint_dp_proj", 256, 0.1)), "RfiveSingTwenty": ci(g(S, "joint_dp_proj", 256, 0.2)),
                      "RfiveSingKTwenty": ci(g(S, "joint_dp_proj", 1024, 0.2)), "RfivePairTwenty": ci(g(P, "joint_dp_proj", 256, 0.2))}.items():
+            f.write(f"\\newcommand{{\\n{k}}}{{{v}}}\n")
+
+# R6: held-out singles on seeds 3050-3099 (static-vs-Bayes check), from data/r6_summary.json
+P6 = os.path.join(R, "data", "r6_summary.json")
+if os.path.exists(P6):
+    R6 = json.load(open(P6)); hb = orc["heldout_alias_single_08"]
+    c6 = lambda t: f"{sg(t[0])}\\% [{sg(t[1])}, {sg(t[2])}]"
+    with open(os.path.join(OUT, "numbers.tex"), "a") as f:
+        for k, v in {"SixStatic": f"{R6['static_mean']:.2f}\\%", "SixJdp": c6(R6["joint_dp_proj_vs_static"]), "SixRtwo": c6(R6["avid_r2d2_vs_static"]),
+                     "SixLabJdp": c6(R6["joint_dp_proj_R6_R2_L256_vs_off"]), "SixLabRtwo": c6(R6["avid_r2d2_R6_R2_L256_vs_off"]),
+                     "SixLabJdpStatic": f"{sg(R6['joint_dp_proj_R6_R2_L256_vs_static'])}\\%",
+                     "HoSingJdpBayes": f"{sg(100*(r1['heldout_alias_single_08|joint_dp_proj']['ler']/hb-1))}\\%",
+                     "HoSingStatic": f"{r1['heldout_alias_single_08|static']['ler']:.2f}\\%", "HoSingBayes": f"{hb:.2f}\\%",
+                     "FifoTwentyExact": f"{sg(r3f['W256|N20000|d1500|joint_dp_proj']['rel'],2)}\\% [{sg(r3f['W256|N20000|d1500|joint_dp_proj']['lo'],2)}, {sg(r3f['W256|N20000|d1500|joint_dp_proj']['hi'],2)}]",
+                     "FifoTwentyStatic": f"{r3f['W256|N20000|d1500|joint_dp_proj']['static']:.2f}\\%", "FifoTwentyMode": f"{r3f['W256|N20000|d1500|joint_dp_proj']['mode']:.2f}\\%"}.items():
             f.write(f"\\newcommand{{\\n{k}}}{{{v}}}\n")

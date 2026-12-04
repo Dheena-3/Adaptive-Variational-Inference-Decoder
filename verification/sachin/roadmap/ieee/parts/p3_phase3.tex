@@ -25,6 +25,8 @@ Phase~3 closes the plan items assigned to the independent challenge on upstream 
 \subsection{All controller modes (C2, C5, C7)}\label{sec:r-latest}
 With exactly matched single-hot scenarios, every adaptive mode is worse than static on all 50 seeds of both single-hot scenarios, and every adaptive mode roughly halves the error on both pair scenarios (Fig.~\ref{fig:r1}, Table~\ref{tab:r1}). The V2 82-D policy (\code{avid\_r2d2}) gives \nPairRtwoRel{} against \nPairJdpRel{} for \code{joint\_dp\_proj} on the hot pair and stays within about one point everywhere, so the policy ablation (C7) shows no clear value over the estimator-only modes. Out-of-model readout flips and a 3-qubit streak still favour adaptation (\nReadJdp{} and \nStreakJdp{}). Static failure counts are identical across all nine modes for every scenario and seed.
 
+\textbf{Held-out singles: static below the Bayes optimum.} On seeds 3000--3049 the static LER of \code{heldout\_alias\_single\_08} is \nHoSingStatic{}, below the exact Bayes optimum of \nHoSingBayes{}, which cannot hold on average; it is 4.1 standard errors low, so this seed set happened to draw an easy sample. Paired comparisons between modes (and labels on versus off) share the same trajectories and are not affected, but ratios against static are: against the exact optimum, \code{joint\_dp\_proj} is \nHoSingJdpBayes{} worse rather than the +248\% of Table~\ref{tab:r1}. I reran this scenario on seeds 3050--3099 (450 runs, none failed). There static is \nSixStatic{} ($z=-0.8$ against the exact value), \code{joint\_dp\_proj} is \nSixJdp{} against static and \code{avid\_r2d2} \nSixRtwo{}. The 256-label effect is unchanged (\nSixLabJdp{} for \code{joint\_dp\_proj} and \nSixLabRtwo{} for \code{avid\_r2d2} against labels off, compared with $-66.6\%$ and $-40.8\%$ on seeds 3000--3049). The held-out single-hot harm is therefore about +235\%, and +248\% should not be quoted.
+
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.82\textwidth]{fig1_r1.png}
@@ -34,7 +36,7 @@ With exactly matched single-hot scenarios, every adaptive mode is worse than sta
 
 \begin{table*}[!t]
 \centering
-\caption{Latest build (3e75ef7), 50 seeds: static and Bayes-optimal LER (\%) and change against static with paired 95\% CI. $^\dagger$Exactly the same histogram as the pair scenario above it. b4\_oracle copies the true parameters but still applies the pair rule.}
+\caption{Latest build (3e75ef7), 50 seeds: static and Bayes-optimal LER (\%) and change against static with paired 95\% CI. $^\dagger$Exactly the same histogram as the pair scenario above it. b4\_oracle copies the true parameters but still applies the pair rule. Held-out singles: static on these seeds is 4.1 SE below the exact optimum, so the ratios in that row are inflated; see the text (about +235\% on seeds 3050--3099).}
 \label{tab:r1}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -48,11 +50,11 @@ Scenario & Static & Bayes & joint\_dp\_proj & avid\_r2d2 & b4\_oracle & marginal
 \end{table*}
 
 \subsection{Held-out labeled calibration (RQ8, gate G3)}\label{sec:r-g3}
-The pre-registered held-out test passes (Table~\ref{tab:g3}): 256 labels cut the held-out single-hot LER and also improve the held-out pairs. Calibration does not reach static, however: on held-out singles \code{joint\_dp\_proj} stays \nLabJdpVsStatic{} above static with 256 labels (\nLabJdpVsStaticK{} with 1024) and \code{avid\_r2d2} stays \nLabRtwoVsStatic{} above, because the veto removes only the pair rule and not the policy's other actions (Fig.~\ref{fig:r2}, Table~\ref{tab:budget}). The repository's own unlabeled calibration mode helps pairs (\nUnlabPair{}) and slightly worsens singles (\nUnlabSing{}), as in Task~25. Cost: 256 labeled rounds, 0.256~ms at the assumed timebase, and the logical readouts they require.
+The pre-registered held-out test passes (Table~\ref{tab:g3}): 256 labels cut the held-out single-hot LER and also improve the held-out pairs. Calibration does not reach static, however: on held-out singles \code{joint\_dp\_proj} stays \nLabJdpVsStatic{} above static with 256 labels (\nSixLabJdpStatic{} on seeds 3050--3099, where static is unbiased) (\nLabJdpVsStaticK{} with 1024) and \code{avid\_r2d2} stays \nLabRtwoVsStatic{} above, because the veto removes only the pair rule and not the policy's other actions (Fig.~\ref{fig:r2}, Table~\ref{tab:budget}). The repository's own unlabeled calibration mode helps pairs (\nUnlabPair{}) and slightly worsens singles (\nUnlabSing{}), as in Task~25. Cost: 256 labeled rounds, 0.256~ms at the assumed timebase, and the logical readouts they require.
 
 \begin{table}[!htbp]
 \centering
-\caption{Gate G3: 256 labels against labels off, held-out scenarios, 50 seeds.}
+\caption{Gate G3: 256 labels against labels off, held-out scenarios, 50 seeds. Holm $p$ comes from 5000 bootstrap resamples, whose smallest attainable $p$ is $1/5001$ before Holm adjustment, so all four are reported as $p<0.001$.}
 \label{tab:g3}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -123,7 +125,7 @@ The stock causal scheduler (\code{causal\_scheduler.cpp}) keeps one pending comm
 
 \begin{table}[!htbp]
 \centering
-\caption{Burst-window LER change against static (FIFO scheduler, $W=256$). Burst in ms at 1 round $=1~\mu$s.}
+\caption{Burst-window LER change against static (FIFO scheduler, $W=256$). Burst in ms at 1 round $=1~\mu$s. The 20~ms, 1.5~ms cell is \nFifoTwentyExact{} (static \nFifoTwentyStatic{}, AVID \nFifoTwentyMode{}); it matches the V2 hot-pair value of Table~\ref{tab:v2} at one decimal by coincidence (8.87\% to 4.58\% there, a different build and experiment), checked against the raw runs.}
 \label{tab:delay}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
