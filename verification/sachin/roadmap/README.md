@@ -67,3 +67,9 @@ python3 -I verification/sachin/roadmap/scripts/run_matrix.py verification/sachin
 cd verification/sachin/roadmap && python3 -I scripts/analyze_roadmap.py data scripts > results/tables.md
 ```
 Same for jobs_r2, jobs_r3, jobs_r3f, jobs_native. The daemon needs a short socket path, so run from the repository root (the runner uses `run/`).
+
+## Added 5 Dec 2026
+- `ieee/complete_report.tex` (parts in `ieee/parts/`, PDF `ieee/complete_report.pdf`): complete IEEE report covering Phase 1 (independent analysis and V1), Phase 2 (V2, F10, PR 1, Tasks 23 and 25) and Phase 3 (this closure). Numbers and generated tables come from `ieee/gen_numbers.py`; build with `tectonic complete_report.tex`.
+- `reverify/`: re-verification of all three phases (Appendix B of the report): rerun results in `reverify/RESULTS.md`, C++ harness, V1 rerun runner and data, replay packet builder.
+- R5 label noise (post-hoc, not pre-registered): `--calibration-label-flip p` flips each calibration label with probability p on a separate RNG stream (p = 0 identical to R2, 800/800). Jobs `data/jobs_r5.json`, raw `data/r5.jsonl.gz`, analysis `scripts/analyze_r5.py data > results/r5_label_noise.md`.
+- Corrections: V1 static pair LER 8.87 (not 8.88); exact pair-aware rho statement narrowed; replay table replaced by a three-file rerun with a true-error control. Claim S25 added.
