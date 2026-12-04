@@ -8,6 +8,7 @@ families:
       - EXP-04_C2_vs_C0
       - EXP-06_C2_vs_C0
       - EXP-08_C2_vs_C0
+      - EXP-11_C2_vs_C0
 
   calibration_budget:
     correction: holm

@@ -77,6 +77,8 @@ def build_statistical_comparison(
         "hypothesis_test": w_res["hypothesis_test"],
         "hypothesis_test_status": w_res["status"],
         "hypothesis_test_fallback_used": bool(w_res["fallback_used"]),
+        "wilcoxon_has_ties": bool(w_res.get("has_ties", False)),
+        "wilcoxon_tie_aware_exact": bool(w_res.get("tie_aware_exact", False)),
         "wilcoxon_statistic": float(w_res["statistic"]),
         "raw_p_value": float(w_res["p_value"]),
         "holm_adjusted_p_value": None,

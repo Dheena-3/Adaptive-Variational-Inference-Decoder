@@ -431,7 +431,7 @@ def _run_isolated_bridge_daemon_case(
             for a in daemon_args:
                 if a == "{STIM_BIN}":
                     bundle = generate_canonical_stimulus(
-                        trial_id=f"EXP07_{tag}", seed=70001, num_rounds=1536,
+                        trial_id=f"EXP07_{tag}", seed=70001, num_rounds=int(daemon_args[daemon_args.index("--rounds") + 1]),
                         noise_family="hot_pair", correlation_strength=0.12,
                     )
                     stim_bin = export_stimulus_bundle(bundle, tmp / "stim")["bin"]
@@ -491,13 +491,14 @@ def _run_isolated_bridge_daemon_case(
         }
 
 
-def _run_daemon_stress_exp07(repo_root: Path) -> Dict[str, Any]:
+def _run_daemon_stress_exp07(repo_root: Path, num_rounds: int = 4096) -> Dict[str, Any]:
     """EXP-07: Isolated live C++ daemon & bridge dual-timescale timing and reconciliation."""
     daemon_bin = repo_root / "software" / "build_native" / "avid_daemon"
     bridge_bin = repo_root / "emulator" / "verilator" / "models" / "avid_cosim_bridge"
     if not (daemon_bin.is_file() and bridge_bin.is_file()):
         raise FileNotFoundError("Compiled C++ avid_daemon and avid_cosim_bridge required for EXP-07")
 
+    rounds_str = str(int(num_rounds))
     nom = _run_isolated_bridge_daemon_case(
         daemon_bin, bridge_bin, repo_root, "nominal",
         [
@@ -506,7 +507,7 @@ def _run_daemon_stress_exp07(repo_root: Path) -> Dict[str, Any]:
             "--calibration-mode", "on",
             "--calibration-shots", "256",
             "--stim-bin", "{STIM_BIN}",
-            "--rounds", "1536",
+            "--rounds", rounds_str,
             "--seed", "70001",
         ],
     )
@@ -518,7 +519,7 @@ def _run_daemon_stress_exp07(repo_root: Path) -> Dict[str, Any]:
             "--calibration-mode", "on",
             "--calibration-shots", "256",
             "--scenario", "burst",
-            "--rounds", "1536",
+            "--rounds", rounds_str,
             "--seed", "70002",
         ],
     )
@@ -655,11 +656,12 @@ def main() -> int:
     _emit_manifest("EXP-05", s05, int(s05["seed_start"]), len(trial_log) - prev_len)
 
     # EXP-07 Live C++ + Verilator Bridge Stress
-    experiments["EXP-07"] = _run_daemon_stress_exp07(REPO_ROOT)
+    exp07_rounds = int(exp_defs["EXP-07"].get("num_rounds", 4096))
+    experiments["EXP-07"] = _run_daemon_stress_exp07(REPO_ROOT, num_rounds=exp07_rounds)
     _emit_manifest("EXP-07", exp_defs["EXP-07"], 70001, 2)
 
     # Family-wise Holm-Bonferroni over primary confirmatory family ONLY
-    holm_keys = ["EXP-02", "EXP-03", "EXP-04", "EXP-06", "EXP-08"]
+    holm_keys = ["EXP-02", "EXP-03", "EXP-04", "EXP-06", "EXP-08", "EXP-11"]
     raw_p = [float(experiments[k]["comparisons"]["C2_vs_C0"]["p_value_wilcoxon"]) for k in holm_keys]
     adj_p = holm_bonferroni_adjust(raw_p, family_name="primary_adaptation")
     for k, ap in zip(holm_keys, adj_p):

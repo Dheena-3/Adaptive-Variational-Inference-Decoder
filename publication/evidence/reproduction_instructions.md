@@ -7,10 +7,10 @@ git clone -b AVID_EPJ_Patches https://github.com/Teraformer09/Adaptive-Variation
 cd Adaptive-Variational-Inference-Decoder
 ```
 
-2. Run the single-command clean publication gate (executes repo/provenance validators, C++/Verilator/QEMU builds, 187 baseline tests, controlled scientific campaign `EXP-01..EXP-11`, read-only statistical analysis, publication figures/reports, and modular `research_tests` `00_..15_`):
+2. Run the single-command clean publication gate (add `--long-horizon` to include the 31-minute continuous Verilator RTL + C++ `avid_daemon` soak alongside repo/provenance validators, C++/Verilator/QEMU builds, baseline tests, controlled scientific campaign `EXP-01..EXP-11`, read-only statistical analysis, publication figures/reports, and modular `research_tests` `00_..15_`):
 
 ```bash
-bash run_publication_gate.sh --clean
+bash run_publication_gate.sh --clean --require-clean-git --long-horizon
 ```
 
 3. Re-run only read-only statistical analysis over archived raw trials (guaranteed zero mutation of raw records):

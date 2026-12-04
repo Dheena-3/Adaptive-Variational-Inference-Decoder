@@ -3,20 +3,30 @@
 # run_publication_gate.sh — Canonical 13-Stage End-to-End Publication Gate
 #
 # Usage:
-#   bash run_publication_gate.sh [--clean] [--skip-qemu] [--require-clean-git]
+#   bash run_publication_gate.sh [--clean] [--skip-qemu] [--require-clean-git] [--soak-seconds N] [--long-horizon]
 # =============================================================================
 set -euo pipefail
 
 CLEAN_MODE=0
 SKIP_QEMU=0
 REQ_CLEAN_GIT=0
-for arg in "$@"; do
-  case "${arg}" in
-    --clean) CLEAN_MODE=1 ;;
-    --skip-qemu) SKIP_QEMU=1 ;;
-    --require-clean-git) REQ_CLEAN_GIT=1 ;;
+SOAK_SECONDS=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --clean) CLEAN_MODE=1; shift ;;
+    --skip-qemu) SKIP_QEMU=1; shift ;;
+    --require-clean-git) REQ_CLEAN_GIT=1; shift ;;
+    --long-horizon) SOAK_SECONDS=1860; shift ;;
+    --soak-seconds)
+      if [[ $# -lt 2 ]]; then
+        echo "[ERROR] --soak-seconds requires a numeric argument" >&2
+        exit 2
+      fi
+      SOAK_SECONDS="$2"
+      shift 2
+      ;;
     *)
-      echo "[ERROR] Unknown argument: ${arg}" >&2
+      echo "[ERROR] Unknown argument: $1" >&2
       exit 2
       ;;
   esac
@@ -60,6 +70,11 @@ if [[ "${CLEAN_MODE}" -eq 1 ]]; then
         research_tests/results/figures/fig_campaign_*.png \
         research_tests/results/json/group_*.json \
         research_tests/results/json/checklist_*.json
+  if [[ "${SOAK_SECONDS}" -gt 0 ]]; then
+    rm -f research_tests/results/json/long_horizon_soak_summary.json \
+          research_tests/results/jsonl/long_horizon_soak_segments.jsonl \
+          research_tests/logs/long_horizon_simulator_soak.log
+  fi
 fi
 
 echo "[Stage 1/13] Validating repository structure, architecture, provenance, and requirements..."
@@ -123,6 +138,13 @@ if [[ "${REQ_CLEAN_GIT}" -eq 1 ]]; then
   CAMPAIGN_FLAGS+=(--require-clean)
 fi
 python3 run_scientific_campaign.py "${CAMPAIGN_FLAGS[@]}"
+
+if [[ "${SOAK_SECONDS}" -gt 0 ]]; then
+  echo "[Stage 9b/13] Running continuous Verilator RTL + C++ daemon soak (${SOAK_SECONDS}s)..."
+  python3 research_tests/09_scientific_experiments/run_long_horizon_sim_soak.py \
+      --duration-seconds "${SOAK_SECONDS}" \
+      "${CAMPAIGN_FLAGS[@]}"
+fi
 
 echo "[Stage 10-11a/13] Running independent read-only statistical analyzer..."
 python3 research_tests/09_scientific_experiments/statistical_analysis/analyse_campaign.py \

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import pytest
 
 from common.paths import RESEARCH_ROOT
@@ -73,7 +74,19 @@ def test_scientific_campaign_all_experiments_present_and_verified() -> None:
     e9 = exps["EXP-09"]["arms"]
     assert e9["C2_calibrated_v2"]["ler"] <= e9["C0_static"]["ler"] + 0.015
 
-    # EXP-11 long-duration 4096-round stability
+    # EXP-11 long-duration 16384-round stability (N=24 confirmatory)
     e11 = exps["EXP-11"]["arms"]
-    assert e11["C2_calibrated_v2"]["total_shots"] == 8 * 4096
-    assert e11["C2_calibrated_v2"]["ler"] <= e11["C0_static"]["ler"] + 0.005
+    assert e11["C2_calibrated_v2"]["total_shots"] == 24 * 16384
+    assert e11["C2_calibrated_v2"]["ler"] < e11["C0_static"]["ler"]
+    assert exps["EXP-11"]["comparisons"]["C2_vs_C0"]["p_holm_adjusted"] < 0.05
+
+    soak_p = RESEARCH_ROOT / "results" / "json" / "long_horizon_soak_summary.json"
+    if soak_p.is_file() or os.environ.get("AVID_REQUIRE_LONG_SOAK", "0") == "1":
+        assert soak_p.is_file(), f"Missing {soak_p}"
+        soak = json.loads(soak_p.read_text(encoding="utf-8"))
+        assert soak["all_invariants_passed"] is True
+        assert soak["reconciled_segments"] == soak["total_segments"] >= 6
+        assert soak["bridge_rejected_transactions"] == 0
+        assert soak["cumulative_dropped_events"] == 0
+        if os.environ.get("AVID_REQUIRE_LONG_SOAK", "0") == "1":
+            assert float(soak["elapsed_seconds"]) >= 1800.0

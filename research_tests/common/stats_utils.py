@@ -50,8 +50,26 @@ def paired_ler_differences(
     return t_arr - c_arr
 
 
+def _exact_tie_aware_signed_rank(nonzero: np.ndarray) -> Tuple[float, float, bool]:
+    """Compute exact two-sided tie-aware signed-rank statistic T and permutation p-value for n<=16."""
+    n = int(nonzero.size)
+    abs_nz = np.abs(nonzero)
+    ranks = stats.rankdata(abs_nz, method="average")
+    has_ties = bool(np.unique(np.round(abs_nz, 12)).size < n)
+    r_sum = float(np.sum(ranks))
+    t_pos = float(np.sum(ranks[nonzero > 0.0]))
+    t_obs = float(min(t_pos, r_sum - t_pos))
+
+    masks = np.arange(1 << n, dtype=np.uint32)[:, None]
+    bits = ((masks >> np.arange(n, dtype=np.uint32)) & 1).astype(np.float64)
+    s_pos = bits @ ranks
+    t_all = np.minimum(s_pos, r_sum - s_pos)
+    p_exact = float(np.mean(t_all <= (t_obs + 1e-12)))
+    return t_obs, p_exact, has_ties
+
+
 def paired_wilcoxon(differences: Sequence[float]) -> Dict[str, Any]:
-    """Two-sided Wilcoxon signed-rank test without silent substitution by a t-test."""
+    """Two-sided Wilcoxon signed-rank test with tie-aware exact permutation for small samples."""
     arr = np.asarray(differences, dtype=np.float64)
     if arr.ndim != 1 or arr.size < 1:
         raise ValueError(f"Expected 1D non-empty array, got {arr.shape}")
@@ -64,37 +82,37 @@ def paired_wilcoxon(differences: Sequence[float]) -> Dict[str, Any]:
             "p_value": 1.0,
             "n_total": int(arr.size),
             "n_nonzero": 0,
+            "has_ties": False,
+            "tie_aware_exact": False,
             "fallback_used": False,
             "valid_test": False,
             "note": "All paired differences are zero; no meaningful rank test.",
         }
-    if nonzero.size < 6:
-        # Exact Wilcoxon works for small n>=1 in modern SciPy, though low power; flag fallback_status explicitly
-        try:
-            res = stats.wilcoxon(nonzero, alternative="two-sided", zero_method="wilcox", method="exact")
-            return {
-                "hypothesis_test": "wilcoxon_signed_rank_exact",
-                "status": "small_nonzero_sample_exact",
-                "statistic": float(res.statistic),
-                "p_value": float(res.pvalue),
-                "n_total": int(arr.size),
-                "n_nonzero": int(nonzero.size),
-                "fallback_used": False,
-                "valid_test": True,
-                "note": "Low non-zero trajectory count; exact signed-rank p-value reported.",
-            }
-        except Exception as exc:
-            return {
-                "hypothesis_test": "wilcoxon_signed_rank",
-                "status": "insufficient_nonzero_units",
-                "statistic": 0.0,
-                "p_value": 1.0,
-                "n_total": int(arr.size),
-                "n_nonzero": int(nonzero.size),
-                "fallback_used": True,
-                "valid_test": False,
-                "note": f"Wilcoxon unavailable: {exc}",
-            }
+
+    abs_nz = np.abs(nonzero)
+    has_ties = bool(np.unique(np.round(abs_nz, 12)).size < nonzero.size)
+
+    if nonzero.size <= 16 and (nonzero.size < 6 or has_ties):
+        t_obs, p_exact, has_ties = _exact_tie_aware_signed_rank(nonzero)
+        status = "small_nonzero_sample_exact" if nonzero.size < 6 else "exact_tie_aware_permutation"
+        note = (
+            "Low non-zero trajectory count; exact tie-aware signed-rank permutation p-value reported."
+            if nonzero.size < 6
+            else "Tied non-zero differences in small sample; exact tie-aware signed-rank permutation p-value reported."
+        )
+        return {
+            "hypothesis_test": "wilcoxon_signed_rank_exact",
+            "status": status,
+            "statistic": float(t_obs),
+            "p_value": float(p_exact),
+            "n_total": int(arr.size),
+            "n_nonzero": int(nonzero.size),
+            "has_ties": bool(has_ties),
+            "tie_aware_exact": True,
+            "fallback_used": False,
+            "valid_test": True,
+            "note": note,
+        }
 
     res = stats.wilcoxon(nonzero, alternative="two-sided", zero_method="wilcox")
     return {
@@ -104,6 +122,8 @@ def paired_wilcoxon(differences: Sequence[float]) -> Dict[str, Any]:
         "p_value": float(res.pvalue),
         "n_total": int(arr.size),
         "n_nonzero": int(nonzero.size),
+        "has_ties": bool(has_ties),
+        "tie_aware_exact": False,
         "fallback_used": False,
         "valid_test": True,
         "note": "ok",

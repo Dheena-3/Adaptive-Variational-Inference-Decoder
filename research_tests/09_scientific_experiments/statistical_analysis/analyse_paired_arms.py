@@ -23,6 +23,7 @@ def analyse_paired_comparisons_from_trials(
         ("EXP-04", "C0_static", "C2_calibrated_v2", "primary_adaptation", False),
         ("EXP-06", "C0_static", "C2_calibrated_v2", "primary_adaptation", False),
         ("EXP-08", "C0_static", "C2_calibrated_v2", "primary_adaptation", False),
+        ("EXP-11", "C0_static", "C2_calibrated_v2", "primary_adaptation", False),
         # Calibration Budget Family: calibration_budget
         ("EXP-05_shots_64", "C0_static", "C2_calibrated_v2", "calibration_budget", False),
         ("EXP-05_shots_128", "C0_static", "C2_calibrated_v2", "calibration_budget", False),
@@ -45,7 +46,6 @@ def analyse_paired_comparisons_from_trials(
         ("EXP-06", "A4_oracle", "C2_calibrated_v2", "secondary_comparisons", True),
         ("EXP-09", "C0_static", "C2_calibrated_v2", "secondary_comparisons", True),
         ("EXP-10", "C0_static", "C2_calibrated_v2", "secondary_comparisons", True),
-        ("EXP-11", "C0_static", "C2_calibrated_v2", "secondary_comparisons", True),
     ]
 
     comparisons: List[Dict[str, Any]] = []
