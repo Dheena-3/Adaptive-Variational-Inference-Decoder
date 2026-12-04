@@ -123,11 +123,11 @@
         "relative_reduction_ci95_high_pct": 6.470539900707901,
         "paired_t_stat": 3.460609270459952,
         "p_value_paired_t": 0.0021221303200930565,
-        "hypothesis_test": "wilcoxon_signed_rank",
-        "hypothesis_test_status": "ok",
+        "hypothesis_test": "wilcoxon_signed_rank_exact",
+        "hypothesis_test_status": "exact_tie_aware_permutation",
         "hypothesis_test_fallback_used": false,
         "wilcoxon_statistic": 9.0,
-        "p_value_wilcoxon": 0.0022590170386718204,
+        "p_value_wilcoxon": 0.001007080078125,
         "cohen_dz": 0.7063939093143358,
         "significant_improvement_95pct": true
       }
@@ -233,25 +233,25 @@
           "mean_ler": 0.06191948784722223,
           "ppc_tvd": 0.06267742011510728,
           "weight_jitter_l2_nats": 2.424814464190531,
-          "compute_time_us": 3834.639485416575
+          "compute_time_us": 3841.206572916694
         },
         "2_Observable_Orbit_9D": {
           "mean_ler": 0.06241319444444445,
           "ppc_tvd": 0.06393146715754167,
           "weight_jitter_l2_nats": 2.7624679215331405,
-          "compute_time_us": 1550.060907638875
+          "compute_time_us": 1423.550710416736
         },
         "3_Regularized_Layer3_21D": {
           "mean_ler": 0.06592339409722223,
           "ppc_tvd": 0.06506436166536399,
           "weight_jitter_l2_nats": 1.2331944694643198,
-          "compute_time_us": 4817.650884722151
+          "compute_time_us": 4831.127249305584
         },
         "4_Controller_Oriented_AVID_V2": {
           "mean_ler": 0.0650906032986111,
           "ppc_tvd": 0.06506436166536399,
           "weight_jitter_l2_nats": 1.2023895466699939,
-          "compute_time_us": 6804.522946527702
+          "compute_time_us": 6805.328653472199
         },
         "0_Static_B0_Reference": {
           "mean_ler": 0.07013888888888889

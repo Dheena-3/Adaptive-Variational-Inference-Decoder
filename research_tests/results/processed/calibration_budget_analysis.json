@@ -3,117 +3,117 @@
   "budgets": [
     {
       "shot_budget": 0,
-      "independent_units": 12,
-      "c0_static_ler": 0.153564453125,
-      "c2_calibrated_ler": 0.10880533854166667,
+      "independent_units": 24,
+      "c0_static_ler": 0.15102132161458334,
+      "c2_calibrated_ler": 0.07741292317708333,
       "pooled_descriptive_ci95": {
         "method": "clopper_pearson_pooled_shot_binomial",
         "descriptive_only": true,
         "assumption": "independent_binomial_shots",
-        "failures": 1337,
-        "shots": 12288,
-        "rate": 0.10880533854166667,
+        "failures": 3805,
+        "shots": 49152,
+        "rate": 0.07741292317708333,
         "confidence_level": 0.95,
-        "ci95_low": 0.1033519920232635,
-        "ci95_high": 0.1144447468423097
+        "ci95_low": 0.0750651689693202,
+        "ci95_high": 0.07981072757061365
       },
-      "mean_calibration_elapsed_ms": 0.03385441664249811,
-      "mean_estimator_rmse": 0.027691106626528624
+      "mean_calibration_elapsed_ms": 0.030820125004993315,
+      "mean_estimator_rmse": 0.018726274111473235
     },
     {
       "shot_budget": 64,
-      "independent_units": 12,
-      "c0_static_ler": 0.153564453125,
-      "c2_calibrated_ler": 0.08797200520833333,
+      "independent_units": 24,
+      "c0_static_ler": 0.15102132161458334,
+      "c2_calibrated_ler": 0.06752522786458333,
       "pooled_descriptive_ci95": {
         "method": "clopper_pearson_pooled_shot_binomial",
         "descriptive_only": true,
         "assumption": "independent_binomial_shots",
-        "failures": 1081,
-        "shots": 12288,
-        "rate": 0.08797200520833333,
+        "failures": 3319,
+        "shots": 49152,
+        "rate": 0.06752522786458333,
         "confidence_level": 0.95,
-        "ci95_low": 0.08302111256442783,
-        "ci95_high": 0.0931190559139546
+        "ci95_low": 0.06532229870737839,
+        "ci95_high": 0.06977939711263483
       },
-      "mean_calibration_elapsed_ms": 3.783232999997684,
-      "mean_estimator_rmse": 0.023579695989885154
+      "mean_calibration_elapsed_ms": 3.651517458318191,
+      "mean_estimator_rmse": 0.016036397284525352
     },
     {
       "shot_budget": 128,
-      "independent_units": 12,
-      "c0_static_ler": 0.153564453125,
-      "c2_calibrated_ler": 0.069091796875,
+      "independent_units": 24,
+      "c0_static_ler": 0.15102132161458334,
+      "c2_calibrated_ler": 0.056111653645833336,
       "pooled_descriptive_ci95": {
         "method": "clopper_pearson_pooled_shot_binomial",
         "descriptive_only": true,
         "assumption": "independent_binomial_shots",
-        "failures": 849,
-        "shots": 12288,
-        "rate": 0.069091796875,
+        "failures": 2758,
+        "shots": 49152,
+        "rate": 0.056111653645833336,
         "confidence_level": 0.95,
-        "ci95_low": 0.06466948601805898,
-        "ci95_high": 0.07371950755748029
+        "ci95_low": 0.054093211232525126,
+        "ci95_high": 0.05818271703244843
       },
-      "mean_calibration_elapsed_ms": 6.795963249942361,
-      "mean_estimator_rmse": 0.018545404516211252
+      "mean_calibration_elapsed_ms": 6.4182402916988694,
+      "mean_estimator_rmse": 0.013912949885424623
     },
     {
       "shot_budget": 256,
-      "independent_units": 12,
-      "c0_static_ler": 0.153564453125,
-      "c2_calibrated_ler": 0.056966145833333336,
+      "independent_units": 24,
+      "c0_static_ler": 0.15102132161458334,
+      "c2_calibrated_ler": 0.052266438802083336,
       "pooled_descriptive_ci95": {
         "method": "clopper_pearson_pooled_shot_binomial",
         "descriptive_only": true,
         "assumption": "independent_binomial_shots",
-        "failures": 700,
-        "shots": 12288,
-        "rate": 0.056966145833333336,
+        "failures": 2569,
+        "shots": 49152,
+        "rate": 0.052266438802083336,
         "confidence_level": 0.95,
-        "ci95_low": 0.05293271360741944,
-        "ci95_high": 0.06121099190747455
+        "ci95_low": 0.050315175961151155,
+        "ci95_high": 0.05427079028763993
       },
-      "mean_calibration_elapsed_ms": 11.635851916670012,
-      "mean_estimator_rmse": 0.014536824170092819
+      "mean_calibration_elapsed_ms": 12.304608041641055,
+      "mean_estimator_rmse": 0.012238534265721558
     },
     {
       "shot_budget": 512,
-      "independent_units": 12,
-      "c0_static_ler": 0.153564453125,
-      "c2_calibrated_ler": 0.049886067708333336,
+      "independent_units": 24,
+      "c0_static_ler": 0.15102132161458334,
+      "c2_calibrated_ler": 0.048685709635416664,
       "pooled_descriptive_ci95": {
         "method": "clopper_pearson_pooled_shot_binomial",
         "descriptive_only": true,
         "assumption": "independent_binomial_shots",
-        "failures": 613,
-        "shots": 12288,
-        "rate": 0.049886067708333336,
+        "failures": 2393,
+        "shots": 49152,
+        "rate": 0.048685709635416664,
         "confidence_level": 0.95,
-        "ci95_low": 0.04610305452040821,
-        "ci95_high": 0.05388405171133109
+        "ci95_low": 0.046799668584821125,
+        "ci95_high": 0.05062527629267789
       },
-      "mean_calibration_elapsed_ms": 22.639201583312268,
-      "mean_estimator_rmse": 0.01225662231883405
+      "mean_calibration_elapsed_ms": 23.536651791649394,
+      "mean_estimator_rmse": 0.011156523753482299
     },
     {
       "shot_budget": 1024,
-      "independent_units": 12,
-      "c0_static_ler": 0.153564453125,
-      "c2_calibrated_ler": 0.050130208333333336,
+      "independent_units": 24,
+      "c0_static_ler": 0.15102132161458334,
+      "c2_calibrated_ler": 0.048807779947916664,
       "pooled_descriptive_ci95": {
         "method": "clopper_pearson_pooled_shot_binomial",
         "descriptive_only": true,
         "assumption": "independent_binomial_shots",
-        "failures": 616,
-        "shots": 12288,
-        "rate": 0.050130208333333336,
+        "failures": 2399,
+        "shots": 49152,
+        "rate": 0.048807779947916664,
         "confidence_level": 0.95,
-        "ci95_low": 0.04633822533768195,
-        "ci95_high": 0.05413703876236552
+        "ci95_low": 0.04691947023202615,
+        "ci95_high": 0.050749600348046715
       },
-      "mean_calibration_elapsed_ms": 43.93627791667617,
-      "mean_estimator_rmse": 0.012025237912023286
+      "mean_calibration_elapsed_ms": 47.965786124981,
+      "mean_estimator_rmse": 0.011254930268222607
     }
   ]
 }

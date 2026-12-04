@@ -3,103 +3,103 @@
   "arms": [
     {
       "arm": "C0_static",
-      "independent_units": 16,
-      "total_shots": 16384,
-      "total_logical_failures": 2510,
-      "trajectory_mean_ler": 0.1531982421875,
-      "trajectory_sd_ler": 0.010553353286245556,
+      "independent_units": 32,
+      "total_shots": 65536,
+      "total_logical_failures": 9952,
+      "trajectory_mean_ler": 0.15185546875,
+      "trajectory_sd_ler": 0.006739627940754661,
       "pooled_descriptive_ci95": {
         "method": "clopper_pearson_pooled_shot_binomial",
         "descriptive_only": true,
         "assumption": "independent_binomial_shots",
-        "failures": 2510,
-        "shots": 16384,
-        "rate": 0.1531982421875,
+        "failures": 9952,
+        "shots": 65536,
+        "rate": 0.15185546875,
         "confidence_level": 0.95,
-        "ci95_low": 0.14771451040785316,
-        "ci95_high": 0.15880538840140804
+        "ci95_low": 0.14911566621321476,
+        "ci95_high": 0.154626134401778
       },
-      "mean_wall_time_ms": 0.11269068752994826
+      "mean_wall_time_ms": 0.1226950937507354
     },
     {
       "arm": "A1_v1_isotropic",
-      "independent_units": 16,
-      "total_shots": 16384,
-      "total_logical_failures": 2510,
-      "trajectory_mean_ler": 0.1531982421875,
-      "trajectory_sd_ler": 0.010553353286245556,
+      "independent_units": 32,
+      "total_shots": 65536,
+      "total_logical_failures": 9952,
+      "trajectory_mean_ler": 0.15185546875,
+      "trajectory_sd_ler": 0.006739627940754661,
       "pooled_descriptive_ci95": {
         "method": "clopper_pearson_pooled_shot_binomial",
         "descriptive_only": true,
         "assumption": "independent_binomial_shots",
-        "failures": 2510,
-        "shots": 16384,
-        "rate": 0.1531982421875,
+        "failures": 9952,
+        "shots": 65536,
+        "rate": 0.15185546875,
         "confidence_level": 0.95,
-        "ci95_low": 0.14771451040785316,
-        "ci95_high": 0.15880538840140804
+        "ci95_low": 0.14911566621321476,
+        "ci95_high": 0.154626134401778
       },
-      "mean_wall_time_ms": 11.904015124969192
+      "mean_wall_time_ms": 24.021724312490278
     },
     {
       "arm": "C1_adaptive_v2",
-      "independent_units": 16,
-      "total_shots": 16384,
-      "total_logical_failures": 1649,
-      "trajectory_mean_ler": 0.10064697265625,
-      "trajectory_sd_ler": 0.022241822843931138,
+      "independent_units": 32,
+      "total_shots": 65536,
+      "total_logical_failures": 5083,
+      "trajectory_mean_ler": 0.0775604248046875,
+      "trajectory_sd_ler": 0.008953873594291136,
       "pooled_descriptive_ci95": {
         "method": "clopper_pearson_pooled_shot_binomial",
         "descriptive_only": true,
         "assumption": "independent_binomial_shots",
-        "failures": 1649,
-        "shots": 16384,
-        "rate": 0.10064697265625,
+        "failures": 5083,
+        "shots": 65536,
+        "rate": 0.0775604248046875,
         "confidence_level": 0.95,
-        "ci95_low": 0.09608079373761559,
-        "ci95_high": 0.10535547001166068
+        "ci95_low": 0.07552368563242084,
+        "ci95_high": 0.07963466018838114
       },
-      "mean_wall_time_ms": 16.360464624995075
+      "mean_wall_time_ms": 33.08641315621941
     },
     {
       "arm": "C2_calibrated_v2",
-      "independent_units": 16,
-      "total_shots": 16384,
-      "total_logical_failures": 851,
-      "trajectory_mean_ler": 0.05194091796875,
-      "trajectory_sd_ler": 0.00906482009128441,
+      "independent_units": 32,
+      "total_shots": 65536,
+      "total_logical_failures": 3470,
+      "trajectory_mean_ler": 0.052947998046875,
+      "trajectory_sd_ler": 0.004926620360011724,
       "pooled_descriptive_ci95": {
         "method": "clopper_pearson_pooled_shot_binomial",
         "descriptive_only": true,
         "assumption": "independent_binomial_shots",
-        "failures": 851,
-        "shots": 16384,
-        "rate": 0.05194091796875,
+        "failures": 3470,
+        "shots": 65536,
+        "rate": 0.052947998046875,
         "confidence_level": 0.95,
-        "ci95_low": 0.04859229118318625,
-        "ci95_high": 0.055449711400759064
+        "ci95_low": 0.05124576209141492,
+        "ci95_high": 0.05468995263741167
       },
-      "mean_wall_time_ms": 16.79924968755131
+      "mean_wall_time_ms": 34.06249903126479
     },
     {
       "arm": "A4_oracle",
-      "independent_units": 16,
-      "total_shots": 16384,
-      "total_logical_failures": 903,
-      "trajectory_mean_ler": 0.05511474609375,
-      "trajectory_sd_ler": 0.007351025163429189,
+      "independent_units": 32,
+      "total_shots": 65536,
+      "total_logical_failures": 3628,
+      "trajectory_mean_ler": 0.05535888671875,
+      "trajectory_sd_ler": 0.005673654346156821,
       "pooled_descriptive_ci95": {
         "method": "clopper_pearson_pooled_shot_binomial",
         "descriptive_only": true,
         "assumption": "independent_binomial_shots",
-        "failures": 903,
-        "shots": 16384,
-        "rate": 0.05511474609375,
+        "failures": 3628,
+        "shots": 65536,
+        "rate": 0.05535888671875,
         "confidence_level": 0.95,
-        "ci95_low": 0.05166914549549514,
-        "ci95_high": 0.058719327636291715
+        "ci95_low": 0.05362017957639117,
+        "ci95_high": 0.057137093505099525
       },
-      "mean_wall_time_ms": 2.232723000020087
+      "mean_wall_time_ms": 3.936704343757924
     }
   ]
 }

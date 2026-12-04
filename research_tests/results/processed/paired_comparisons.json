@@ -1,783 +1,882 @@
 {
-  "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8",
+  "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56",
   "comparisons": [
     {
       "experiment_id": "EXP-02",
       "comparison_id": "C2_vs_C0",
-      "independent_units": 16,
-      "matched_units": 16,
-      "control_ler": 0.103240966796875,
-      "treatment_ler": 0.060943603515625,
-      "absolute_ler_difference": -0.04229736328125,
-      "absolute_ler_reduction": 0.04229736328125,
-      "relative_ler_reduction": 40.969553650605974,
-      "cohen_dz": 4.977160697699947,
+      "independent_units": 32,
+      "matched_units": 32,
+      "control_ler": 0.1007843017578125,
+      "treatment_ler": 0.05458831787109375,
+      "absolute_ler_difference": -0.04619598388671875,
+      "absolute_ler_reduction": 0.04619598388671875,
+      "relative_ler_reduction": 45.83648750946253,
+      "cohen_dz": 6.227289525734421,
       "confidence_level": 0.95,
       "confidence_interval_method": "paired_trajectory_bca_bootstrap",
       "confidence_interval": [
-        -0.04620361328125,
-        -0.038299560546875
+        -0.04856109619140625,
+        -0.043392899513998426
       ],
       "bca_detail": {
         "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.04229736328125,
+        "estimate": -0.04619598388671875,
         "confidence_level": 0.95,
         "confidence_interval": [
-          -0.04620361328125,
-          -0.038299560546875
+          -0.04856109619140625,
+          -0.043392899513998426
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 16,
-        "bias_correction_z0": -0.008773311508328191,
-        "acceleration_a": 0.010248414977196647,
+        "independent_units": 32,
+        "bias_correction_z0": 0.031714163160341695,
+        "acceleration_a": 0.02021507892228146,
         "degenerate_zero_variance": false
       },
       "percentile_confidence_interval": [
-        -0.046234130859375,
-        -0.038330078125
+        -0.04871368408203125,
+        -0.04360179901123047
       ],
       "student_t_confidence_interval": [
-        -0.046825783259022646,
-        -0.037768943303477354
+        -0.04887057099599339,
+        -0.04352139677744411
       ],
       "pooled_descriptive_binomial": {
         "control": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 3383,
-          "shots": 32768,
-          "rate": 0.103240966796875,
+          "failures": 13210,
+          "shots": 131072,
+          "rate": 0.1007843017578125,
           "confidence_level": 0.95,
-          "ci95_low": 0.09996649684191336,
-          "ci95_high": 0.10658595265675688
+          "ci95_low": 0.09915957869303417,
+          "ci95_high": 0.10242671013521855
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1997,
-          "shots": 32768,
-          "rate": 0.060943603515625,
+          "failures": 7155,
+          "shots": 131072,
+          "rate": 0.05458831787109375,
           "confidence_level": 0.95,
-          "ci95_low": 0.05837715171786778,
-          "ci95_high": 0.06358821758432744
+          "ci95_low": 0.05336451327079207,
+          "ci95_high": 0.05583187408309
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "ok",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
-      "raw_p_value": 3.0517578125e-05,
-      "holm_adjusted_p_value": 0.000152587890625,
+      "raw_p_value": 7.935312267243983e-07,
+      "holm_adjusted_p_value": 4.74016012910217e-06,
       "hypothesis_family": "primary_adaptation",
       "is_exploratory": false,
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-03_corr_12",
       "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.1328125,
-      "treatment_ler": 0.056966145833333336,
-      "absolute_ler_difference": -0.07584635416666667,
-      "absolute_ler_reduction": 0.07584635416666667,
-      "relative_ler_reduction": 57.1078431372549,
-      "cohen_dz": 3.831155381961612,
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.13313802083333334,
+      "treatment_ler": 0.0535888671875,
+      "absolute_ler_difference": -0.07954915364583333,
+      "absolute_ler_reduction": 0.07954915364583333,
+      "relative_ler_reduction": 59.74938875305623,
+      "cohen_dz": 7.891794664192061,
       "confidence_level": 0.95,
       "confidence_interval_method": "paired_trajectory_bca_bootstrap",
       "confidence_interval": [
-        -0.08504231770833333,
-        -0.06306966145833333
+        -0.08296712239583333,
+        -0.07484274406164704
       ],
       "bca_detail": {
         "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.07584635416666667,
+        "estimate": -0.07954915364583333,
         "confidence_level": 0.95,
         "confidence_interval": [
-          -0.08504231770833333,
-          -0.06306966145833333
+          -0.08296712239583333,
+          -0.07484274406164704
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": 0.04714206696487173,
-        "acceleration_a": 0.03903966103316894,
+        "independent_units": 24,
+        "bias_correction_z0": 0.03923879939408884,
+        "acceleration_a": 0.033430709665822914,
         "degenerate_zero_variance": false
       },
       "percentile_confidence_interval": [
-        -0.08610026041666667,
-        -0.06494140625
+        -0.08329315185546875,
+        -0.07535807291666667
       ],
       "student_t_confidence_interval": [
-        -0.08842492891175302,
-        -0.06326777942158032
+        -0.0838055570408444,
+        -0.07529275025082226
       ],
       "pooled_descriptive_binomial": {
         "control": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1632,
-          "shots": 12288,
-          "rate": 0.1328125,
+          "failures": 6544,
+          "shots": 49152,
+          "rate": 0.13313802083333334,
           "confidence_level": 0.95,
-          "ci95_low": 0.12685884673782957,
-          "ci95_high": 0.1389406579306922
+          "ci95_low": 0.13014624229353824,
+          "ci95_high": 0.13617319716668058
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 700,
-          "shots": 12288,
-          "rate": 0.056966145833333336,
+          "failures": 2634,
+          "shots": 49152,
+          "rate": 0.0535888671875,
           "confidence_level": 0.95,
-          "ci95_low": 0.05293271360741944,
-          "ci95_high": 0.06121099190747455
+          "ci95_low": 0.051614180717883776,
+          "ci95_high": 0.05561648129325211
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "ok",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.00048828125,
-      "holm_adjusted_p_value": 0.0017395088967063288,
+      "raw_p_value": 1.816160646059112e-05,
+      "holm_adjusted_p_value": 7.17924153283202e-05,
       "hypothesis_family": "primary_adaptation",
       "is_exploratory": false,
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-04",
       "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.135498046875,
-      "treatment_ler": 0.10693359375,
-      "absolute_ler_difference": -0.028564453125,
-      "absolute_ler_reduction": 0.028564453125,
-      "relative_ler_reduction": 21.08108108108108,
-      "cohen_dz": 2.0728857618802174,
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.13104248046875,
+      "treatment_ler": 0.1033935546875,
+      "absolute_ler_difference": -0.02764892578125,
+      "absolute_ler_reduction": 0.02764892578125,
+      "relative_ler_reduction": 21.099208197484863,
+      "cohen_dz": 3.7452199629380973,
       "confidence_level": 0.95,
       "confidence_interval_method": "paired_trajectory_bca_bootstrap",
       "confidence_interval": [
-        -0.035074869791666664,
-        -0.0205078125
+        -0.0302734375,
+        -0.02447509765625
       ],
       "bca_detail": {
         "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.028564453125,
+        "estimate": -0.02764892578125,
         "confidence_level": 0.95,
         "confidence_interval": [
-          -0.035074869791666664,
-          -0.0205078125
+          -0.0302734375,
+          -0.02447509765625
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": 0.018800819591187533,
-        "acceleration_a": 0.025845959238787096,
+        "independent_units": 24,
+        "bias_correction_z0": 0.028077925538198285,
+        "acceleration_a": 0.021733691212161135,
         "degenerate_zero_variance": false
       },
       "percentile_confidence_interval": [
-        -0.035563151041666664,
-        -0.021077473958333332
+        -0.03045654296875,
+        -0.024678548177083332
       ],
       "student_t_confidence_interval": [
-        -0.0373198741831966,
-        -0.0198090320668034
+        -0.030766264024819894,
+        -0.024531587537680106
       ],
       "pooled_descriptive_binomial": {
         "control": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1665,
-          "shots": 12288,
-          "rate": 0.135498046875,
+          "failures": 6441,
+          "shots": 49152,
+          "rate": 0.13104248046875,
           "confidence_level": 0.95,
-          "ci95_low": 0.12949279183457998,
-          "ci95_high": 0.1416765173715802
+          "ci95_low": 0.1280709553250491,
+          "ci95_high": 0.13405765261018845
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1314,
-          "shots": 12288,
-          "rate": 0.10693359375,
+          "failures": 5082,
+          "shots": 49152,
+          "rate": 0.1033935546875,
           "confidence_level": 0.95,
-          "ci95_low": 0.10152252089754205,
-          "ci95_high": 0.11253163241821064
+          "ci95_low": 0.10071516833476102,
+          "ci95_high": 0.1061188816564821
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "ok",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.00048828125,
-      "holm_adjusted_p_value": 0.0017395088967063288,
+      "raw_p_value": 1.794810383208005e-05,
+      "holm_adjusted_p_value": 7.17924153283202e-05,
       "hypothesis_family": "primary_adaptation",
       "is_exploratory": false,
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-06",
       "comparison_id": "C2_vs_C0",
-      "independent_units": 16,
-      "matched_units": 16,
-      "control_ler": 0.1531982421875,
-      "treatment_ler": 0.05194091796875,
-      "absolute_ler_difference": -0.10125732421875,
-      "absolute_ler_reduction": 0.10125732421875,
-      "relative_ler_reduction": 66.09561752988049,
-      "cohen_dz": 9.118725419827141,
+      "independent_units": 32,
+      "matched_units": 32,
+      "control_ler": 0.15185546875,
+      "treatment_ler": 0.052947998046875,
+      "absolute_ler_difference": -0.098907470703125,
+      "absolute_ler_reduction": 0.098907470703125,
+      "relative_ler_reduction": 65.13263665594856,
+      "cohen_dz": 14.316550299534539,
       "confidence_level": 0.95,
       "confidence_interval_method": "paired_trajectory_bca_bootstrap",
       "confidence_interval": [
-        -0.1060791015625,
-        -0.09564208984375
+        -0.101348876953125,
+        -0.096588134765625
       ],
       "bca_detail": {
         "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.10125732421875,
+        "estimate": -0.098907470703125,
         "confidence_level": 0.95,
         "confidence_interval": [
-          -0.1060791015625,
-          -0.09564208984375
+          -0.101348876953125,
+          -0.096588134765625
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 16,
-        "bias_correction_z0": 0.022812295734333802,
-        "acceleration_a": 0.016165543512249463,
+        "independent_units": 32,
+        "bias_correction_z0": 0.008021296494625931,
+        "acceleration_a": -0.006051859369089833,
         "degenerate_zero_variance": false
       },
       "percentile_confidence_interval": [
-        -0.10638427734375,
-        -0.095947265625
+        -0.10133399963378906,
+        -0.0965728759765625
       ],
       "student_t_confidence_interval": [
-        -0.1071744032992698,
-        -0.0953402451382302
+        -0.10139829042886507,
+        -0.09641665097738493
       ],
       "pooled_descriptive_binomial": {
         "control": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 2510,
-          "shots": 16384,
-          "rate": 0.1531982421875,
+          "failures": 9952,
+          "shots": 65536,
+          "rate": 0.15185546875,
           "confidence_level": 0.95,
-          "ci95_low": 0.14771451040785316,
-          "ci95_high": 0.15880538840140804
+          "ci95_low": 0.14911566621321476,
+          "ci95_high": 0.154626134401778
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 851,
-          "shots": 16384,
-          "rate": 0.05194091796875,
+          "failures": 3470,
+          "shots": 65536,
+          "rate": 0.052947998046875,
           "confidence_level": 0.95,
-          "ci95_low": 0.04859229118318625,
-          "ci95_high": 0.055449711400759064
+          "ci95_low": 0.05124576209141492,
+          "ci95_high": 0.05468995263741167
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "ok",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.0004348772241765822,
-      "holm_adjusted_p_value": 0.0017395088967063288,
+      "raw_p_value": 7.900266881836949e-07,
+      "holm_adjusted_p_value": 4.74016012910217e-06,
       "hypothesis_family": "primary_adaptation",
       "is_exploratory": false,
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-08",
       "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.0712890625,
-      "treatment_ler": 0.06960720486111112,
-      "absolute_ler_difference": -0.0016818576388888892,
-      "absolute_ler_reduction": 0.0016818576388888892,
-      "relative_ler_reduction": 2.359208523592086,
-      "cohen_dz": 0.2893327722036526,
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.07448323567708333,
+      "treatment_ler": 0.061319986979166664,
+      "absolute_ler_difference": -0.013163248697916666,
+      "absolute_ler_reduction": 0.013163248697916666,
+      "relative_ler_reduction": 17.67276700355094,
+      "cohen_dz": 1.4219492044737714,
       "confidence_level": 0.95,
       "confidence_interval_method": "paired_trajectory_bca_bootstrap",
       "confidence_interval": [
-        -0.005859375000000003,
-        0.0007595486111111124
+        -0.016743977864583332,
+        -0.00958251953125
       ],
       "bca_detail": {
         "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.0016818576388888892,
+        "estimate": -0.013163248697916666,
         "confidence_level": 0.95,
         "confidence_interval": [
-          -0.005859375000000003,
-          0.0007595486111111124
+          -0.016743977864583332,
+          -0.00958251953125
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": -0.05617800870763592,
-        "acceleration_a": -0.06199961803520231,
+        "independent_units": 24,
+        "bias_correction_z0": 0.012157446610863865,
+        "acceleration_a": -0.0025411413521515226,
         "degenerate_zero_variance": false
       },
       "percentile_confidence_interval": [
-        -0.00509982638888889,
-        0.0011935763888888881
+        -0.016764831542968747,
+        -0.009602864583333334
       ],
       "student_t_confidence_interval": [
-        -0.005375187481950446,
-        0.0020114722041726677
+        -0.017072215647318638,
+        -0.009254281748514696
       ],
       "pooled_descriptive_binomial": {
         "control": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1314,
-          "shots": 18432,
-          "rate": 0.0712890625,
+          "failures": 3661,
+          "shots": 49152,
+          "rate": 0.07448323567708333,
           "confidence_level": 0.95,
-          "ci95_low": 0.06761517110011715,
-          "ci95_high": 0.07509888060019931
+          "ci95_low": 0.07217711452263287,
+          "ci95_high": 0.07683975909262576
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1283,
-          "shots": 18432,
-          "rate": 0.0696072048611111,
+          "failures": 3014,
+          "shots": 49152,
+          "rate": 0.061319986979166664,
           "confidence_level": 0.95,
-          "ci95_low": 0.0659743348790601,
-          "ci95_high": 0.07337654920213013
+          "ci95_low": 0.059214784896931445,
+          "ci95_high": 0.06347717871321938
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "ok",
       "hypothesis_test_fallback_used": false,
-      "wilcoxon_statistic": 27.0,
-      "raw_p_value": 0.62109375,
-      "holm_adjusted_p_value": 0.62109375,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
+      "wilcoxon_statistic": 1.5,
+      "raw_p_value": 2.198414033259373e-05,
+      "holm_adjusted_p_value": 7.17924153283202e-05,
       "hypothesis_family": "primary_adaptation",
       "is_exploratory": false,
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
+    },
+    {
+      "experiment_id": "EXP-11",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.09268697102864583,
+      "treatment_ler": 0.0534210205078125,
+      "absolute_ler_difference": -0.039265950520833336,
+      "absolute_ler_reduction": 0.039265950520833336,
+      "relative_ler_reduction": 42.364045437085004,
+      "cohen_dz": 11.019462381652561,
+      "confidence_level": 0.95,
+      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
+      "confidence_interval": [
+        -0.040568033854166664,
+        -0.037778218587239586
+      ],
+      "bca_detail": {
+        "method": "paired_trajectory_bca_bootstrap",
+        "estimate": -0.039265950520833336,
+        "confidence_level": 0.95,
+        "confidence_interval": [
+          -0.040568033854166664,
+          -0.037778218587239586
+        ],
+        "n_resamples": 10000,
+        "seed": 2026,
+        "independent_units": 24,
+        "bias_correction_z0": 0.008271967640830167,
+        "acceleration_a": 0.01523943330341046,
+        "degenerate_zero_variance": false
+      },
+      "percentile_confidence_interval": [
+        -0.04061126708984375,
+        -0.037846883138020836
+      ],
+      "student_t_confidence_interval": [
+        -0.04077061165358928,
+        -0.03776128938807739
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 36446,
+          "shots": 393216,
+          "rate": 0.09268697102864583,
+          "confidence_level": 0.95,
+          "ci95_low": 0.09178230185630092,
+          "ci95_high": 0.09359764747209735
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 21006,
+          "shots": 393216,
+          "rate": 0.0534210205078125,
+          "confidence_level": 0.95,
+          "ci95_low": 0.05272018443058323,
+          "ci95_high": 0.054128446510059235
+        }
+      },
+      "hypothesis_test": "wilcoxon_signed_rank",
+      "hypothesis_test_status": "ok",
+      "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
+      "wilcoxon_statistic": 0.0,
+      "raw_p_value": 1.8197386214786344e-05,
+      "holm_adjusted_p_value": 7.17924153283202e-05,
+      "hypothesis_family": "primary_adaptation",
+      "is_exploratory": false,
+      "bootstrap_seed": 2026,
+      "bootstrap_resamples": 10000,
+      "stimulus_match_verified": true,
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-05_shots_64",
       "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.153564453125,
-      "treatment_ler": 0.08797200520833333,
-      "absolute_ler_difference": -0.06559244791666667,
-      "absolute_ler_reduction": 0.06559244791666667,
-      "relative_ler_reduction": 42.71330153683095,
-      "cohen_dz": 4.721935794739596,
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.15102132161458334,
+      "treatment_ler": 0.06752522786458333,
+      "absolute_ler_difference": -0.08349609375,
+      "absolute_ler_reduction": 0.08349609375,
+      "relative_ler_reduction": 55.28761956082446,
+      "cohen_dz": 7.3468471961730994,
       "confidence_level": 0.95,
       "confidence_interval_method": "paired_trajectory_bca_bootstrap",
       "confidence_interval": [
-        -0.07358056238584339,
-        -0.05859375
+        -0.08788950223359941,
+        -0.07905305234246032
       ],
       "bca_detail": {
         "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.06559244791666667,
+        "estimate": -0.08349609375,
         "confidence_level": 0.95,
         "confidence_interval": [
-          -0.07358056238584339,
-          -0.05859375
+          -0.08788950223359941,
+          -0.07905305234246032
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": -0.025821140235424707,
-        "acceleration_a": -0.016646174260432252,
+        "independent_units": 24,
+        "bias_correction_z0": 0.012408128348054286,
+        "acceleration_a": 9.49066988878008e-05,
         "degenerate_zero_variance": false
       },
       "percentile_confidence_interval": [
-        -0.07307942708333333,
-        -0.058268229166666664
+        -0.08795166015625,
+        -0.07912190755208333
       ],
       "student_t_confidence_interval": [
-        -0.0744183733285479,
-        -0.05676652250478544
+        -0.08829506496812509,
+        -0.07869712253187491
       ],
       "pooled_descriptive_binomial": {
         "control": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1887,
-          "shots": 12288,
-          "rate": 0.153564453125,
+          "failures": 7423,
+          "shots": 49152,
+          "rate": 0.15102132161458334,
           "confidence_level": 0.95,
-          "ci95_low": 0.14723181433639765,
-          "ci95_high": 0.16006164874013468
+          "ci95_low": 0.14786630467883585,
+          "ci95_high": 0.15421761141475077
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1081,
-          "shots": 12288,
-          "rate": 0.08797200520833333,
+          "failures": 3319,
+          "shots": 49152,
+          "rate": 0.06752522786458333,
           "confidence_level": 0.95,
-          "ci95_low": 0.08302111256442783,
-          "ci95_high": 0.0931190559139546
+          "ci95_low": 0.06532229870737839,
+          "ci95_high": 0.06977939711263483
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "ok",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.00048828125,
-      "holm_adjusted_p_value": 0.00244140625,
+      "raw_p_value": 1.8179489321282247e-05,
+      "holm_adjusted_p_value": 9.071868812425425e-05,
       "hypothesis_family": "calibration_budget",
       "is_exploratory": false,
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-05_shots_128",
       "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.153564453125,
-      "treatment_ler": 0.069091796875,
-      "absolute_ler_difference": -0.08447265625,
-      "absolute_ler_reduction": 0.08447265625,
-      "relative_ler_reduction": 55.007949125596184,
-      "cohen_dz": 3.3177889755031598,
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.15102132161458334,
+      "treatment_ler": 0.056111653645833336,
+      "absolute_ler_difference": -0.09490966796875,
+      "absolute_ler_reduction": 0.09490966796875,
+      "relative_ler_reduction": 62.84521083120032,
+      "cohen_dz": 6.782903658938829,
       "confidence_level": 0.95,
       "confidence_interval_method": "paired_trajectory_bca_bootstrap",
       "confidence_interval": [
-        -0.09700520833333333,
-        -0.06956555899010934
+        -0.10003662109375,
+        -0.0890523716218364
       ],
       "bca_detail": {
         "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.08447265625,
+        "estimate": -0.09490966796875,
         "confidence_level": 0.95,
         "confidence_interval": [
-          -0.09700520833333333,
-          -0.06956555899010934
+          -0.10003662109375,
+          -0.0890523716218364
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": 0.028454070015040394,
-        "acceleration_a": 0.014847643863182363,
+        "independent_units": 24,
+        "bias_correction_z0": 0.014162923223757095,
+        "acceleration_a": 0.018692781296962002,
         "degenerate_zero_variance": false
       },
       "percentile_confidence_interval": [
-        -0.09765625,
-        -0.07039388020833333
+        -0.10026041666666667,
+        -0.08933512369791667
       ],
       "student_t_confidence_interval": [
-        -0.10064950341714436,
-        -0.06829580908285564
+        -0.10081817558754967,
+        -0.08900116034995033
       ],
       "pooled_descriptive_binomial": {
         "control": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1887,
-          "shots": 12288,
-          "rate": 0.153564453125,
+          "failures": 7423,
+          "shots": 49152,
+          "rate": 0.15102132161458334,
           "confidence_level": 0.95,
-          "ci95_low": 0.14723181433639765,
-          "ci95_high": 0.16006164874013468
+          "ci95_low": 0.14786630467883585,
+          "ci95_high": 0.15421761141475077
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 849,
-          "shots": 12288,
-          "rate": 0.069091796875,
+          "failures": 2758,
+          "shots": 49152,
+          "rate": 0.056111653645833336,
           "confidence_level": 0.95,
-          "ci95_low": 0.06466948601805898,
-          "ci95_high": 0.07371950755748029
+          "ci95_low": 0.054093211232525126,
+          "ci95_high": 0.05818271703244843
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "ok",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.00048828125,
-      "holm_adjusted_p_value": 0.00244140625,
+      "raw_p_value": 1.816160646059112e-05,
+      "holm_adjusted_p_value": 9.071868812425425e-05,
       "hypothesis_family": "calibration_budget",
       "is_exploratory": false,
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-05_shots_256",
       "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.153564453125,
-      "treatment_ler": 0.056966145833333336,
-      "absolute_ler_difference": -0.09659830729166667,
-      "absolute_ler_reduction": 0.09659830729166667,
-      "relative_ler_reduction": 62.90408055113938,
-      "cohen_dz": 3.8976105510858168,
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.15102132161458334,
+      "treatment_ler": 0.052266438802083336,
+      "absolute_ler_difference": -0.0987548828125,
+      "absolute_ler_reduction": 0.0987548828125,
+      "relative_ler_reduction": 65.39135120571197,
+      "cohen_dz": 8.272873432971084,
       "confidence_level": 0.95,
       "confidence_interval_method": "paired_trajectory_bca_bootstrap",
       "confidence_interval": [
-        -0.105712890625,
-        -0.075439453125
+        -0.10247802734375,
+        -0.09279378255208333
       ],
       "bca_detail": {
         "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.09659830729166667,
+        "estimate": -0.0987548828125,
         "confidence_level": 0.95,
         "confidence_interval": [
-          -0.105712890625,
-          -0.075439453125
+          -0.10247802734375,
+          -0.09279378255208333
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": 0.09287860877725654,
-        "acceleration_a": 0.09484840102174676,
+        "independent_units": 24,
+        "bias_correction_z0": 0.05140851469636196,
+        "acceleration_a": 0.053548787218586434,
         "degenerate_zero_variance": false
       },
       "percentile_confidence_interval": [
-        -0.107666015625,
-        -0.08138020833333333
+        -0.10302734375,
+        -0.09375
       ],
       "student_t_confidence_interval": [
-        -0.11234529778651664,
-        -0.0808513167968167
+        -0.10379551713515232,
+        -0.09371424848984768
       ],
       "pooled_descriptive_binomial": {
         "control": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1887,
-          "shots": 12288,
-          "rate": 0.153564453125,
+          "failures": 7423,
+          "shots": 49152,
+          "rate": 0.15102132161458334,
           "confidence_level": 0.95,
-          "ci95_low": 0.14723181433639765,
-          "ci95_high": 0.16006164874013468
+          "ci95_low": 0.14786630467883585,
+          "ci95_high": 0.15421761141475077
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 700,
-          "shots": 12288,
-          "rate": 0.056966145833333336,
+          "failures": 2569,
+          "shots": 49152,
+          "rate": 0.052266438802083336,
           "confidence_level": 0.95,
-          "ci95_low": 0.05293271360741944,
-          "ci95_high": 0.06121099190747455
+          "ci95_low": 0.050315175961151155,
+          "ci95_high": 0.05427079028763993
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "ok",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.00048828125,
-      "holm_adjusted_p_value": 0.00244140625,
+      "raw_p_value": 1.814373762485085e-05,
+      "holm_adjusted_p_value": 9.071868812425425e-05,
       "hypothesis_family": "calibration_budget",
       "is_exploratory": false,
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-05_shots_512",
       "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.153564453125,
-      "treatment_ler": 0.049886067708333336,
-      "absolute_ler_difference": -0.10367838541666667,
-      "absolute_ler_reduction": 0.10367838541666667,
-      "relative_ler_reduction": 67.51457339692635,
-      "cohen_dz": 11.33106952489787,
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.15102132161458334,
+      "treatment_ler": 0.048685709635416664,
+      "absolute_ler_difference": -0.10233561197916667,
+      "absolute_ler_reduction": 0.10233561197916667,
+      "relative_ler_reduction": 67.76236023171225,
+      "cohen_dz": 13.545939480667426,
       "confidence_level": 0.95,
       "confidence_interval_method": "paired_trajectory_bca_bootstrap",
       "confidence_interval": [
-        -0.10872395833333333,
-        -0.09895833333333333
+        -0.10528564453125,
+        -0.09938557942708333
       ],
       "bca_detail": {
         "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.10367838541666667,
+        "estimate": -0.10233561197916667,
         "confidence_level": 0.95,
         "confidence_interval": [
-          -0.10872395833333333,
-          -0.09895833333333333
+          -0.10528564453125,
+          -0.09938557942708333
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": -0.0022559673607489474,
-        "acceleration_a": -0.013058131651078062,
+        "independent_units": 24,
+        "bias_correction_z0": -0.0035092867873360934,
+        "acceleration_a": -0.0010419329560102737,
         "degenerate_zero_variance": false
       },
       "percentile_confidence_interval": [
-        -0.10856119791666667,
-        -0.09879557291666667
+        -0.10526529947916667,
+        -0.09938557942708333
       ],
       "student_t_confidence_interval": [
-        -0.10949196754855521,
-        -0.09786480328477813
+        -0.10552568522251979,
+        -0.09914553873581355
       ],
       "pooled_descriptive_binomial": {
         "control": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1887,
-          "shots": 12288,
-          "rate": 0.153564453125,
+          "failures": 7423,
+          "shots": 49152,
+          "rate": 0.15102132161458334,
           "confidence_level": 0.95,
-          "ci95_low": 0.14723181433639765,
-          "ci95_high": 0.16006164874013468
+          "ci95_low": 0.14786630467883585,
+          "ci95_high": 0.15421761141475077
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 613,
-          "shots": 12288,
-          "rate": 0.049886067708333336,
+          "failures": 2393,
+          "shots": 49152,
+          "rate": 0.048685709635416664,
           "confidence_level": 0.95,
-          "ci95_low": 0.04610305452040821,
-          "ci95_high": 0.05388405171133109
+          "ci95_low": 0.046799668584821125,
+          "ci95_high": 0.05062527629267789
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "ok",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.00048828125,
-      "holm_adjusted_p_value": 0.00244140625,
+      "raw_p_value": 1.816160646059112e-05,
+      "holm_adjusted_p_value": 9.071868812425425e-05,
       "hypothesis_family": "calibration_budget",
       "is_exploratory": false,
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-05_shots_1024",
       "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.153564453125,
-      "treatment_ler": 0.050130208333333336,
-      "absolute_ler_difference": -0.10343424479166667,
-      "absolute_ler_reduction": 0.10343424479166667,
-      "relative_ler_reduction": 67.35559088500266,
-      "cohen_dz": 10.061752711095764,
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.15102132161458334,
+      "treatment_ler": 0.048807779947916664,
+      "absolute_ler_difference": -0.10221354166666667,
+      "absolute_ler_reduction": 0.10221354166666667,
+      "relative_ler_reduction": 67.68153037855315,
+      "cohen_dz": 12.852568607617693,
       "confidence_level": 0.95,
       "confidence_interval_method": "paired_trajectory_bca_bootstrap",
       "confidence_interval": [
-        -0.10921223958333333,
-        -0.09822591145833333
+        -0.10529107957673343,
+        -0.09910074869791667
       ],
       "bca_detail": {
         "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.10343424479166667,
+        "estimate": -0.10221354166666667,
         "confidence_level": 0.95,
         "confidence_interval": [
-          -0.10921223958333333,
-          -0.09822591145833333
+          -0.10529107957673343,
+          -0.09910074869791667
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": -0.007018616792533281,
-        "acceleration_a": -0.01709799586206117,
+        "independent_units": 24,
+        "bias_correction_z0": -0.0023812991114575714,
+        "acceleration_a": -0.0015617399838854177,
         "degenerate_zero_variance": false
       },
       "percentile_confidence_interval": [
-        -0.10896809895833333,
-        -0.09798177083333333
+        -0.10528564453125,
+        -0.0991002400716146
       ],
       "student_t_confidence_interval": [
-        -0.1099658089892333,
-        -0.09690268059410004
+        -0.10557170256343076,
+        -0.09885538076990258
       ],
       "pooled_descriptive_binomial": {
         "control": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1887,
-          "shots": 12288,
-          "rate": 0.153564453125,
+          "failures": 7423,
+          "shots": 49152,
+          "rate": 0.15102132161458334,
           "confidence_level": 0.95,
-          "ci95_low": 0.14723181433639765,
-          "ci95_high": 0.16006164874013468
+          "ci95_low": 0.14786630467883585,
+          "ci95_high": 0.15421761141475077
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 616,
-          "shots": 12288,
-          "rate": 0.050130208333333336,
+          "failures": 2399,
+          "shots": 49152,
+          "rate": 0.048807779947916664,
           "confidence_level": 0.95,
-          "ci95_low": 0.04633822533768195,
-          "ci95_high": 0.05413703876236552
+          "ci95_low": 0.04691947023202615,
+          "ci95_high": 0.050749600348046715
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "ok",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.00048828125,
-      "holm_adjusted_p_value": 0.00244140625,
+      "raw_p_value": 1.816160646059112e-05,
+      "holm_adjusted_p_value": 9.071868812425425e-05,
       "hypothesis_family": "calibration_budget",
       "is_exploratory": false,
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-01",
       "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.029459635416666668,
-      "treatment_ler": 0.029459635416666668,
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.029703776041666668,
+      "treatment_ler": 0.029703776041666668,
       "absolute_ler_difference": 0.0,
       "absolute_ler_reduction": 0.0,
       "relative_ler_reduction": 0.0,
@@ -798,7 +897,7 @@
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 12,
+        "independent_units": 24,
         "bias_correction_z0": 0.0,
         "acceleration_a": 0.0,
         "degenerate_zero_variance": true
@@ -816,28 +915,30 @@
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 362,
-          "shots": 12288,
-          "rate": 0.029459635416666668,
+          "failures": 1460,
+          "shots": 49152,
+          "rate": 0.029703776041666668,
           "confidence_level": 0.95,
-          "ci95_low": 0.026541128466577475,
-          "ci95_high": 0.03260374997773274
+          "ci95_low": 0.028220585868281585,
+          "ci95_high": 0.031242847545277317
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 362,
-          "shots": 12288,
-          "rate": 0.029459635416666668,
+          "failures": 1460,
+          "shots": 49152,
+          "rate": 0.029703776041666668,
           "confidence_level": 0.95,
-          "ci95_low": 0.026541128466577475,
-          "ci95_high": 0.03260374997773274
+          "ci95_low": 0.028220585868281585,
+          "ci95_high": 0.031242847545277317
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "all_zero_differences",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": false,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
       "raw_p_value": 1.0,
       "holm_adjusted_p_value": 1.0,
@@ -846,15 +947,15 @@
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-01",
       "comparison_id": "C1_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.029459635416666668,
-      "treatment_ler": 0.029459635416666668,
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.029703776041666668,
+      "treatment_ler": 0.029703776041666668,
       "absolute_ler_difference": 0.0,
       "absolute_ler_reduction": 0.0,
       "relative_ler_reduction": 0.0,
@@ -875,7 +976,7 @@
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 12,
+        "independent_units": 24,
         "bias_correction_z0": 0.0,
         "acceleration_a": 0.0,
         "degenerate_zero_variance": true
@@ -893,28 +994,30 @@
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 362,
-          "shots": 12288,
-          "rate": 0.029459635416666668,
+          "failures": 1460,
+          "shots": 49152,
+          "rate": 0.029703776041666668,
           "confidence_level": 0.95,
-          "ci95_low": 0.026541128466577475,
-          "ci95_high": 0.03260374997773274
+          "ci95_low": 0.028220585868281585,
+          "ci95_high": 0.031242847545277317
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 362,
-          "shots": 12288,
-          "rate": 0.029459635416666668,
+          "failures": 1460,
+          "shots": 49152,
+          "rate": 0.029703776041666668,
           "confidence_level": 0.95,
-          "ci95_low": 0.026541128466577475,
-          "ci95_high": 0.03260374997773274
+          "ci95_low": 0.028220585868281585,
+          "ci95_high": 0.031242847545277317
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "all_zero_differences",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": false,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
       "raw_p_value": 1.0,
       "holm_adjusted_p_value": 1.0,
@@ -923,939 +1026,963 @@
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-02",
       "comparison_id": "C1_vs_C0",
-      "independent_units": 16,
-      "matched_units": 16,
-      "control_ler": 0.103240966796875,
-      "treatment_ler": 0.06048583984375,
-      "absolute_ler_difference": -0.042755126953125,
-      "absolute_ler_reduction": 0.042755126953125,
-      "relative_ler_reduction": 41.41294708838309,
-      "cohen_dz": 4.642569513076586,
+      "independent_units": 32,
+      "matched_units": 32,
+      "control_ler": 0.1007843017578125,
+      "treatment_ler": 0.0544891357421875,
+      "absolute_ler_difference": -0.046295166015625,
+      "absolute_ler_reduction": 0.046295166015625,
+      "relative_ler_reduction": 45.93489780469341,
+      "cohen_dz": 6.330427002178556,
       "confidence_level": 0.95,
       "confidence_interval_method": "paired_trajectory_bca_bootstrap",
       "confidence_interval": [
-        -0.04693603515625,
-        -0.03825926704175747
+        -0.048614501953125,
+        -0.04356277208236853
       ],
       "bca_detail": {
         "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.042755126953125,
+        "estimate": -0.046295166015625,
         "confidence_level": 0.95,
         "confidence_interval": [
-          -0.04693603515625,
-          -0.03825926704175747
+          -0.048614501953125,
+          -0.04356277208236853
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 16,
-        "bias_correction_z0": -0.0007519885532626153,
-        "acceleration_a": 0.01376353237964396,
+        "independent_units": 32,
+        "bias_correction_z0": 0.030209464999280535,
+        "acceleration_a": 0.018674526577699357,
         "degenerate_zero_variance": false
       },
       "percentile_confidence_interval": [
-        -0.047027587890625,
-        -0.038360595703125
+        -0.04875946044921875,
+        -0.04376964569091797
       ],
       "student_t_confidence_interval": [
-        -0.047662452285460066,
-        -0.037847801620789934
+        -0.048931826584689114,
+        -0.043658505446560886
       ],
       "pooled_descriptive_binomial": {
         "control": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 3383,
-          "shots": 32768,
-          "rate": 0.103240966796875,
+          "failures": 13210,
+          "shots": 131072,
+          "rate": 0.1007843017578125,
           "confidence_level": 0.95,
-          "ci95_low": 0.09996649684191336,
-          "ci95_high": 0.10658595265675688
+          "ci95_low": 0.09915957869303417,
+          "ci95_high": 0.10242671013521855
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1982,
-          "shots": 32768,
-          "rate": 0.06048583984375,
+          "failures": 7142,
+          "shots": 131072,
+          "rate": 0.0544891357421875,
           "confidence_level": 0.95,
-          "ci95_low": 0.0579285458476829,
-          "ci95_high": 0.06312137973327264
+          "ci95_low": 0.05326638665985514,
+          "ci95_high": 0.05573164090359985
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "ok",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.00043680902321148305,
-      "holm_adjusted_p_value": 0.006958035586825315,
+      "raw_p_value": 7.944094101300401e-07,
+      "holm_adjusted_p_value": 1.1850400322755422e-05,
       "hypothesis_family": "secondary_comparisons",
       "is_exploratory": true,
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-02",
       "comparison_id": "C2_vs_C1",
-      "independent_units": 16,
-      "matched_units": 16,
-      "control_ler": 0.06048583984375,
-      "treatment_ler": 0.060943603515625,
-      "absolute_ler_difference": 0.000457763671875,
-      "absolute_ler_reduction": -0.000457763671875,
-      "relative_ler_reduction": -0.756811301715439,
-      "cohen_dz": -0.18801776174880838,
+      "independent_units": 32,
+      "matched_units": 32,
+      "control_ler": 0.0544891357421875,
+      "treatment_ler": 0.05458831787109375,
+      "absolute_ler_difference": 9.918212890625e-05,
+      "absolute_ler_reduction": -9.918212890625e-05,
+      "relative_ler_reduction": -0.18202184262111454,
+      "cohen_dz": -0.05806020583671431,
       "confidence_level": 0.95,
       "confidence_interval_method": "paired_trajectory_bca_bootstrap",
       "confidence_interval": [
-        -0.00042724609375,
-        0.002105712890625
+        -0.0005950927734375,
+        0.00060272216796875
       ],
       "bca_detail": {
         "method": "paired_trajectory_bca_bootstrap",
-        "estimate": 0.000457763671875,
+        "estimate": 9.918212890625e-05,
         "confidence_level": 0.95,
         "confidence_interval": [
-          -0.00042724609375,
-          0.002105712890625
+          -0.0005950927734375,
+          0.00060272216796875
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 16,
-        "bias_correction_z0": 0.07929246436054638,
-        "acceleration_a": 0.06879855310006736,
+        "independent_units": 32,
+        "bias_correction_z0": -0.05115752203633166,
+        "acceleration_a": -0.026527196515695715,
         "degenerate_zero_variance": false
       },
       "percentile_confidence_interval": [
-        -0.000579833984375,
-        0.001708984375
+        -0.00052642822265625,
+        0.0006561279296875
       ],
       "student_t_confidence_interval": [
-        -0.0008395873886265046,
-        0.0017551147323765046
+        -0.0005167125310821476,
+        0.0007150767888946476
       ],
       "pooled_descriptive_binomial": {
         "control": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1982,
-          "shots": 32768,
-          "rate": 0.06048583984375,
+          "failures": 7142,
+          "shots": 131072,
+          "rate": 0.0544891357421875,
           "confidence_level": 0.95,
-          "ci95_low": 0.0579285458476829,
-          "ci95_high": 0.06312137973327264
+          "ci95_low": 0.05326638665985514,
+          "ci95_high": 0.05573164090359985
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 1997,
-          "shots": 32768,
-          "rate": 0.060943603515625,
+          "failures": 7155,
+          "shots": 131072,
+          "rate": 0.05458831787109375,
           "confidence_level": 0.95,
-          "ci95_low": 0.05837715171786778,
-          "ci95_high": 0.06358821758432744
+          "ci95_low": 0.05336451327079207,
+          "ci95_high": 0.05583187408309
+        }
+      },
+      "hypothesis_test": "wilcoxon_signed_rank_exact",
+      "hypothesis_test_status": "exact_tie_aware_permutation",
+      "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": true,
+      "wilcoxon_statistic": 22.5,
+      "raw_p_value": 0.640625,
+      "holm_adjusted_p_value": 1.0,
+      "hypothesis_family": "secondary_comparisons",
+      "is_exploratory": true,
+      "bootstrap_seed": 2026,
+      "bootstrap_resamples": 10000,
+      "stimulus_match_verified": true,
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
+    },
+    {
+      "experiment_id": "EXP-03_corr_04",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.066650390625,
+      "treatment_ler": 0.053731282552083336,
+      "absolute_ler_difference": -0.012919108072916666,
+      "absolute_ler_reduction": 0.012919108072916666,
+      "relative_ler_reduction": 19.383394383394382,
+      "cohen_dz": 2.4393035570974018,
+      "confidence_level": 0.95,
+      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
+      "confidence_interval": [
+        -0.014912923177083334,
+        -0.0108642578125
+      ],
+      "bca_detail": {
+        "method": "paired_trajectory_bca_bootstrap",
+        "estimate": -0.012919108072916666,
+        "confidence_level": 0.95,
+        "confidence_interval": [
+          -0.014912923177083334,
+          -0.0108642578125
+        ],
+        "n_resamples": 10000,
+        "seed": 2026,
+        "independent_units": 24,
+        "bias_correction_z0": 0.0020053039636734648,
+        "acceleration_a": -5.2093734858624334e-05,
+        "degenerate_zero_variance": false
+      },
+      "percentile_confidence_interval": [
+        -0.014912923177083334,
+        -0.0108642578125
+      ],
+      "student_t_confidence_interval": [
+        -0.015155509066793398,
+        -0.010682707079039934
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 3276,
+          "shots": 49152,
+          "rate": 0.066650390625,
+          "confidence_level": 0.95,
+          "ci95_low": 0.06446089637539337,
+          "ci95_high": 0.06889123049265171
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 2641,
+          "shots": 49152,
+          "rate": 0.053731282552083336,
+          "confidence_level": 0.95,
+          "ci95_low": 0.051754093935871784,
+          "ci95_high": 0.05576138147601825
+        }
+      },
+      "hypothesis_test": "wilcoxon_signed_rank",
+      "hypothesis_test_status": "ok",
+      "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
+      "wilcoxon_statistic": 0.0,
+      "raw_p_value": 1.809021518874531e-05,
+      "holm_adjusted_p_value": 0.00019840500563805778,
+      "hypothesis_family": "secondary_comparisons",
+      "is_exploratory": true,
+      "bootstrap_seed": 2026,
+      "bootstrap_resamples": 10000,
+      "stimulus_match_verified": true,
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
+    },
+    {
+      "experiment_id": "EXP-03_corr_08",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.09940592447916667,
+      "treatment_ler": 0.050740559895833336,
+      "absolute_ler_difference": -0.048665364583333336,
+      "absolute_ler_reduction": 0.048665364583333336,
+      "relative_ler_reduction": 48.95620139173148,
+      "cohen_dz": 8.098719059130529,
+      "confidence_level": 0.95,
+      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
+      "confidence_interval": [
+        -0.05145263671875,
+        -0.04669189453125
+      ],
+      "bca_detail": {
+        "method": "paired_trajectory_bca_bootstrap",
+        "estimate": -0.048665364583333336,
+        "confidence_level": 0.95,
+        "confidence_interval": [
+          -0.05145263671875,
+          -0.04669189453125
+        ],
+        "n_resamples": 10000,
+        "seed": 2026,
+        "independent_units": 24,
+        "bias_correction_z0": -0.041872925227674336,
+        "acceleration_a": -0.03672131108365639,
+        "degenerate_zero_variance": false
+      },
+      "percentile_confidence_interval": [
+        -0.051106770833333336,
+        -0.046468098958333336
+      ],
+      "student_t_confidence_interval": [
+        -0.05120275118298391,
+        -0.04612797798368276
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 4886,
+          "shots": 49152,
+          "rate": 0.09940592447916667,
+          "confidence_level": 0.95,
+          "ci95_low": 0.09677432643695977,
+          "ci95_high": 0.10208493924314692
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 2494,
+          "shots": 49152,
+          "rate": 0.050740559895833336,
+          "confidence_level": 0.95,
+          "ci95_low": 0.04881676088685678,
+          "ci95_high": 0.05271763356789456
+        }
+      },
+      "hypothesis_test": "wilcoxon_signed_rank",
+      "hypothesis_test_status": "ok",
+      "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
+      "wilcoxon_statistic": 0.0,
+      "raw_p_value": 1.8036818694368888e-05,
+      "holm_adjusted_p_value": 0.00019840500563805778,
+      "hypothesis_family": "secondary_comparisons",
+      "is_exploratory": true,
+      "bootstrap_seed": 2026,
+      "bootstrap_resamples": 10000,
+      "stimulus_match_verified": true,
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
+    },
+    {
+      "experiment_id": "EXP-03_corr_16",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.16788736979166666,
+      "treatment_ler": 0.058146158854166664,
+      "absolute_ler_difference": -0.1097412109375,
+      "absolute_ler_reduction": 0.1097412109375,
+      "relative_ler_reduction": 65.3659718856035,
+      "cohen_dz": 8.208970405717833,
+      "confidence_level": 0.95,
+      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
+      "confidence_interval": [
+        -0.11440022786458333,
+        -0.10384114583333333
+      ],
+      "bca_detail": {
+        "method": "paired_trajectory_bca_bootstrap",
+        "estimate": -0.1097412109375,
+        "confidence_level": 0.95,
+        "confidence_interval": [
+          -0.11440022786458333,
+          -0.10384114583333333
+        ],
+        "n_resamples": 10000,
+        "seed": 2026,
+        "independent_units": 24,
+        "bias_correction_z0": 0.03497459340609293,
+        "acceleration_a": 0.0206865915386417,
+        "degenerate_zero_variance": false
+      },
+      "percentile_confidence_interval": [
+        -0.11474609375,
+        -0.10428873697916667
+      ],
+      "student_t_confidence_interval": [
+        -0.11538621231866805,
+        -0.10409620955633195
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 8252,
+          "shots": 49152,
+          "rate": 0.16788736979166666,
+          "confidence_level": 0.95,
+          "ci95_low": 0.16459259487896066,
+          "ci95_high": 0.17122141588103543
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 2858,
+          "shots": 49152,
+          "rate": 0.058146158854166664,
+          "confidence_level": 0.95,
+          "ci95_low": 0.056093273906038035,
+          "ci95_high": 0.06025141789737132
+        }
+      },
+      "hypothesis_test": "wilcoxon_signed_rank",
+      "hypothesis_test_status": "ok",
+      "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
+      "wilcoxon_statistic": 0.0,
+      "raw_p_value": 1.8197386214786344e-05,
+      "holm_adjusted_p_value": 0.00019840500563805778,
+      "hypothesis_family": "secondary_comparisons",
+      "is_exploratory": true,
+      "bootstrap_seed": 2026,
+      "bootstrap_resamples": 10000,
+      "stimulus_match_verified": true,
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
+    },
+    {
+      "experiment_id": "EXP-04",
+      "comparison_id": "C2_vs_C1",
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.10675048828125,
+      "treatment_ler": 0.1033935546875,
+      "absolute_ler_difference": -0.00335693359375,
+      "absolute_ler_reduction": 0.00335693359375,
+      "relative_ler_reduction": 3.1446540880503147,
+      "cohen_dz": 0.5950085820397866,
+      "confidence_level": 0.95,
+      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
+      "confidence_interval": [
+        -0.005513509114583333,
+        -0.0010579427083333333
+      ],
+      "bca_detail": {
+        "method": "paired_trajectory_bca_bootstrap",
+        "estimate": -0.00335693359375,
+        "confidence_level": 0.95,
+        "confidence_interval": [
+          -0.005513509114583333,
+          -0.0010579427083333333
+        ],
+        "n_resamples": 10000,
+        "seed": 2026,
+        "independent_units": 24,
+        "bias_correction_z0": 0.013661549045363623,
+        "acceleration_a": 0.011075771147357876,
+        "degenerate_zero_variance": false
+      },
+      "percentile_confidence_interval": [
+        -0.005574544270833333,
+        -0.0011393229166666667
+      ],
+      "student_t_confidence_interval": [
+        -0.005739266858247506,
+        -0.0009746003292524937
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 5247,
+          "shots": 49152,
+          "rate": 0.10675048828125,
+          "confidence_level": 0.95,
+          "ci95_low": 0.10403368204925592,
+          "ci95_high": 0.10951383457860792
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 5082,
+          "shots": 49152,
+          "rate": 0.1033935546875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.10071516833476102,
+          "ci95_high": 0.1061188816564821
+        }
+      },
+      "hypothesis_test": "wilcoxon_signed_rank",
+      "hypothesis_test_status": "ok",
+      "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
+      "wilcoxon_statistic": 54.0,
+      "raw_p_value": 0.010542177572529232,
+      "holm_adjusted_p_value": 0.06325306543517539,
+      "hypothesis_family": "secondary_comparisons",
+      "is_exploratory": true,
+      "bootstrap_seed": 2026,
+      "bootstrap_resamples": 10000,
+      "stimulus_match_verified": true,
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
+    },
+    {
+      "experiment_id": "EXP-05_shots_0",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.15102132161458334,
+      "treatment_ler": 0.07741292317708333,
+      "absolute_ler_difference": -0.0736083984375,
+      "absolute_ler_reduction": 0.0736083984375,
+      "relative_ler_reduction": 48.740401454937356,
+      "cohen_dz": 5.129329023698681,
+      "confidence_level": 0.95,
+      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
+      "confidence_interval": [
+        -0.07881673177083333,
+        -0.06770833333333333
+      ],
+      "bca_detail": {
+        "method": "paired_trajectory_bca_bootstrap",
+        "estimate": -0.0736083984375,
+        "confidence_level": 0.95,
+        "confidence_interval": [
+          -0.07881673177083333,
+          -0.06770833333333333
+        ],
+        "n_resamples": 10000,
+        "seed": 2026,
+        "independent_units": 24,
+        "bias_correction_z0": 0.015040336678635672,
+        "acceleration_a": 0.01740926067340149,
+        "degenerate_zero_variance": false
+      },
+      "percentile_confidence_interval": [
+        -0.07908121744791667,
+        -0.06803385416666667
+      ],
+      "student_t_confidence_interval": [
+        -0.07966808003332747,
+        -0.06754871684167253
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 7423,
+          "shots": 49152,
+          "rate": 0.15102132161458334,
+          "confidence_level": 0.95,
+          "ci95_low": 0.14786630467883585,
+          "ci95_high": 0.15421761141475077
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 3805,
+          "shots": 49152,
+          "rate": 0.07741292317708333,
+          "confidence_level": 0.95,
+          "ci95_low": 0.0750651689693202,
+          "ci95_high": 0.07981072757061365
+        }
+      },
+      "hypothesis_test": "wilcoxon_signed_rank",
+      "hypothesis_test_status": "ok",
+      "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
+      "wilcoxon_statistic": 0.0,
+      "raw_p_value": 1.816160646059112e-05,
+      "holm_adjusted_p_value": 0.00019840500563805778,
+      "hypothesis_family": "secondary_comparisons",
+      "is_exploratory": true,
+      "bootstrap_seed": 2026,
+      "bootstrap_resamples": 10000,
+      "stimulus_match_verified": true,
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
+    },
+    {
+      "experiment_id": "EXP-06",
+      "comparison_id": "C1_vs_C0",
+      "independent_units": 32,
+      "matched_units": 32,
+      "control_ler": 0.15185546875,
+      "treatment_ler": 0.0775604248046875,
+      "absolute_ler_difference": -0.0742950439453125,
+      "absolute_ler_reduction": 0.0742950439453125,
+      "relative_ler_reduction": 48.924839228295816,
+      "cohen_dz": 7.819330031191306,
+      "confidence_level": 0.95,
+      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
+      "confidence_interval": [
+        -0.077545166015625,
+        -0.0711212158203125
+      ],
+      "bca_detail": {
+        "method": "paired_trajectory_bca_bootstrap",
+        "estimate": -0.0742950439453125,
+        "confidence_level": 0.95,
+        "confidence_interval": [
+          -0.077545166015625,
+          -0.0711212158203125
+        ],
+        "n_resamples": 10000,
+        "seed": 2026,
+        "independent_units": 32,
+        "bias_correction_z0": 0.015667067624769982,
+        "acceleration_a": -0.0041389784486149375,
+        "degenerate_zero_variance": false
+      },
+      "percentile_confidence_interval": [
+        -0.0775604248046875,
+        -0.071136474609375
+      ],
+      "student_t_confidence_interval": [
+        -0.07772068522940821,
+        -0.07086940266121679
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 9952,
+          "shots": 65536,
+          "rate": 0.15185546875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.14911566621321476,
+          "ci95_high": 0.154626134401778
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 5083,
+          "shots": 65536,
+          "rate": 0.0775604248046875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.07552368563242084,
+          "ci95_high": 0.07963466018838114
+        }
+      },
+      "hypothesis_test": "wilcoxon_signed_rank",
+      "hypothesis_test_status": "ok",
+      "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
+      "wilcoxon_statistic": 0.0,
+      "raw_p_value": 7.930924426051183e-07,
+      "holm_adjusted_p_value": 1.1850400322755422e-05,
+      "hypothesis_family": "secondary_comparisons",
+      "is_exploratory": true,
+      "bootstrap_seed": 2026,
+      "bootstrap_resamples": 10000,
+      "stimulus_match_verified": true,
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
+    },
+    {
+      "experiment_id": "EXP-06",
+      "comparison_id": "C2_vs_C1",
+      "independent_units": 32,
+      "matched_units": 32,
+      "control_ler": 0.0775604248046875,
+      "treatment_ler": 0.052947998046875,
+      "absolute_ler_difference": -0.0246124267578125,
+      "absolute_ler_reduction": 0.0246124267578125,
+      "relative_ler_reduction": 31.733228408420224,
+      "cohen_dz": 2.589336335288374,
+      "confidence_level": 0.95,
+      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
+      "confidence_interval": [
+        -0.027618408203125,
+        -0.021209716796875
+      ],
+      "bca_detail": {
+        "method": "paired_trajectory_bca_bootstrap",
+        "estimate": -0.0246124267578125,
+        "confidence_level": 0.95,
+        "confidence_interval": [
+          -0.027618408203125,
+          -0.021209716796875
+        ],
+        "n_resamples": 10000,
+        "seed": 2026,
+        "independent_units": 32,
+        "bias_correction_z0": 0.014288267319718518,
+        "acceleration_a": 0.012873213264031633,
+        "degenerate_zero_variance": false
+      },
+      "percentile_confidence_interval": [
+        -0.0277252197265625,
+        -0.0213623046875
+      ],
+      "student_t_confidence_interval": [
+        -0.028039453985167273,
+        -0.021185399530457727
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 5083,
+          "shots": 65536,
+          "rate": 0.0775604248046875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.07552368563242084,
+          "ci95_high": 0.07963466018838114
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 3470,
+          "shots": 65536,
+          "rate": 0.052947998046875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.05124576209141492,
+          "ci95_high": 0.05468995263741167
+        }
+      },
+      "hypothesis_test": "wilcoxon_signed_rank",
+      "hypothesis_test_status": "ok",
+      "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
+      "wilcoxon_statistic": 1.0,
+      "raw_p_value": 8.655660499271957e-07,
+      "holm_adjusted_p_value": 1.1850400322755422e-05,
+      "hypothesis_family": "secondary_comparisons",
+      "is_exploratory": true,
+      "bootstrap_seed": 2026,
+      "bootstrap_resamples": 10000,
+      "stimulus_match_verified": true,
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
+    },
+    {
+      "experiment_id": "EXP-06",
+      "comparison_id": "C2_vs_V1",
+      "independent_units": 32,
+      "matched_units": 32,
+      "control_ler": 0.15185546875,
+      "treatment_ler": 0.052947998046875,
+      "absolute_ler_difference": -0.098907470703125,
+      "absolute_ler_reduction": 0.098907470703125,
+      "relative_ler_reduction": 65.13263665594856,
+      "cohen_dz": 14.316550299534539,
+      "confidence_level": 0.95,
+      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
+      "confidence_interval": [
+        -0.101348876953125,
+        -0.096588134765625
+      ],
+      "bca_detail": {
+        "method": "paired_trajectory_bca_bootstrap",
+        "estimate": -0.098907470703125,
+        "confidence_level": 0.95,
+        "confidence_interval": [
+          -0.101348876953125,
+          -0.096588134765625
+        ],
+        "n_resamples": 10000,
+        "seed": 2026,
+        "independent_units": 32,
+        "bias_correction_z0": 0.008021296494625931,
+        "acceleration_a": -0.006051859369089833,
+        "degenerate_zero_variance": false
+      },
+      "percentile_confidence_interval": [
+        -0.10133399963378906,
+        -0.0965728759765625
+      ],
+      "student_t_confidence_interval": [
+        -0.10139829042886507,
+        -0.09641665097738493
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 9952,
+          "shots": 65536,
+          "rate": 0.15185546875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.14911566621321476,
+          "ci95_high": 0.154626134401778
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 3470,
+          "shots": 65536,
+          "rate": 0.052947998046875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.05124576209141492,
+          "ci95_high": 0.05468995263741167
+        }
+      },
+      "hypothesis_test": "wilcoxon_signed_rank",
+      "hypothesis_test_status": "ok",
+      "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
+      "wilcoxon_statistic": 0.0,
+      "raw_p_value": 7.900266881836949e-07,
+      "holm_adjusted_p_value": 1.1850400322755422e-05,
+      "hypothesis_family": "secondary_comparisons",
+      "is_exploratory": true,
+      "bootstrap_seed": 2026,
+      "bootstrap_resamples": 10000,
+      "stimulus_match_verified": true,
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
+    },
+    {
+      "experiment_id": "EXP-06",
+      "comparison_id": "C2_vs_Oracle",
+      "independent_units": 32,
+      "matched_units": 32,
+      "control_ler": 0.05535888671875,
+      "treatment_ler": 0.052947998046875,
+      "absolute_ler_difference": -0.002410888671875,
+      "absolute_ler_reduction": 0.002410888671875,
+      "relative_ler_reduction": 4.355016538037487,
+      "cohen_dz": 0.5312424918673923,
+      "confidence_level": 0.95,
+      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
+      "confidence_interval": [
+        -0.003570556640625,
+        -0.00012010801193126919
+      ],
+      "bca_detail": {
+        "method": "paired_trajectory_bca_bootstrap",
+        "estimate": -0.002410888671875,
+        "confidence_level": 0.95,
+        "confidence_interval": [
+          -0.003570556640625,
+          -0.00012010801193126919
+        ],
+        "n_resamples": 10000,
+        "seed": 2026,
+        "independent_units": 32,
+        "bias_correction_z0": 0.07677819172498307,
+        "acceleration_a": 0.07376247638111799,
+        "degenerate_zero_variance": false
+      },
+      "percentile_confidence_interval": [
+        -0.0037994384765625,
+        -0.0007171630859375
+      ],
+      "student_t_confidence_interval": [
+        -0.004047086963833609,
+        -0.0007746903799163909
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 3628,
+          "shots": 65536,
+          "rate": 0.05535888671875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.05362017957639117,
+          "ci95_high": 0.057137093505099525
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 3470,
+          "shots": 65536,
+          "rate": 0.052947998046875,
+          "confidence_level": 0.95,
+          "ci95_low": 0.05124576209141492,
+          "ci95_high": 0.05468995263741167
+        }
+      },
+      "hypothesis_test": "wilcoxon_signed_rank",
+      "hypothesis_test_status": "ok",
+      "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": false,
+      "wilcoxon_statistic": 63.5,
+      "raw_p_value": 0.0008603746722818587,
+      "holm_adjusted_p_value": 0.006022622705973011,
+      "hypothesis_family": "secondary_comparisons",
+      "is_exploratory": true,
+      "bootstrap_seed": 2026,
+      "bootstrap_resamples": 10000,
+      "stimulus_match_verified": true,
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
+    },
+    {
+      "experiment_id": "EXP-09",
+      "comparison_id": "C2_vs_C0",
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.024027506510416668,
+      "treatment_ler": 0.02447509765625,
+      "absolute_ler_difference": 0.0004475911458333333,
+      "absolute_ler_reduction": -0.0004475911458333333,
+      "relative_ler_reduction": -1.8628281117696863,
+      "cohen_dz": -0.48597086846497867,
+      "confidence_level": 0.95,
+      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
+      "confidence_interval": [
+        0.00016276041666666666,
+        0.00091552734375
+      ],
+      "bca_detail": {
+        "method": "paired_trajectory_bca_bootstrap",
+        "estimate": 0.0004475911458333333,
+        "confidence_level": 0.95,
+        "confidence_interval": [
+          0.00016276041666666666,
+          0.00091552734375
+        ],
+        "n_resamples": 10000,
+        "seed": 2026,
+        "independent_units": 24,
+        "bias_correction_z0": 0.04914969544003147,
+        "acceleration_a": 0.05684169103437434,
+        "degenerate_zero_variance": false
+      },
+      "percentile_confidence_interval": [
+        0.0001220703125,
+        0.0008341471354166666
+      ],
+      "student_t_confidence_interval": [
+        5.867654768541863e-05,
+        0.000836505743981248
+      ],
+      "pooled_descriptive_binomial": {
+        "control": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1181,
+          "shots": 49152,
+          "rate": 0.024027506510416668,
+          "confidence_level": 0.95,
+          "ci95_low": 0.022691712381515915,
+          "ci95_high": 0.02541991075952323
+        },
+        "treatment": {
+          "method": "clopper_pearson_pooled_shot_binomial",
+          "descriptive_only": true,
+          "assumption": "independent_binomial_shots",
+          "failures": 1203,
+          "shots": 49152,
+          "rate": 0.02447509765625,
+          "confidence_level": 0.95,
+          "ci95_low": 0.02312703875514008,
+          "ci95_high": 0.02587970848245808
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank_exact",
       "hypothesis_test_status": "small_nonzero_sample_exact",
       "hypothesis_test_fallback_used": false,
-      "wilcoxon_statistic": 5.0,
-      "raw_p_value": 0.625,
-      "holm_adjusted_p_value": 1.0,
-      "hypothesis_family": "secondary_comparisons",
-      "is_exploratory": true,
-      "bootstrap_seed": 2026,
-      "bootstrap_resamples": 10000,
-      "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
-    },
-    {
-      "experiment_id": "EXP-03_corr_04",
-      "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.06656901041666667,
-      "treatment_ler": 0.060465494791666664,
-      "absolute_ler_difference": -0.006103515625,
-      "absolute_ler_reduction": 0.006103515625,
-      "relative_ler_reduction": 9.168704156479217,
-      "cohen_dz": 0.41589022285700433,
-      "confidence_level": 0.95,
-      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
-      "confidence_interval": [
-        -0.013649184243736942,
-        0.0023600260416666665
-      ],
-      "bca_detail": {
-        "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.006103515625,
-        "confidence_level": 0.95,
-        "confidence_interval": [
-          -0.013649184243736942,
-          0.0023600260416666665
-        ],
-        "n_resamples": 10000,
-        "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": 0.010778710290106092,
-        "acceleration_a": 0.012865890975469533,
-        "degenerate_zero_variance": false
-      },
-      "percentile_confidence_interval": [
-        -0.013916015625,
-        0.001953125
-      ],
-      "student_t_confidence_interval": [
-        -0.015428064751530666,
-        0.003221033501530666
-      ],
-      "pooled_descriptive_binomial": {
-        "control": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 818,
-          "shots": 12288,
-          "rate": 0.06656901041666667,
-          "confidence_level": 0.95,
-          "ci95_low": 0.06222396061317209,
-          "ci95_high": 0.07112070489153657
-        },
-        "treatment": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 743,
-          "shots": 12288,
-          "rate": 0.060465494791666664,
-          "confidence_level": 0.95,
-          "ci95_low": 0.05631508300545765,
-          "ci95_high": 0.0648255762120735
-        }
-      },
-      "hypothesis_test": "wilcoxon_signed_rank",
-      "hypothesis_test_status": "ok",
-      "hypothesis_test_fallback_used": false,
-      "wilcoxon_statistic": 20.5,
-      "raw_p_value": 0.15771484375,
-      "holm_adjusted_p_value": 0.9462890625,
-      "hypothesis_family": "secondary_comparisons",
-      "is_exploratory": true,
-      "bootstrap_seed": 2026,
-      "bootstrap_resamples": 10000,
-      "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
-    },
-    {
-      "experiment_id": "EXP-03_corr_08",
-      "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.09969075520833333,
-      "treatment_ler": 0.051106770833333336,
-      "absolute_ler_difference": -0.048583984375,
-      "absolute_ler_reduction": 0.048583984375,
-      "relative_ler_reduction": 48.734693877551024,
-      "cohen_dz": 3.6547754767030187,
-      "confidence_level": 0.95,
-      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
-      "confidence_interval": [
-        -0.055419921875,
-        -0.041015625
-      ],
-      "bca_detail": {
-        "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.048583984375,
-        "confidence_level": 0.95,
-        "confidence_interval": [
-          -0.055419921875,
-          -0.041015625
-        ],
-        "n_resamples": 10000,
-        "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": 0.017171247472601608,
-        "acceleration_a": 0.015101878595379929,
-        "degenerate_zero_variance": false
-      },
-      "percentile_confidence_interval": [
-        -0.055745442708333336,
-        -0.041341145833333336
-      ],
-      "student_t_confidence_interval": [
-        -0.057030136856428826,
-        -0.040137831893571174
-      ],
-      "pooled_descriptive_binomial": {
-        "control": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 1225,
-          "shots": 12288,
-          "rate": 0.09969075520833333,
-          "confidence_level": 0.95,
-          "ci95_low": 0.09444832165336443,
-          "ci95_high": 0.10512365792816356
-        },
-        "treatment": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 628,
-          "shots": 12288,
-          "rate": 0.051106770833333336,
-          "confidence_level": 0.95,
-          "ci95_low": 0.047279160500245644,
-          "ci95_high": 0.05514873564172137
-        }
-      },
-      "hypothesis_test": "wilcoxon_signed_rank",
-      "hypothesis_test_status": "ok",
-      "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": true,
+      "wilcoxon_tie_aware_exact": true,
       "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.00048828125,
-      "holm_adjusted_p_value": 0.006958035586825315,
+      "raw_p_value": 0.0625,
+      "holm_adjusted_p_value": 0.3125,
       "hypothesis_family": "secondary_comparisons",
       "is_exploratory": true,
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
-    },
-    {
-      "experiment_id": "EXP-03_corr_16",
-      "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.16837565104166666,
-      "treatment_ler": 0.06502278645833333,
-      "absolute_ler_difference": -0.10335286458333333,
-      "absolute_ler_reduction": 0.10335286458333333,
-      "relative_ler_reduction": 61.382310294828414,
-      "cohen_dz": 3.396883386439562,
-      "confidence_level": 0.95,
-      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
-      "confidence_interval": [
-        -0.11735026041666667,
-        -0.08439127604166667
-      ],
-      "bca_detail": {
-        "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.10335286458333333,
-        "confidence_level": 0.95,
-        "confidence_interval": [
-          -0.11735026041666667,
-          -0.08439127604166667
-        ],
-        "n_resamples": 10000,
-        "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": 0.035225410691354,
-        "acceleration_a": 0.0370765412556408,
-        "degenerate_zero_variance": false
-      },
-      "percentile_confidence_interval": [
-        -0.11889851888020832,
-        -0.08650716145833333
-      ],
-      "student_t_confidence_interval": [
-        -0.1226844900130386,
-        -0.08402123915362805
-      ],
-      "pooled_descriptive_binomial": {
-        "control": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 2069,
-          "shots": 12288,
-          "rate": 0.16837565104166666,
-          "confidence_level": 0.95,
-          "ci95_low": 0.16179785243190054,
-          "ci95_high": 0.1751109231673422
-        },
-        "treatment": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 799,
-          "shots": 12288,
-          "rate": 0.06502278645833333,
-          "confidence_level": 0.95,
-          "ci95_low": 0.0607259822380433,
-          "ci95_high": 0.06952699981087841
-        }
-      },
-      "hypothesis_test": "wilcoxon_signed_rank",
-      "hypothesis_test_status": "ok",
-      "hypothesis_test_fallback_used": false,
-      "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.00048828125,
-      "holm_adjusted_p_value": 0.006958035586825315,
-      "hypothesis_family": "secondary_comparisons",
-      "is_exploratory": true,
-      "bootstrap_seed": 2026,
-      "bootstrap_resamples": 10000,
-      "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
-    },
-    {
-      "experiment_id": "EXP-04",
-      "comparison_id": "C2_vs_C1",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.11572265625,
-      "treatment_ler": 0.10693359375,
-      "absolute_ler_difference": -0.0087890625,
-      "absolute_ler_reduction": 0.0087890625,
-      "relative_ler_reduction": 7.594936708860759,
-      "cohen_dz": 0.6189192588788767,
-      "confidence_level": 0.95,
-      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
-      "confidence_interval": [
-        -0.015462239583333334,
-        -0.000244140625
-      ],
-      "bca_detail": {
-        "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.0087890625,
-        "confidence_level": 0.95,
-        "confidence_interval": [
-          -0.015462239583333334,
-          -0.000244140625
-        ],
-        "n_resamples": 10000,
-        "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": 0.026322636310952642,
-        "acceleration_a": 0.03046003606504208,
-        "degenerate_zero_variance": false
-      },
-      "percentile_confidence_interval": [
-        -0.015950520833333332,
-        -0.0008951822916666666
-      ],
-      "student_t_confidence_interval": [
-        -0.01781173195557644,
-        0.0002336069555764434
-      ],
-      "pooled_descriptive_binomial": {
-        "control": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 1422,
-          "shots": 12288,
-          "rate": 0.11572265625,
-          "confidence_level": 0.95,
-          "ci95_low": 0.11011744430986575,
-          "ci95_high": 0.12151059316039604
-        },
-        "treatment": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 1314,
-          "shots": 12288,
-          "rate": 0.10693359375,
-          "confidence_level": 0.95,
-          "ci95_low": 0.10152252089754205,
-          "ci95_high": 0.11253163241821064
-        }
-      },
-      "hypothesis_test": "wilcoxon_signed_rank",
-      "hypothesis_test_status": "ok",
-      "hypothesis_test_fallback_used": false,
-      "wilcoxon_statistic": 10.5,
-      "raw_p_value": 0.0458984375,
-      "holm_adjusted_p_value": 0.3212890625,
-      "hypothesis_family": "secondary_comparisons",
-      "is_exploratory": true,
-      "bootstrap_seed": 2026,
-      "bootstrap_resamples": 10000,
-      "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
-    },
-    {
-      "experiment_id": "EXP-05_shots_0",
-      "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.153564453125,
-      "treatment_ler": 0.10880533854166667,
-      "absolute_ler_difference": -0.044759114583333336,
-      "absolute_ler_reduction": 0.044759114583333336,
-      "relative_ler_reduction": 29.14679385267621,
-      "cohen_dz": 2.021681264179572,
-      "confidence_level": 0.95,
-      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
-      "confidence_interval": [
-        -0.052652994791666664,
-        -0.024428109233591695
-      ],
-      "bca_detail": {
-        "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.044759114583333336,
-        "confidence_level": 0.95,
-        "confidence_interval": [
-          -0.052652994791666664,
-          -0.024428109233591695
-        ],
-        "n_resamples": 10000,
-        "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": 0.10169345168304682,
-        "acceleration_a": 0.1068566137272477,
-        "degenerate_zero_variance": false
-      },
-      "percentile_confidence_interval": [
-        -0.05419921875,
-        -0.031168619791666668
-      ],
-      "student_t_confidence_interval": [
-        -0.0588259139061977,
-        -0.03069231526046897
-      ],
-      "pooled_descriptive_binomial": {
-        "control": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 1887,
-          "shots": 12288,
-          "rate": 0.153564453125,
-          "confidence_level": 0.95,
-          "ci95_low": 0.14723181433639765,
-          "ci95_high": 0.16006164874013468
-        },
-        "treatment": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 1337,
-          "shots": 12288,
-          "rate": 0.10880533854166667,
-          "confidence_level": 0.95,
-          "ci95_low": 0.1033519920232635,
-          "ci95_high": 0.1144447468423097
-        }
-      },
-      "hypothesis_test": "wilcoxon_signed_rank",
-      "hypothesis_test_status": "ok",
-      "hypothesis_test_fallback_used": false,
-      "wilcoxon_statistic": 1.0,
-      "raw_p_value": 0.0009765625,
-      "holm_adjusted_p_value": 0.009765625,
-      "hypothesis_family": "secondary_comparisons",
-      "is_exploratory": true,
-      "bootstrap_seed": 2026,
-      "bootstrap_resamples": 10000,
-      "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
-    },
-    {
-      "experiment_id": "EXP-06",
-      "comparison_id": "C1_vs_C0",
-      "independent_units": 16,
-      "matched_units": 16,
-      "control_ler": 0.1531982421875,
-      "treatment_ler": 0.10064697265625,
-      "absolute_ler_difference": -0.05255126953125,
-      "absolute_ler_reduction": 0.05255126953125,
-      "relative_ler_reduction": 34.30278884462152,
-      "cohen_dz": 2.7934450306335274,
-      "confidence_level": 0.95,
-      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
-      "confidence_interval": [
-        -0.06219482421875,
-        -0.0440673828125
-      ],
-      "bca_detail": {
-        "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.05255126953125,
-        "confidence_level": 0.95,
-        "confidence_interval": [
-          -0.06219482421875,
-          -0.0440673828125
-        ],
-        "n_resamples": 10000,
-        "seed": 2026,
-        "independent_units": 16,
-        "bias_correction_z0": -0.005263943686483788,
-        "acceleration_a": -0.014797287350850867,
-        "degenerate_zero_variance": false
-      },
-      "percentile_confidence_interval": [
-        -0.06182861328125,
-        -0.0438232421875
-      ],
-      "student_t_confidence_interval": [
-        -0.06257566399155276,
-        -0.04252687507094723
-      ],
-      "pooled_descriptive_binomial": {
-        "control": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 2510,
-          "shots": 16384,
-          "rate": 0.1531982421875,
-          "confidence_level": 0.95,
-          "ci95_low": 0.14771451040785316,
-          "ci95_high": 0.15880538840140804
-        },
-        "treatment": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 1649,
-          "shots": 16384,
-          "rate": 0.10064697265625,
-          "confidence_level": 0.95,
-          "ci95_low": 0.09608079373761559,
-          "ci95_high": 0.10535547001166068
-        }
-      },
-      "hypothesis_test": "wilcoxon_signed_rank",
-      "hypothesis_test_status": "ok",
-      "hypothesis_test_fallback_used": false,
-      "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.0004348772241765822,
-      "holm_adjusted_p_value": 0.006958035586825315,
-      "hypothesis_family": "secondary_comparisons",
-      "is_exploratory": true,
-      "bootstrap_seed": 2026,
-      "bootstrap_resamples": 10000,
-      "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
-    },
-    {
-      "experiment_id": "EXP-06",
-      "comparison_id": "C2_vs_C1",
-      "independent_units": 16,
-      "matched_units": 16,
-      "control_ler": 0.10064697265625,
-      "treatment_ler": 0.05194091796875,
-      "absolute_ler_difference": -0.0487060546875,
-      "absolute_ler_reduction": 0.0487060546875,
-      "relative_ler_reduction": 48.39296543359612,
-      "cohen_dz": 2.3719988011511663,
-      "confidence_level": 0.95,
-      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
-      "confidence_interval": [
-        -0.05767822265625,
-        -0.037841796875
-      ],
-      "bca_detail": {
-        "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.0487060546875,
-        "confidence_level": 0.95,
-        "confidence_interval": [
-          -0.05767822265625,
-          -0.037841796875
-        ],
-        "n_resamples": 10000,
-        "seed": 2026,
-        "independent_units": 16,
-        "bias_correction_z0": 0.022812295734333802,
-        "acceleration_a": 0.020167830534416883,
-        "degenerate_zero_variance": false
-      },
-      "percentile_confidence_interval": [
-        -0.05816650390625,
-        -0.03857421875
-      ],
-      "student_t_confidence_interval": [
-        -0.05964772317393628,
-        -0.03776438620106372
-      ],
-      "pooled_descriptive_binomial": {
-        "control": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 1649,
-          "shots": 16384,
-          "rate": 0.10064697265625,
-          "confidence_level": 0.95,
-          "ci95_low": 0.09608079373761559,
-          "ci95_high": 0.10535547001166068
-        },
-        "treatment": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 851,
-          "shots": 16384,
-          "rate": 0.05194091796875,
-          "confidence_level": 0.95,
-          "ci95_low": 0.04859229118318625,
-          "ci95_high": 0.055449711400759064
-        }
-      },
-      "hypothesis_test": "wilcoxon_signed_rank",
-      "hypothesis_test_status": "ok",
-      "hypothesis_test_fallback_used": false,
-      "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.0006483852534615971,
-      "holm_adjusted_p_value": 0.007132237788077568,
-      "hypothesis_family": "secondary_comparisons",
-      "is_exploratory": true,
-      "bootstrap_seed": 2026,
-      "bootstrap_resamples": 10000,
-      "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
-    },
-    {
-      "experiment_id": "EXP-06",
-      "comparison_id": "C2_vs_V1",
-      "independent_units": 16,
-      "matched_units": 16,
-      "control_ler": 0.1531982421875,
-      "treatment_ler": 0.05194091796875,
-      "absolute_ler_difference": -0.10125732421875,
-      "absolute_ler_reduction": 0.10125732421875,
-      "relative_ler_reduction": 66.09561752988049,
-      "cohen_dz": 9.118725419827141,
-      "confidence_level": 0.95,
-      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
-      "confidence_interval": [
-        -0.1060791015625,
-        -0.09564208984375
-      ],
-      "bca_detail": {
-        "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.10125732421875,
-        "confidence_level": 0.95,
-        "confidence_interval": [
-          -0.1060791015625,
-          -0.09564208984375
-        ],
-        "n_resamples": 10000,
-        "seed": 2026,
-        "independent_units": 16,
-        "bias_correction_z0": 0.022812295734333802,
-        "acceleration_a": 0.016165543512249463,
-        "degenerate_zero_variance": false
-      },
-      "percentile_confidence_interval": [
-        -0.10638427734375,
-        -0.095947265625
-      ],
-      "student_t_confidence_interval": [
-        -0.1071744032992698,
-        -0.0953402451382302
-      ],
-      "pooled_descriptive_binomial": {
-        "control": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 2510,
-          "shots": 16384,
-          "rate": 0.1531982421875,
-          "confidence_level": 0.95,
-          "ci95_low": 0.14771451040785316,
-          "ci95_high": 0.15880538840140804
-        },
-        "treatment": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 851,
-          "shots": 16384,
-          "rate": 0.05194091796875,
-          "confidence_level": 0.95,
-          "ci95_low": 0.04859229118318625,
-          "ci95_high": 0.055449711400759064
-        }
-      },
-      "hypothesis_test": "wilcoxon_signed_rank",
-      "hypothesis_test_status": "ok",
-      "hypothesis_test_fallback_used": false,
-      "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.0004348772241765822,
-      "holm_adjusted_p_value": 0.006958035586825315,
-      "hypothesis_family": "secondary_comparisons",
-      "is_exploratory": true,
-      "bootstrap_seed": 2026,
-      "bootstrap_resamples": 10000,
-      "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
-    },
-    {
-      "experiment_id": "EXP-06",
-      "comparison_id": "C2_vs_Oracle",
-      "independent_units": 16,
-      "matched_units": 16,
-      "control_ler": 0.05511474609375,
-      "treatment_ler": 0.05194091796875,
-      "absolute_ler_difference": -0.003173828125,
-      "absolute_ler_reduction": 0.003173828125,
-      "relative_ler_reduction": 5.758582502768549,
-      "cohen_dz": 0.5668987911002392,
-      "confidence_level": 0.95,
-      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
-      "confidence_interval": [
-        -0.00506591796875,
-        0.0008351209465882192
-      ],
-      "bca_detail": {
-        "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.003173828125,
-        "confidence_level": 0.95,
-        "confidence_interval": [
-          -0.00506591796875,
-          0.0008351209465882192
-        ],
-        "n_resamples": 10000,
-        "seed": 2026,
-        "independent_units": 16,
-        "bias_correction_z0": 0.10471746889621163,
-        "acceleration_a": 0.07929564686174181,
-        "degenerate_zero_variance": false
-      },
-      "percentile_confidence_interval": [
-        -0.0054931640625,
-        -0.000244140625
-      ],
-      "student_t_confidence_interval": [
-        -0.00615710072185403,
-        -0.00019055552814596947
-      ],
-      "pooled_descriptive_binomial": {
-        "control": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 903,
-          "shots": 16384,
-          "rate": 0.05511474609375,
-          "confidence_level": 0.95,
-          "ci95_low": 0.05166914549549514,
-          "ci95_high": 0.058719327636291715
-        },
-        "treatment": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 851,
-          "shots": 16384,
-          "rate": 0.05194091796875,
-          "confidence_level": 0.95,
-          "ci95_low": 0.04859229118318625,
-          "ci95_high": 0.055449711400759064
-        }
-      },
-      "hypothesis_test": "wilcoxon_signed_rank",
-      "hypothesis_test_status": "ok",
-      "hypothesis_test_fallback_used": false,
-      "wilcoxon_statistic": 15.0,
-      "raw_p_value": 0.010359499898560167,
-      "holm_adjusted_p_value": 0.08287599918848133,
-      "hypothesis_family": "secondary_comparisons",
-      "is_exploratory": true,
-      "bootstrap_seed": 2026,
-      "bootstrap_resamples": 10000,
-      "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
-    },
-    {
-      "experiment_id": "EXP-09",
-      "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.024739583333333332,
-      "treatment_ler": 0.024739583333333332,
-      "absolute_ler_difference": 0.0,
-      "absolute_ler_reduction": 0.0,
-      "relative_ler_reduction": 0.0,
-      "cohen_dz": 0.0,
-      "confidence_level": 0.95,
-      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
-      "confidence_interval": [
-        0.0,
-        0.0
-      ],
-      "bca_detail": {
-        "method": "paired_trajectory_bca_bootstrap",
-        "estimate": 0.0,
-        "confidence_level": 0.95,
-        "confidence_interval": [
-          0.0,
-          0.0
-        ],
-        "n_resamples": 10000,
-        "seed": 2026,
-        "independent_units": 12,
-        "bias_correction_z0": 0.0,
-        "acceleration_a": 0.0,
-        "degenerate_zero_variance": true
-      },
-      "percentile_confidence_interval": [
-        0.0,
-        0.0
-      ],
-      "student_t_confidence_interval": [
-        0.0,
-        0.0
-      ],
-      "pooled_descriptive_binomial": {
-        "control": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 304,
-          "shots": 12288,
-          "rate": 0.024739583333333332,
-          "confidence_level": 0.95,
-          "ci95_low": 0.02206552634148972,
-          "ci95_high": 0.027641863172796464
-        },
-        "treatment": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 304,
-          "shots": 12288,
-          "rate": 0.024739583333333332,
-          "confidence_level": 0.95,
-          "ci95_low": 0.02206552634148972,
-          "ci95_high": 0.027641863172796464
-        }
-      },
-      "hypothesis_test": "wilcoxon_signed_rank",
-      "hypothesis_test_status": "all_zero_differences",
-      "hypothesis_test_fallback_used": false,
-      "wilcoxon_statistic": 0.0,
-      "raw_p_value": 1.0,
-      "holm_adjusted_p_value": 1.0,
-      "hypothesis_family": "secondary_comparisons",
-      "is_exploratory": true,
-      "bootstrap_seed": 2026,
-      "bootstrap_resamples": 10000,
-      "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     },
     {
       "experiment_id": "EXP-10",
       "comparison_id": "C2_vs_C0",
-      "independent_units": 12,
-      "matched_units": 12,
-      "control_ler": 0.07145182291666667,
-      "treatment_ler": 0.07145182291666667,
+      "independent_units": 24,
+      "matched_units": 24,
+      "control_ler": 0.06770833333333333,
+      "treatment_ler": 0.06770833333333333,
       "absolute_ler_difference": 0.0,
       "absolute_ler_reduction": 0.0,
       "relative_ler_reduction": 0.0,
@@ -1876,7 +2003,7 @@
         ],
         "n_resamples": 10000,
         "seed": 2026,
-        "independent_units": 12,
+        "independent_units": 24,
         "bias_correction_z0": 0.0,
         "acceleration_a": 0.0,
         "degenerate_zero_variance": true
@@ -1894,28 +2021,30 @@
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 439,
-          "shots": 6144,
-          "rate": 0.07145182291666667,
+          "failures": 832,
+          "shots": 12288,
+          "rate": 0.06770833333333333,
           "confidence_level": 0.95,
-          "ci95_low": 0.06513438561131163,
-          "ci95_high": 0.07817964582157642
+          "ci95_low": 0.06332817209777784,
+          "ci95_high": 0.07229457669052972
         },
         "treatment": {
           "method": "clopper_pearson_pooled_shot_binomial",
           "descriptive_only": true,
           "assumption": "independent_binomial_shots",
-          "failures": 439,
-          "shots": 6144,
-          "rate": 0.07145182291666667,
+          "failures": 832,
+          "shots": 12288,
+          "rate": 0.06770833333333333,
           "confidence_level": 0.95,
-          "ci95_low": 0.06513438561131163,
-          "ci95_high": 0.07817964582157642
+          "ci95_low": 0.06332817209777784,
+          "ci95_high": 0.07229457669052972
         }
       },
       "hypothesis_test": "wilcoxon_signed_rank",
       "hypothesis_test_status": "all_zero_differences",
       "hypothesis_test_fallback_used": false,
+      "wilcoxon_has_ties": false,
+      "wilcoxon_tie_aware_exact": false,
       "wilcoxon_statistic": 0.0,
       "raw_p_value": 1.0,
       "holm_adjusted_p_value": 1.0,
@@ -1924,84 +2053,7 @@
       "bootstrap_seed": 2026,
       "bootstrap_resamples": 10000,
       "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
-    },
-    {
-      "experiment_id": "EXP-11",
-      "comparison_id": "C2_vs_C0",
-      "independent_units": 8,
-      "matched_units": 8,
-      "control_ler": 0.09197998046875,
-      "treatment_ler": 0.05328369140625,
-      "absolute_ler_difference": -0.0386962890625,
-      "absolute_ler_reduction": 0.0386962890625,
-      "relative_ler_reduction": 42.070338420703386,
-      "cohen_dz": 7.108675087120868,
-      "confidence_level": 0.95,
-      "confidence_interval_method": "paired_trajectory_bca_bootstrap",
-      "confidence_interval": [
-        -0.041839599609375,
-        -0.03466796875
-      ],
-      "bca_detail": {
-        "method": "paired_trajectory_bca_bootstrap",
-        "estimate": -0.0386962890625,
-        "confidence_level": 0.95,
-        "confidence_interval": [
-          -0.041839599609375,
-          -0.03466796875
-        ],
-        "n_resamples": 10000,
-        "seed": 2026,
-        "independent_units": 8,
-        "bias_correction_z0": 0.026448011359305027,
-        "acceleration_a": 0.02829892186986381,
-        "degenerate_zero_variance": false
-      },
-      "percentile_confidence_interval": [
-        -0.042083740234375,
-        -0.035003662109375
-      ],
-      "student_t_confidence_interval": [
-        -0.04324719437877936,
-        -0.03414538374622064
-      ],
-      "pooled_descriptive_binomial": {
-        "control": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 3014,
-          "shots": 32768,
-          "rate": 0.09197998046875,
-          "confidence_level": 0.95,
-          "ci95_low": 0.08887189943535463,
-          "ci95_high": 0.09516060211386694
-        },
-        "treatment": {
-          "method": "clopper_pearson_pooled_shot_binomial",
-          "descriptive_only": true,
-          "assumption": "independent_binomial_shots",
-          "failures": 1746,
-          "shots": 32768,
-          "rate": 0.05328369140625,
-          "confidence_level": 0.95,
-          "ci95_low": 0.050876303011687614,
-          "ci95_high": 0.05577064562136174
-        }
-      },
-      "hypothesis_test": "wilcoxon_signed_rank",
-      "hypothesis_test_status": "ok",
-      "hypothesis_test_fallback_used": false,
-      "wilcoxon_statistic": 0.0,
-      "raw_p_value": 0.0078125,
-      "holm_adjusted_p_value": 0.0703125,
-      "hypothesis_family": "secondary_comparisons",
-      "is_exploratory": true,
-      "bootstrap_seed": 2026,
-      "bootstrap_resamples": 10000,
-      "stimulus_match_verified": true,
-      "source_git_sha": "d48edc9765ec378e1796a1b147cd3889f64154f8"
+      "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56"
     }
   ]
 }

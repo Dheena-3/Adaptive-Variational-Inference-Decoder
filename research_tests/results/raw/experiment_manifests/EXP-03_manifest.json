@@ -1,12 +1,12 @@
 {
   "experiment_id": "EXP-03",
-  "run_id": "avid_campaign_20261202T143041Z_d48edc97",
-  "git_commit": "d48edc9765ec378e1796a1b147cd3889f64154f8",
+  "run_id": "avid_campaign_20261204T190237Z_4a702644",
+  "git_commit": "4a7026448bbabbc92cc4e16e4ab35ab940379e56",
   "git_branch": "AVID_EPJ_Patches",
   "working_tree_clean": true,
   "dirty_diff_sha256": null,
   "checkpoint_sha256": "4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da",
-  "configuration_sha256": "3a3b5f488e43d7f79540b391f7a55e60c76543bb45e0fe134f44b9698a976157",
+  "configuration_sha256": "8ca2d4791bb727879c3c83402092bed75aa2c4c5b2eb135b9063acdf2d0018c4",
   "stimulus_generator_version": "avid-canonical-stream-v2.0",
   "simulator_version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
   "verilator_version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
@@ -15,7 +15,7 @@
   "scipy_version": "1.17.1",
   "hostname": "cs-198042033213-default",
   "random_seed": 301,
-  "created_at_utc": "2026-12-02T14:31:24.625825+00:00",
+  "created_at_utc": "2026-12-04T19:04:54.169910+00:00",
   "experiment_parameters": {
     "name": "spatial_correlation",
     "purpose": "evaluate_correlated_noise",
@@ -27,9 +27,9 @@
       0.16
     ],
     "readout_flip_prob": 0.002,
-    "num_rounds": 1024,
+    "num_rounds": 2048,
     "epoch_size": 256,
-    "num_trajectories": 12,
+    "num_trajectories": 24,
     "seed_start": 301,
     "calibration_shots_c2": 256,
     "arms": [
@@ -39,5 +39,5 @@
     ],
     "primary_metric": "logical_error_rate"
   },
-  "trial_count": 144
+  "trial_count": 288
 }
