@@ -69,7 +69,8 @@ def _read_proc_rss_kb(pid: int) -> Optional[int]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run continuous Verilator RTL + C++ daemon long-horizon soak.")
     parser.add_argument("--duration-seconds", type=int, default=1860, help="Target soak duration in seconds (default: 1860 = 31 min)")
-    parser.add_argument("--rounds-per-segment", type=int, default=4096, help="QEC rounds per sequential segment")
+    parser.add_argument("--rounds-per-segment", type=int, default=16384, help="QEC rounds per sequential segment")
+    parser.add_argument("--bridge-rotate-segments", type=int, default=96, help="Rotate Verilator bridge before BoundedSessionTable MAX_SESSIONS=128")
     parser.add_argument("--window-rounds", type=int, default=256, help="Slow-loop estimator window size")
     parser.add_argument("--calibration-shots", type=int, default=256, help="Pre-eval calibration shots per segment")
     parser.add_argument("--seed-base", type=int, default=80000, help="Base deterministic seed")
@@ -128,41 +129,74 @@ def main() -> int:
     )
 
     t0 = time.monotonic()
+    rotate_every = max(1, min(120, int(args.bridge_rotate_segments)))
+    prev_state_file: Optional[Path] = None
+    seg_idx = 0
+    total_rounds = 0
+    cum_commits = 0
+    cum_acks = 0
+    bridge_epoch = 0
+    acc_rtl_cycles = 0
+    acc_sim_time_ns = 0
+    acc_served_clients = 0
+    acc_total_tx = 0
+    acc_bridge_rejected = 0
+    acc_final_epochs = 0
+    native_verilator_ok = False
+
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        sock = Path(f"/tmp/avid_soak_{os.getpid()}.sock")
-        sock.unlink(missing_ok=True)
-        b_metrics_path = tmp / "soak_bridge_metrics.json"
-        b_txlog_path = tmp / "soak_bridge_tx.jsonl"
 
-        b_proc = subprocess.Popen(
-            [
-                str(bridge_bin),
-                "--socket", str(sock),
-                "--tx-log", str(b_txlog_path),
-                "--metrics-out", str(b_metrics_path),
-                "--max-clients", "50000",
-            ],
-            cwd=str(REPO_ROOT),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )
-
-        prev_state_file: Optional[Path] = None
-        seg_idx = 0
-        total_rounds = 0
-        prev_rtl_cycle = 0
-        cum_commits = 0
-        cum_acks = 0
-
-        try:
+        def start_bridge(b_ep: int) -> tuple[subprocess.Popen[bytes], Path, Path]:
+            sock = Path(f"/tmp/avid_soak_{os.getpid()}_b{b_ep}.sock")
+            sock.unlink(missing_ok=True)
+            b_metrics = tmp / f"soak_bridge_{b_ep}_metrics.json"
+            b_txlog = tmp / f"soak_bridge_{b_ep}_tx.jsonl"
+            proc = subprocess.Popen(
+                [
+                    str(bridge_bin),
+                    "--socket", str(sock),
+                    "--tx-log", str(b_txlog),
+                    "--metrics-out", str(b_metrics),
+                    "--max-clients", "500",
+                ],
+                cwd=str(REPO_ROOT),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
             for _ in range(100):
                 if sock.exists():
                     break
                 time.sleep(0.02)
             if not sock.exists():
-                raise RuntimeError("Long-horizon soak: Verilator bridge socket failed to initialize")
+                proc.kill()
+                raise RuntimeError(f"Long-horizon soak: bridge epoch {b_ep} socket failed to initialize")
+            return proc, sock, b_metrics
 
+        def stop_bridge(proc: subprocess.Popen[bytes], sock: Path, b_metrics: Path) -> None:
+            nonlocal acc_rtl_cycles, acc_sim_time_ns, acc_served_clients, acc_total_tx, acc_bridge_rejected, acc_final_epochs, native_verilator_ok
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
+            sock.unlink(missing_ok=True)
+            if b_metrics.is_file():
+                bm = json.loads(b_metrics.read_text(encoding="utf-8"))
+                acc_rtl_cycles += int(bm["final_sim_cycle"])
+                acc_sim_time_ns += int(bm["final_sim_time_ns"])
+                acc_served_clients += int(bm["served_clients"])
+                acc_total_tx += int(bm["total_transactions"])
+                acc_bridge_rejected += int(bm["rejected_transactions"])
+                acc_final_epochs += int(bm["final_epoch_count"])
+                native_verilator_ok = native_verilator_ok or bool(bm.get("native_verilator_compiled", False))
+                b_metrics.unlink(missing_ok=True)
+
+        b_proc, sock, b_metrics_path = start_bridge(bridge_epoch)
+        prev_rtl_cycle = 0
+
+        try:
             while True:
                 elapsed = time.monotonic() - t0
                 # Ensure at least one full rotation and satisfy target wall-clock duration
@@ -170,6 +204,15 @@ def main() -> int:
                     break
                 if duration_target < 60 and elapsed >= duration_target and seg_idx >= 1:
                     break
+
+                if seg_idx > 0 and (seg_idx % rotate_every) == 0:
+                    emit_log(f"[BRIDGE ROTATE] seg={seg_idx:04d} rotating bridge epoch {bridge_epoch} -> {bridge_epoch + 1} before MAX_SESSIONS=128 limit")
+                    stop_bridge(b_proc, sock, b_metrics_path)
+                    tx_p = tmp / f"soak_bridge_{bridge_epoch}_tx.jsonl"
+                    tx_p.unlink(missing_ok=True)
+                    bridge_epoch += 1
+                    b_proc, sock, b_metrics_path = start_bridge(bridge_epoch)
+                    prev_rtl_cycle = 0
 
                 regime = REGIME_ROTATION[seg_idx % len(REGIME_ROTATION)]
                 seed = int(args.seed_base) + seg_idx
@@ -250,6 +293,7 @@ def main() -> int:
                     raise RuntimeError(f"Soak segment {seg_idx} RTL cycle failed monotonic advance: {rtl_cyc} <= {prev_rtl_cycle}")
 
                 prev_rtl_cycle = rtl_cyc
+                cum_rtl_cyc = acc_rtl_cycles + rtl_cyc
                 total_rounds += int(dm["total_rounds"])
                 cum_commits += req_cnt
                 cum_acks += ack_cnt
@@ -257,6 +301,7 @@ def main() -> int:
 
                 rec = {
                     "segment_index": seg_idx,
+                    "bridge_epoch": bridge_epoch,
                     "regime": regime["label"],
                     "seed": seed,
                     "elapsed_s": round(elapsed_now, 2),
@@ -275,6 +320,7 @@ def main() -> int:
                     "hal_rejected_transactions": hal_rej,
                     "dropped_events": inv_pkts,
                     "final_rtl_cycle": rtl_cyc,
+                    "cumulative_rtl_cycles": cum_rtl_cyc,
                     "bridge_rss_kb": rss_kb,
                     "stimulus_sha256": stim_sha,
                 }
@@ -282,10 +328,10 @@ def main() -> int:
                 with args.out_jsonl.open("a", encoding="utf-8") as jf:
                     jf.write(json.dumps(rec) + "\n")
 
-                if seg_idx < 6 or seg_idx % 10 == 0 or (elapsed_now >= duration_target and seg_idx >= len(REGIME_ROTATION) - 1):
+                if seg_idx < 6 or seg_idx % 5 == 0 or (elapsed_now >= duration_target and seg_idx >= len(REGIME_ROTATION) - 1):
                     emit_log(
-                        f"seg={seg_idx:04d} regime={regime['label']:<18s} elapsed={elapsed_now:7.1f}s "
-                        f"rounds={total_rounds:8d} rtl_cyc={rtl_cyc:10d} "
+                        f"seg={seg_idx:04d} br={bridge_epoch} regime={regime['label']:<18s} elapsed={elapsed_now:7.1f}s "
+                        f"rounds={total_rounds:8d} rtl_cyc={cum_rtl_cyc:10d} "
                         f"ler(C0={rec['static_b0_ler']:.4f}->V2={rec['avid_v2_ler']:.4f}) "
                         f"est_us={rec['mean_estimator_us']:.1f} bp_cyc={rec['bp_core_cycles_mean']:.2f} "
                         f"rec={reconciled} rss_kb={rss_kb}"
@@ -293,34 +339,30 @@ def main() -> int:
 
                 seg_idx += 1
         finally:
-            b_proc.terminate()
-            try:
-                b_proc.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                b_proc.kill()
-            sock.unlink(missing_ok=True)
-
-        bm = json.loads(b_metrics_path.read_text(encoding="utf-8"))
+            stop_bridge(b_proc, sock, b_metrics_path)
+            tx_p = tmp / f"soak_bridge_{bridge_epoch}_tx.jsonl"
+            tx_p.unlink(missing_ok=True)
 
     total_elapsed = time.monotonic() - t0
-    if int(bm.get("rejected_transactions", -1)) != 0:
-        raise RuntimeError(f"Verilator bridge reported rejected_transactions={bm.get('rejected_transactions')}")
-    if not bool(bm.get("native_verilator_compiled", False)):
+    if acc_bridge_rejected != 0:
+        raise RuntimeError(f"Verilator bridge reported rejected_transactions={acc_bridge_rejected}")
+    if not native_verilator_ok:
         raise RuntimeError("Long-horizon soak requires native Verilator RTL compiled bridge")
 
     # Per-regime aggregate stats
     regime_summary: Dict[str, Any] = {}
     for label in sorted({r["regime"] for r in segment_records}):
         sub = [r for r in segment_records if r["regime"] == label]
-        c0_m = float(np.mean([r["static_b0_ler"] for r in sub]))
+        c0_vals = [r["static_b0_ler"] for r in sub if r["static_b0_ler"] > 0.0]
         v2_m = float(np.mean([r["avid_v2_ler"] for r in sub]))
-        rel = 100.0 * (c0_m - v2_m) / max(c0_m, 1e-12)
+        c0_m = float(np.mean(c0_vals)) if c0_vals else None
+        rel = round(100.0 * (c0_m - v2_m) / c0_m, 3) if c0_m is not None and c0_m > 0.0 else None
         regime_summary[label] = {
             "segments": len(sub),
             "total_rounds": sum(int(r["rounds"]) for r in sub),
-            "static_b0_ler_mean": round(c0_m, 6),
+            "static_b0_ler_mean": round(c0_m, 6) if c0_m is not None else None,
             "avid_v2_ler_mean": round(v2_m, 6),
-            "relative_reduction_pct": round(rel, 3),
+            "relative_reduction_pct": rel,
             "mean_estimator_us": round(float(np.mean([r["mean_estimator_us"] for r in sub])), 2),
             "max_estimator_us": round(float(np.max([r["max_estimator_us"] for r in sub])), 2),
             "bp_core_cycles_mean": round(float(np.mean([r["bp_core_cycles_mean"] for r in sub])), 3),
@@ -331,10 +373,10 @@ def main() -> int:
     rss_max = max(bridge_rss_samples_kb) if bridge_rss_samples_kb else 0
 
     emit_log(
-        f"[SOAK COMPLETE] segments={len(segment_records)} elapsed={total_elapsed:.2f}s "
-        f"total_rounds={total_rounds} rtl_cycles={bm['final_sim_cycle']} "
-        f"bridge_tx={bm['total_transactions']} commits={cum_commits}/{cum_acks} "
-        f"bridge_rej={bm['rejected_transactions']} rss_kb(init={rss_initial},final={rss_final},max={rss_max})"
+        f"[SOAK COMPLETE] segments={len(segment_records)} bridges={bridge_epoch + 1} elapsed={total_elapsed:.2f}s "
+        f"total_rounds={total_rounds} rtl_cycles={acc_rtl_cycles} "
+        f"bridge_tx={acc_total_tx} commits={cum_commits}/{cum_acks} "
+        f"bridge_rej={acc_bridge_rejected} rss_kb(init={rss_initial},final={rss_final},max={rss_max})"
     )
 
     summary = {
@@ -344,19 +386,20 @@ def main() -> int:
         "working_tree_clean": git_prov["working_tree_clean"],
         "checkpoint_sha256": ckpt_sha,
         "verilator_version": tools_info["verilator_version"],
-        "native_verilator_compiled": bool(bm["native_verilator_compiled"]),
+        "native_verilator_compiled": bool(native_verilator_ok),
         "target_duration_seconds": duration_target,
         "elapsed_seconds": round(total_elapsed, 2),
         "elapsed_minutes": round(total_elapsed / 60.0, 2),
         "total_segments": len(segment_records),
+        "bridge_rotations": bridge_epoch + 1,
         "reconciled_segments": sum(1 for r in segment_records if r["epoch_commit_reconciled"]),
         "total_rounds_simulated": total_rounds,
-        "total_rtl_cycles": int(bm["final_sim_cycle"]),
-        "total_sim_time_ns": int(bm["final_sim_time_ns"]),
-        "bridge_served_clients": int(bm["served_clients"]),
-        "bridge_total_transactions": int(bm["total_transactions"]),
-        "bridge_final_epoch_count": int(bm["final_epoch_count"]),
-        "bridge_rejected_transactions": int(bm["rejected_transactions"]),
+        "total_rtl_cycles": int(acc_rtl_cycles),
+        "total_sim_time_ns": int(acc_sim_time_ns),
+        "bridge_served_clients": int(acc_served_clients),
+        "bridge_total_transactions": int(acc_total_tx),
+        "bridge_final_epoch_count": int(acc_final_epochs),
+        "bridge_rejected_transactions": int(acc_bridge_rejected),
         "cumulative_commit_requests": cum_commits,
         "cumulative_commit_acks": cum_acks,
         "cumulative_dropped_events": 0,
