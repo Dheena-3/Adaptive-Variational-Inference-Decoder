@@ -17,7 +17,7 @@ fig.tight_layout(); fig.savefig("fig_trap_curve.png"); plt.close(fig)
 # Fig 2: scenario bars (W=4096)
 df = pd.read_csv("results_b.csv"); g = df[df.window==4096].groupby(["scenario","decoder"]).ler_exact.mean().unstack()*100
 sel = ["D2 Z4Z5 burst (Dhaya sim2)","R1 repo correlated (Z4 + pair45 hot)","R2 repo burst level","D3 Z3 burst (Dhaya sim3)","R3 alias-swap: Z3 hot instead of pair45","R4 alias-swap burst level"]
-lab = ["Dhaya sim2\n(Z4Z5 burst)","Repo style\ncorrelated","Repo style\nburst level","Dhaya sim3\n(Z3 burst)","Alias swap\n(Z3 hot)","Alias swap\nburst level"]
+lab = ["Team sim 2\n(Z4Z5 burst)","Repo style\ncorrelated","Repo style\nburst level","Team sim 3\n(Z3 burst)","Alias swap\n(Z3 hot)","Alias swap\nburst level"]
 fig, ax = plt.subplots(figsize=(7.2,3.7)); x=np.arange(len(sel)); w=0.26
 for i,(k,c,l) in enumerate([("static prior, marginal LLR (B0)",C["B0"],"Static prior (B0)"),("MAP + AVID projection (no RL)",C["AVID"],"MAP + AVID projection"),("oracle (exact joint, true theta)",C["ORA"],"Optimal")]):
     v=[g.loc[s,k] for s in sel]; ax.bar(x+(i-1)*w,v,w,color=c,label=l)
