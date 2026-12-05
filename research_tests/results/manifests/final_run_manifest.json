@@ -1,7 +1,7 @@
 {
   "experiment_id": "ALL_CAMPAIGN_EXP01_TO_EXP11",
-  "run_id": "avid_campaign_20261204T190237Z_4a702644",
-  "git_commit": "4a7026448bbabbc92cc4e16e4ab35ab940379e56",
+  "run_id": "avid_campaign_20261205T060556Z_8ad0697b",
+  "git_commit": "8ad0697bbb7375d36a994e96d8576db5bfb5d69c",
   "git_branch": "AVID_EPJ_Patches",
   "working_tree_clean": true,
   "dirty_diff_sha256": null,
@@ -15,7 +15,7 @@
   "scipy_version": "1.17.1",
   "hostname": "cs-198042033213-default",
   "random_seed": 2026,
-  "created_at_utc": "2026-12-04T19:05:46.925665+00:00",
+  "created_at_utc": "2026-12-05T06:08:47.141710+00:00",
   "experiment_parameters": {
     "matrix_config": "research_tests/configs/experiment_matrix.yaml",
     "experiments": [
@@ -34,9 +34,9 @@
   },
   "trial_count": 1408,
   "v2_checkpoint_sha256": "4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da",
-  "raw_trials_sha256": "c44838a0521ed0a050142c64efbdc02aae6d79e780f35e7a18555d1ba9ca495e",
+  "raw_trials_sha256": "8da7fa5dc54c13453bcff384d40bcbecc3610bffb8c84b7e3767bab5989976fa",
   "analysis_summary": {
-    "source_git_sha": "4a7026448bbabbc92cc4e16e4ab35ab940379e56",
+    "source_git_sha": "8ad0697bbb7375d36a994e96d8576db5bfb5d69c",
     "num_comparisons": 26,
     "families": [
       "primary_adaptation",

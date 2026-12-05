@@ -1,7 +1,7 @@
 {
   "experiment_id": "EXP-05",
-  "run_id": "avid_campaign_20261204T190237Z_4a702644",
-  "git_commit": "4a7026448bbabbc92cc4e16e4ab35ab940379e56",
+  "run_id": "avid_campaign_20261205T060556Z_8ad0697b",
+  "git_commit": "8ad0697bbb7375d36a994e96d8576db5bfb5d69c",
   "git_branch": "AVID_EPJ_Patches",
   "working_tree_clean": true,
   "dirty_diff_sha256": null,
@@ -15,7 +15,7 @@
   "scipy_version": "1.17.1",
   "hostname": "cs-198042033213-default",
   "random_seed": 501,
-  "created_at_utc": "2026-12-04T19:05:38.960051+00:00",
+  "created_at_utc": "2026-12-05T06:08:40.606801+00:00",
   "experiment_parameters": {
     "name": "calibration_budget",
     "purpose": "evaluate_budget_sensitivity",
