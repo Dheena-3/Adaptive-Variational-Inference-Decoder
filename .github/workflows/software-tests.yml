@@ -9,12 +9,32 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Install system toolchain dependencies (Verilator, CMake, G++, ARM/ARM64 cross, QEMU)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator cmake g++ g++-arm-linux-gnueabihf g++-aarch64-linux-gnu qemu-user qemu-user-static
       - name: Install Python test dependencies
         run: pip install numpy scipy pyyaml pytest matplotlib
-      - name: Build and test C++ software, RTL bridge & Python mathematical/verification suites
+      - name: Build and test C++ software, QEMU guests, RTL bridge & Python mathematical/verification suites
         run: |
+          export AVID_REQUIRE_ARM_GUEST=1
+          export AVID_REQUIRE_NATIVE_VERILATOR=1
+          export AVID_STRENGTH=1
+          export AVID_DIAG=1
+          export AVID_HELDOUT=1
           bash emulator/qemu/build.sh
+          AVID_QEMU_ARCH=cortex-a9 bash emulator/qemu/run.sh --self-test
+          AVID_QEMU_ARCH=aarch64 bash emulator/qemu/run.sh --self-test
           bash emulator/verilator/build.sh
           ./software/build_native/test_baseline_suite
-          pytest -q simulation/tests/ tests/
+          python3 -m pytest -q --junitxml=/tmp/ci_software_junit.xml simulation/tests/ tests/
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("/tmp/ci_software_junit.xml").getroot()
+          suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+          skipped = sum(int(ts.attrib.get("skipped", 0)) for ts in suites)
+          tests_total = sum(int(ts.attrib.get("tests", 0)) for ts in suites)
+          assert skipped == 0, f"Zero-skip policy violated: {skipped} tests skipped out of {tests_total}"
+          print(f"[PASS] Zero skipped tests ({tests_total} executed) across simulation/tests/ and tests/")
+          PY
           bash scripts/clean_generated_files.sh

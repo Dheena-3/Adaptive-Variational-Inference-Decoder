@@ -14,7 +14,14 @@ SOAK_SECONDS=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --clean) CLEAN_MODE=1; shift ;;
-    --skip-qemu) SKIP_QEMU=1; shift ;;
+    --skip-qemu)
+      if [[ "${AVID_ALLOW_SKIP:-0}" != "1" ]]; then
+        echo "[ERROR] Zero-skip policy: --skip-qemu requires explicit AVID_ALLOW_SKIP=1" >&2
+        exit 2
+      fi
+      SKIP_QEMU=1
+      shift
+      ;;
     --require-clean-git) REQ_CLEAN_GIT=1; shift ;;
     --long-horizon) SOAK_SECONDS=1860; shift ;;
     --soak-seconds)
@@ -99,6 +106,7 @@ cmake -S software -B software/build_native -DCMAKE_BUILD_TYPE=Release
 cmake --build software/build_native -j"$(nproc 2>/dev/null || echo 4)"
 ./software/build_native/test_baseline_suite
 
+export AVID_REQUIRE_NATIVE_VERILATOR=1
 echo "[Stage 5/13] Building Verilator RTL / bridge & running bridge transaction tests..."
 bash emulator/verilator/build.sh
 BRIDGE_SOCK="/tmp/avid_pub_gate_cosim_$$.sock"
@@ -122,15 +130,27 @@ cleanup_bridge
 trap - EXIT
 
 if [[ "${SKIP_QEMU}" -eq 0 ]]; then
-  echo "[Stage 6a/13] Building QEMU guest & controller daemons..."
+  echo "[Stage 6a/13] Building QEMU guest & controller daemons (ARM Cortex-A9 + ARM64 enforced)..."
+  export AVID_REQUIRE_ARM_GUEST=1
   bash emulator/qemu/build.sh
+  AVID_QEMU_ARCH=cortex-a9 bash emulator/qemu/run.sh --self-test
+  AVID_QEMU_ARCH=aarch64 bash emulator/qemu/run.sh --self-test
 else
   mkdir -p emulator/qemu/images
   cp -f software/build_native/avid_daemon emulator/qemu/images/avid_controller_daemon_x86_64
 fi
 
-echo "[Stage 6b/13] Executing Layer 1-5 baseline software regression suite (pytest tests/)..."
-python3 -m pytest -q tests/
+echo "[Stage 6b/13] Executing full simulation/tests/ + tests/ regression suite (zero skips allowed)..."
+AVID_STRENGTH=1 AVID_DIAG=1 AVID_HELDOUT=1 python3 -m pytest -q --junitxml=/tmp/avid_stage6b_junit.xml simulation/tests/ tests/
+python3 - <<'PY'
+import xml.etree.ElementTree as ET
+root = ET.parse("/tmp/avid_stage6b_junit.xml").getroot()
+suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+skipped = sum(int(ts.attrib.get("skipped", 0)) for ts in suites)
+tests_total = sum(int(ts.attrib.get("tests", 0)) for ts in suites)
+assert skipped == 0, f"Stage 6b violated zero-skip policy: {skipped} skipped out of {tests_total}"
+print(f"[Stage 6b PASS] Executed {tests_total} tests with 0 skipped across simulation/tests/ and tests/")
+PY
 
 echo "[Stage 7-9/13] Running controlled scientific campaign (EXP-01..EXP-11 + calibration sweep)..."
 CAMPAIGN_FLAGS=()
@@ -155,13 +175,22 @@ echo "[Stage 11b/13] Executing Group A/B/C/E/F/BM3/BM4 publication suites & 300-
 bash research_tests/run_research_tests.sh --rebuild-rtl
 
 echo "[Stage 12-13/13] Executing modular validation, failure-injection & readiness suites (00..15)..."
-(cd research_tests && python3 -m pytest -q \
+(cd research_tests && python3 -m pytest -q --junitxml=/tmp/avid_stage12_junit.xml \
   00_contracts 01_stimulus_and_noise 02_v2_runtime_integration \
   03_adaptive_estimation 04_calibration 05_weight_projection_and_commit \
   06_hardware_software_bridge 07_rtl_safety_and_decoder 08_end_to_end \
   09_scientific_experiments 10_statistical_validation 11_performance_and_resources \
   12_reproducibility_and_provenance 13_publication_evidence \
   14_failure_injection 15_research_readiness tests)
+python3 - <<'PY'
+import xml.etree.ElementTree as ET
+root = ET.parse("/tmp/avid_stage12_junit.xml").getroot()
+suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+skipped = sum(int(ts.attrib.get("skipped", 0)) for ts in suites)
+tests_total = sum(int(ts.attrib.get("tests", 0)) for ts in suites)
+assert skipped == 0, f"Stage 12-13 violated zero-skip policy: {skipped} skipped out of {tests_total}"
+print(f"[Stage 12-13 PASS] Executed {tests_total} modular tests with 0 skipped")
+PY
 
 echo "========================================================================"
 echo " [PASS] ALL 13 PUBLICATION & RESEARCH-READINESS STAGES PASSED"
