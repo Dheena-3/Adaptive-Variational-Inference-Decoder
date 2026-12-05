@@ -4,7 +4,7 @@ Number trace: 545 distinct numbers in the report traced to source files before t
 
 | Check | Result |
 |---|---|
-| check_dhaya.py | DP vs brute force 9.25e-14; Dhaya table exact; 93.2% at 0x4 |
+| check_ambiguity_table.py | DP vs brute force 9.25e-14; Dhaya table exact; 93.2% at 0x4 |
 | check_stim.py | chi2 p = 0.275, 0.093, 0.785, 0.427 (range 0.09-0.79) |
 | check_decoders.py | gradient 6.44e-10; rank 9; PyMatching 0/4800; Z4Z5 0.023, Z3 0.030 |
 | run_b.py (Table IV) | max per-cell mean diff 0.0075 points; all entries identical at 2 decimals |
@@ -23,3 +23,14 @@ Number trace: 545 distinct numbers in the report traced to source files before t
 | V2 v2_runs.json | -48.4% [-49.7,-47.1], +182.4% [+164.7,+202.1]; static identical 20/20 |
 | F10 | 23/24 and 21/24 seeds better |
 | Phase 3 analyze_roadmap.py, gen_numbers.py, cmp_native.py | identical; 890/890 |
+
+## Derived values quoted in the report (6 Dec 2026 trace)
+| Value | Derivation |
+|---|---|
+| 0.0819, 0.0848, 0.0887 | exact matched single rates from `alias_match_rate()` in avid_daemon.cpp: 0.081855 (Z3), 0.084806 (Z0), 0.088742 (Z8) |
+| 4e-5, about 1 in 24,000 | two-sided normal tail at 4.1 SE: erfc(4.1/sqrt 2) = 4.13e-5 = 1/24,204 |
+| 450 runs | data/jobs_r6.json: 50 seeds (3050-3099) x (3 R1 modes + 2 modes x 3 label settings); calibration seeds 4050-4099 |
+| 950 runs | no-op reproduction: 650 earlier calibration runs + 300 scheduler checks (README) |
+| 5001 | bootstrap p floor with 5000 resamples: 1/(5000+1), before Holm x4 |
+| 260 | calibration records in the repository on/off runs: 60 (test seeds) + 200 (held-out seeds) |
+| 553 -> 562 | distinct numbers in the report before and after the review fixes; all traced to a source file or to this table, apart from notation (seed ranges, sets, the flip list), a diagram spacing and a bibliography page range |

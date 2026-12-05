@@ -103,7 +103,7 @@ Task 23 questions & answered & code findings; replay case needs IDs \\
 Task 25 gap review & done & V2 scorecard; calibration on/off \\
 Fixture trace, replay audit & done & round 208; replay truth \\
 Verification package & done & pull requests 1 and 15 (merged), 20 \\
-Sign-off & pending & see Sec.~\ref{sec:open} \\
+Sign-off & pending & this appendix \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -120,7 +120,7 @@ Table~\ref{tab:plan} maps each plan item to the evidence.
 \item The training distribution of the RL policies is not reported, and neither policy has been shown to beat \code{joint\_dp\_proj}.
 \item RTL commit-time invariants (C6) were not traced.
 \item The 5.01\% against 5.72\% daemon-versus-model gap is unexplained.
-\item The static rate on held-out seeds 3000--3049 for \code{heldout\_alias\_single\_08} is 4.1 SE below the exact value. A rerun on seeds 3050--3099 is unbiased and gives about +235\% instead of +248\%; why that seed block draws an easy sample was not investigated.
+\item The static rate on held-out seeds 3000--3049 for \code{heldout\_alias\_single\_08} is 4.1 SE below the exact value. Chance is unlikely (two-sided probability about $4\times10^{-5}$) and the cause was not found. A rerun on seeds 3050--3099 is unbiased and gives about +235\% instead of +248\%.
 \item The ``36/36 suites'' count is not mapped onto files.
 \item No $d=5$ circuit-level study and no hardware data.
 \item The Phase~1 scripts should be rerun by a second person (L11).
@@ -146,7 +146,7 @@ ID & Claim & Key number & Status \\
 Table~\ref{tab:claims} lists all claims S1--S25 with their status. The full record with commands, commits and raw-output paths is \code{verification/sachin/roadmap/}\allowbreak\code{results/earlier/}\allowbreak\code{claims\_S1\_S24.csv}.
 
 \section{Verification of This Report}\label{app:verify}
-Before release, every number in the report was traced to a source file (545 distinct numbers; all found, apart from table column widths, one seed-range shorthand and one sum of two listed counts), and the evidence was re-derived as far as possible on a second machine (macOS, Stim 1.16, PyMatching 2.4). Table~\ref{tab:verify} gives the outcome.
+Before release, every number in the report was traced to a source file (562 distinct numbers after the last revision; all found in the result files or in the derivation table of \code{reverify/RESULTS.md}, apart from notation such as seed ranges and sets, a diagram spacing and a bibliography page range), and the evidence was re-derived as far as possible on a second machine (macOS, Stim 1.16, PyMatching 2.4). Table~\ref{tab:verify} gives the outcome.
 
 \begin{table*}[!t]
 \centering
@@ -163,7 +163,7 @@ Task 25 calibration on/off (Table~\ref{tab:t25}) & \code{analyze.py} rerun on st
 V2 scorecard (Table~\ref{tab:v2}) & recomputed from \code{v2\_runs.json} & means exact; CI edges within 0.8 points (bootstrap draw); static counts identical 20/20 \\
 F10 (Table~\ref{tab:f10}) & read from output JSON & exact; 23/24 and 21/24 seeds better confirmed \\
 Repository claim audit (Table~\ref{tab:audit}) & read from \code{v1\_scientific\_}\allowbreak\code{master\_summary.json} at 54da68d & exact \\
-Checks: DP vs brute force, the team's ambiguity table, rank 9, PyMatching, infinite-data fit & \code{check\_dhaya.py}, \code{check\_stim.py}, \code{check\_decoders.py} rerun & exact ($9\times10^{-14}$; table; 9; 0/4800; 0.023/0.030); $\chi^2$ $p$ 0.09--0.79 and gradient $6.4\times10^{-10}$ (new Stim samples) \\
+Checks: DP vs brute force, the team's ambiguity table, rank 9, PyMatching, infinite-data fit & \code{check\_ambiguity\_table.py}, \code{check\_stim.py}, \code{check\_decoders.py} rerun & exact ($9\times10^{-14}$; table; 9; 0/4800; 0.023/0.030); $\chi^2$ $p$ 0.09--0.79 and gradient $6.4\times10^{-10}$ (new Stim samples) \\
 Cross-check (Table~\ref{tab:res}), trap curve & \code{run\_b.py}, \code{run\_trap.py} rerun with fresh Stim samples & every table entry within 0.0075 points (all identical at 2 decimals); trap curve exact \\
 Tracking (Tables~\ref{tab:cells}--\ref{tab:sweep}) & \code{run\_a1/a2.py}, \code{run\_sweep.py} rerun & exact ($\rho$ cells and break-even lengths) \\
 Circuit level (Table~\ref{tab:circ}) & \code{run\_c.py} rerun & within sampling noise; largest move 2.0 points on the naive estimator in the alias swap (known $\pm1.8$ seed spread) \\
@@ -183,7 +183,7 @@ Replay A/B (Table~\ref{tab:stimbin}) & packet builder rewritten with the reposit
 
 \section{Reproduction}\label{app:repro}
 {\raggedright
-\textbf{Phase 1.} \code{pip install stim pymatching numpy scipy pandas matplotlib}; in \code{verification/sachin/roadmap/phase1/}: \code{check\_dhaya.py}, \code{check\_stim.py}, \code{check\_decoders.py}, \code{run\_b.py}, \code{run\_trap.py}, \code{make\_figs.py}; tracking \code{run\_a1.py}, \code{run\_a2.py}; distance~5 \code{d5\_structure.py}, \code{d5\_fit.py}, \code{run\_d5\_*.py}. Stim sampler seeds 1000+scenario index, 40 estimation seeds, trap-curve seeds 77/5/99. Fixture: \code{testcase/one\_round\_case.py <repo> 208} at 54da68d. V1 daemon: \code{daemon\_scenario\_patch.diff}, seeds 2026--2035, window 256, 4096 rounds. The full script set, result CSVs and run logs are in \code{verification/sachin/roadmap/phase1/} on branch \code{sachin-roadmap-closure} (pull request~20). The original package from pull request~1 was removed from \code{AVID\_EPJ\_Patches} by upstream commit 8985ddd (1 Dec 2026); it remains at the pinned merge commit 527f882 (\url{https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/tree/527f882/verification/sachin}), which holds only the cross-check and trap-curve scripts.\par
+\textbf{Phase 1.} \code{pip install stim pymatching numpy scipy pandas matplotlib}; in \code{verification/sachin/roadmap/phase1/}: \code{check\_ambiguity\_table.py}, \code{check\_stim.py}, \code{check\_decoders.py}, \code{run\_b.py}, \code{run\_trap.py}, \code{make\_figs.py}; tracking \code{run\_a1.py}, \code{run\_a2.py}; distance~5 \code{d5\_structure.py}, \code{d5\_fit.py}, \code{run\_d5\_*.py}. Stim sampler seeds 1000+scenario index, 40 estimation seeds, trap-curve seeds 77/5/99. Fixture: \code{testcase/one\_round\_case.py <repo> 208} at 54da68d. V1 daemon: \code{daemon\_scenario\_patch.diff}, seeds 2026--2035, window 256, 4096 rounds. The full script set, result CSVs and run logs are in \code{verification/sachin/roadmap/phase1/} on branch \code{sachin-roadmap-closure} (pull request~20). The original package from pull request~1 was removed from \code{AVID\_EPJ\_Patches} by upstream commit 8985ddd (1 Dec 2026); it remains at the pinned merge commit 527f882 (\url{https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/tree/527f882/verification/sachin}), which holds only the cross-check and trap-curve scripts.\par
 \textbf{Phase 2.} All in \code{verification/sachin/roadmap/phase2/}. V2: \code{v2\_daemon/run\_v2\_batch.py} with \code{alias\_single\_hot\_d28f339.patch} on the layer3 branch and the layer4 Verilator bridge; results \code{v2\_runs.json}. F10: \code{f10/f10\_runner.py} on layer5. Task~25: \code{task25\_calibration/run\_cal\_batch.py} and \code{analyze.py} on 3e75ef7.\par
 \textbf{Phase 3.} Branch \code{sachin-roadmap-closure} (pull requests~15 and~20): build the daemon and bridge with cmake (native bridge via \code{emulator/verilator/build.sh}), run \code{scripts/run\_matrix.py} on each job list, then \code{scripts/analyze\_roadmap.py}; this report is built by \code{ieee/gen\_numbers.py} and Tectonic from \code{ieee/complete\_report.tex}.\par}
 
