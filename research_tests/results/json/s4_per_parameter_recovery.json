@@ -1,0 +1,2060 @@
+{
+  "n_total_trajectories": 144,
+  "identifiable_count": 12,
+  "nullspace_count": 9,
+  "identifiable_leverage_threshold": 0.25,
+  "aggregate_identifiable_rmse": 0.004930315733345527,
+  "aggregate_identifiable_max_abs_bias": 0.015315386527489391,
+  "aggregate_identifiable_coverage": 0.9577546296296297,
+  "aggregate_nullspace_rmse": 0.01575636137241234,
+  "aggregate_logical_calibration": {
+    "n_observations": 36864,
+    "mean_predicted": 0.0883016636438893,
+    "mean_observed": 0.10660807291666667,
+    "calibration_in_the_large": 0.018306409272777366,
+    "calibration_intercept": 0.38979273433367445,
+    "calibration_slope": 1.015688511327432,
+    "brier_score": 0.05270375574288988
+  },
+  "aggregate_parameters_21": [
+    {
+      "param_idx": 0,
+      "param_name": "p_q0",
+      "observability_leverage": 0.49999999999999956,
+      "identifiable": true,
+      "bias": -0.00048110237353728483,
+      "rmse": 0.0028976595508322617,
+      "coverage_95": 1.0,
+      "coverage_ci95": [
+        0.9747081185124834,
+        1.0
+      ]
+    },
+    {
+      "param_idx": 1,
+      "param_name": "p_q1",
+      "observability_leverage": 0.9999999999999991,
+      "identifiable": true,
+      "bias": 0.00013344236309974314,
+      "rmse": 0.003499839888257576,
+      "coverage_95": 0.9861111111111112,
+      "coverage_ci95": [
+        0.9507305380047384,
+        0.9983135430593824
+      ]
+    },
+    {
+      "param_idx": 2,
+      "param_name": "p_q2",
+      "observability_leverage": 0.24999999999999978,
+      "identifiable": false,
+      "bias": 0.0023929468058439454,
+      "rmse": 0.003101475680283385,
+      "coverage_95": 1.0,
+      "coverage_ci95": [
+        0.9747081185124834,
+        1.0
+      ]
+    },
+    {
+      "param_idx": 3,
+      "param_name": "p_q3",
+      "observability_leverage": 0.24999999999999997,
+      "identifiable": false,
+      "bias": 0.014366888702742948,
+      "rmse": 0.02331283211602684,
+      "coverage_95": 0.8402777777777778,
+      "coverage_ci95": [
+        0.7700395451778539,
+        0.8959736578080918
+      ]
+    },
+    {
+      "param_idx": 4,
+      "param_name": "p_q4",
+      "observability_leverage": 0.9999999999999979,
+      "identifiable": true,
+      "bias": -0.0027470732099713745,
+      "rmse": 0.011961626033978462,
+      "coverage_95": 0.8055555555555556,
+      "coverage_ci95": [
+        0.731383169287798,
+        0.8667330968431499
+      ]
+    },
+    {
+      "param_idx": 5,
+      "param_name": "p_q5",
+      "observability_leverage": 0.2500000000000002,
+      "identifiable": true,
+      "bias": -0.015315386527489391,
+      "rmse": 0.019491777783245064,
+      "coverage_95": 0.8611111111111112,
+      "coverage_ci95": [
+        0.7936772073564036,
+        0.9130528264369892
+      ]
+    },
+    {
+      "param_idx": 6,
+      "param_name": "p_q6",
+      "observability_leverage": 0.24999999999999997,
+      "identifiable": false,
+      "bias": 0.014366888702743358,
+      "rmse": 0.023312832116027932,
+      "coverage_95": 0.8402777777777778,
+      "coverage_ci95": [
+        0.7700395451778539,
+        0.8959736578080918
+      ]
+    },
+    {
+      "param_idx": 7,
+      "param_name": "p_q7",
+      "observability_leverage": 0.999999999999999,
+      "identifiable": true,
+      "bias": 0.0003319474988580155,
+      "rmse": 0.00341665923409866,
+      "coverage_95": 0.9861111111111112,
+      "coverage_ci95": [
+        0.9507305380047384,
+        0.9983135430593824
+      ]
+    },
+    {
+      "param_idx": 8,
+      "param_name": "p_q8",
+      "observability_leverage": 0.4999999999999998,
+      "identifiable": true,
+      "bias": -0.0012870620470955803,
+      "rmse": 0.0025536382995275243,
+      "coverage_95": 1.0,
+      "coverage_ci95": [
+        0.9747081185124834,
+        1.0
+      ]
+    },
+    {
+      "param_idx": 9,
+      "param_name": "p_pair_0",
+      "observability_leverage": 0.24999999999999983,
+      "identifiable": false,
+      "bias": 0.003985625769571223,
+      "rmse": 0.0049398090749051896,
+      "coverage_95": 0.9513888888888888,
+      "coverage_ci95": [
+        0.9024084460714822,
+        0.9802351994207933
+      ]
+    },
+    {
+      "param_idx": 10,
+      "param_name": "p_pair_1",
+      "observability_leverage": 0.49999999999999967,
+      "identifiable": true,
+      "bias": 0.0019496198067505558,
+      "rmse": 0.002673967948971108,
+      "coverage_95": 1.0,
+      "coverage_ci95": [
+        0.9747081185124834,
+        1.0
+      ]
+    },
+    {
+      "param_idx": 11,
+      "param_name": "p_pair_2",
+      "observability_leverage": 0.24999999999999983,
+      "identifiable": false,
+      "bias": 0.012426286359639539,
+      "rmse": 0.016238545173593945,
+      "coverage_95": 0.4513888888888889,
+      "coverage_ci95": [
+        0.36840402392784305,
+        0.5364149364643744
+      ]
+    },
+    {
+      "param_idx": 12,
+      "param_name": "p_pair_3",
+      "observability_leverage": 0.24999999999999997,
+      "identifiable": false,
+      "bias": -0.03067523115217061,
+      "rmse": 0.05783478186648511,
+      "coverage_95": 0.5416666666666666,
+      "coverage_ci95": [
+        0.4566854295262514,
+        0.6248984300189889
+      ]
+    },
+    {
+      "param_idx": 13,
+      "param_name": "p_pair_4",
+      "observability_leverage": 0.49999999999999983,
+      "identifiable": true,
+      "bias": 0.0022591839997610046,
+      "rmse": 0.003461842417960695,
+      "coverage_95": 0.9444444444444444,
+      "coverage_ci95": [
+        0.8934690566651496,
+        0.9757128368301201
+      ]
+    },
+    {
+      "param_idx": 14,
+      "param_name": "p_pair_5",
+      "observability_leverage": 0.24999999999999997,
+      "identifiable": false,
+      "bias": 0.007929012568008284,
+      "rmse": 0.010597127266488577,
+      "coverage_95": 0.8402777777777778,
+      "coverage_ci95": [
+        0.7700395451778539,
+        0.8959736578080918
+      ]
+    },
+    {
+      "param_idx": 15,
+      "param_name": "p_pair_6",
+      "observability_leverage": 0.4999999999999998,
+      "identifiable": true,
+      "bias": 0.0013217557482724258,
+      "rmse": 0.0023520001062376996,
+      "coverage_95": 0.9791666666666666,
+      "coverage_ci95": [
+        0.9403247938795611,
+        0.9956828857296033
+      ]
+    },
+    {
+      "param_idx": 16,
+      "param_name": "p_pair_7",
+      "observability_leverage": 0.0,
+      "identifiable": false,
+      "bias": 0.0012349245289500583,
+      "rmse": 0.0012349245289500583,
+      "coverage_95": 1.0,
+      "coverage_ci95": [
+        0.9747081185124834,
+        1.0
+      ]
+    },
+    {
+      "param_idx": 17,
+      "param_name": "p_pair_8",
+      "observability_leverage": 0.4999999999999998,
+      "identifiable": true,
+      "bias": 0.001259697922854689,
+      "rmse": 0.002289804547339645,
+      "coverage_95": 0.9861111111111112,
+      "coverage_ci95": [
+        0.9507305380047384,
+        0.9983135430593824
+      ]
+    },
+    {
+      "param_idx": 18,
+      "param_name": "p_pair_9",
+      "observability_leverage": 0.49999999999999983,
+      "identifiable": true,
+      "bias": 0.0013803669188742365,
+      "rmse": 0.002669446280373557,
+      "coverage_95": 0.9513888888888888,
+      "coverage_ci95": [
+        0.9024084460714822,
+        0.9802351994207933
+      ]
+    },
+    {
+      "param_idx": 19,
+      "param_name": "p_pair_10",
+      "observability_leverage": 0.0,
+      "identifiable": false,
+      "bias": 0.0012349245289500583,
+      "rmse": 0.0012349245289500583,
+      "coverage_95": 1.0,
+      "coverage_ci95": [
+        0.9747081185124834,
+        1.0
+      ]
+    },
+    {
+      "param_idx": 20,
+      "param_name": "p_pair_11",
+      "observability_leverage": 0.4999999999999997,
+      "identifiable": true,
+      "bias": 0.0009431114062069866,
+      "rmse": 0.001895526709324076,
+      "coverage_95": 0.9930555555555556,
+      "coverage_ci95": [
+        0.9619166671702172,
+        0.9998241973440963
+      ]
+    }
+  ],
+  "per_regime": {
+    "nominal_stationary": {
+      "n_trajectories": 24,
+      "identifiable_mean_rmse": 0.002149084239477944,
+      "identifiable_max_abs_bias": 0.0015355372639858599,
+      "identifiable_mean_coverage": 1.0,
+      "nullspace_mean_rmse": 0.0017792534600839546,
+      "nullspace_mean_coverage": 1.0,
+      "ppc_tvd_mean": 0.03430020452383356,
+      "ppc_kl_mean": 0.021423432194685562,
+      "logical_calibration": {
+        "n_observations": 6144,
+        "mean_predicted": 0.033971117504870196,
+        "mean_observed": 0.03369140625,
+        "calibration_in_the_large": -0.0002797112548701963,
+        "calibration_intercept": -0.030580845104521272,
+        "calibration_slope": 0.982347161659141,
+        "brier_score": 0.0235945370211979
+      },
+      "parameters_21": [
+        {
+          "param_idx": 0,
+          "param_name": "p_q0",
+          "observability_leverage": 0.49999999999999956,
+          "identifiable": true,
+          "bias": -0.001361077562801011,
+          "rmse": 0.003121774722360268,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 1,
+          "param_name": "p_q1",
+          "observability_leverage": 0.9999999999999991,
+          "identifiable": true,
+          "bias": -0.0002663547999668596,
+          "rmse": 0.0030334658272605218,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 2,
+          "param_name": "p_q2",
+          "observability_leverage": 0.24999999999999978,
+          "identifiable": false,
+          "bias": -0.00011186961234257173,
+          "rmse": 0.00226592520752314,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 3,
+          "param_name": "p_q3",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": -0.0003205465965106,
+          "rmse": 0.001955317809489688,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 4,
+          "param_name": "p_q4",
+          "observability_leverage": 0.9999999999999979,
+          "identifiable": true,
+          "bias": 5.202674463381852e-05,
+          "rmse": 0.0030121200740743466,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 5,
+          "param_name": "p_q5",
+          "observability_leverage": 0.2500000000000002,
+          "identifiable": true,
+          "bias": -0.00011186961234257173,
+          "rmse": 0.00226592520752314,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 6,
+          "param_name": "p_q6",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": -0.0003205465965105999,
+          "rmse": 0.001955317809489688,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 7,
+          "param_name": "p_q7",
+          "observability_leverage": 0.999999999999999,
+          "identifiable": true,
+          "bias": 0.0004777677329874908,
+          "rmse": 0.002509894943466554,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 8,
+          "param_name": "p_q8",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": -0.0007810791905073565,
+          "rmse": 0.002292033280759872,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 9,
+          "param_name": "p_pair_0",
+          "observability_leverage": 0.24999999999999983,
+          "identifiable": false,
+          "bias": 0.0013504951877150947,
+          "rmse": 0.0015924247837722323,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 10,
+          "param_name": "p_pair_1",
+          "observability_leverage": 0.49999999999999967,
+          "identifiable": true,
+          "bias": 0.0012270717143191409,
+          "rmse": 0.0017676442930242382,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 11,
+          "param_name": "p_pair_2",
+          "observability_leverage": 0.24999999999999983,
+          "identifiable": false,
+          "bias": 0.0015371042506588167,
+          "rmse": 0.001947654315237472,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 12,
+          "param_name": "p_pair_3",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.0015066453140698804,
+          "rmse": 0.002094272626876338,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 13,
+          "param_name": "p_pair_4",
+          "observability_leverage": 0.49999999999999983,
+          "identifiable": true,
+          "bias": 0.0015355372639858599,
+          "rmse": 0.0020123582638529617,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 14,
+          "param_name": "p_pair_5",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.0014029499629713198,
+          "rmse": 0.001732519530466917,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 15,
+          "param_name": "p_pair_6",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": 0.0007433205810497896,
+          "rmse": 0.0015913048530263646,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 16,
+          "param_name": "p_pair_7",
+          "observability_leverage": 0.0,
+          "identifiable": false,
+          "bias": 0.0012349245289500583,
+          "rmse": 0.0012349245289500583,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 17,
+          "param_name": "p_pair_8",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": 0.0006744484102770947,
+          "rmse": 0.0014786131414216727,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 18,
+          "param_name": "p_pair_9",
+          "observability_leverage": 0.49999999999999983,
+          "identifiable": true,
+          "bias": 0.00038805994954995755,
+          "rmse": 0.0012156349847694734,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 19,
+          "param_name": "p_pair_10",
+          "observability_leverage": 0.0,
+          "identifiable": false,
+          "bias": 0.0012349245289500583,
+          "rmse": 0.0012349245289500583,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 20,
+          "param_name": "p_pair_11",
+          "observability_leverage": 0.4999999999999997,
+          "identifiable": true,
+          "bias": 0.0005424025000890796,
+          "rmse": 0.0014882412821959152,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        }
+      ]
+    },
+    "moderate_hot_pair": {
+      "n_trajectories": 24,
+      "identifiable_mean_rmse": 0.005587453051331602,
+      "identifiable_max_abs_bias": 0.026813466197215818,
+      "identifiable_mean_coverage": 0.9444444444444445,
+      "nullspace_mean_rmse": 0.011410207203564922,
+      "nullspace_mean_coverage": 0.8333333333333334,
+      "ppc_tvd_mean": 0.039226467628782936,
+      "ppc_kl_mean": 0.022257691816797705,
+      "logical_calibration": {
+        "n_observations": 6144,
+        "mean_predicted": 0.10352965966371569,
+        "mean_observed": 0.10384114583333333,
+        "calibration_in_the_large": 0.0003114861696176391,
+        "calibration_intercept": 0.03473155000718818,
+        "calibration_slope": 1.0558680443688895,
+        "brier_score": 0.04933112199785656
+      },
+      "parameters_21": [
+        {
+          "param_idx": 0,
+          "param_name": "p_q0",
+          "observability_leverage": 0.49999999999999956,
+          "identifiable": true,
+          "bias": -5.818704145967747e-05,
+          "rmse": 0.0025527881589483808,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 1,
+          "param_name": "p_q1",
+          "observability_leverage": 0.9999999999999991,
+          "identifiable": true,
+          "bias": -3.549827079756524e-05,
+          "rmse": 0.003151689608428351,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 2,
+          "param_name": "p_q2",
+          "observability_leverage": 0.24999999999999978,
+          "identifiable": false,
+          "bias": 0.003186533802784185,
+          "rmse": 0.003379398008861742,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 3,
+          "param_name": "p_q3",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.012150537245968656,
+          "rmse": 0.014470514414183405,
+          "coverage_95": 0.875,
+          "coverage_ci95": [
+            0.6763886418111671,
+            0.973440685013751
+          ]
+        },
+        {
+          "param_idx": 4,
+          "param_name": "p_q4",
+          "observability_leverage": 0.9999999999999979,
+          "identifiable": true,
+          "bias": -0.005127033251526111,
+          "rmse": 0.010292487737196772,
+          "coverage_95": 0.9166666666666666,
+          "coverage_ci95": [
+            0.7300271984423965,
+            0.9897436587187498
+          ]
+        },
+        {
+          "param_idx": 5,
+          "param_name": "p_q5",
+          "observability_leverage": 0.2500000000000002,
+          "identifiable": true,
+          "bias": -0.026813466197215818,
+          "rmse": 0.026837069563110792,
+          "coverage_95": 0.625,
+          "coverage_ci95": [
+            0.405936384007944,
+            0.8120070718039977
+          ]
+        },
+        {
+          "param_idx": 6,
+          "param_name": "p_q6",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.01215053724596872,
+          "rmse": 0.014470514414183499,
+          "coverage_95": 0.875,
+          "coverage_ci95": [
+            0.6763886418111671,
+            0.973440685013751
+          ]
+        },
+        {
+          "param_idx": 7,
+          "param_name": "p_q7",
+          "observability_leverage": 0.999999999999999,
+          "identifiable": true,
+          "bias": 0.0006005159975796592,
+          "rmse": 0.00348155258649135,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 8,
+          "param_name": "p_q8",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": -0.0018291118974513027,
+          "rmse": 0.002385193036221265,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 9,
+          "param_name": "p_pair_0",
+          "observability_leverage": 0.24999999999999983,
+          "identifiable": false,
+          "bias": 0.005990830820194747,
+          "rmse": 0.007249527808862265,
+          "coverage_95": 0.8333333333333334,
+          "coverage_ci95": [
+            0.6261582865113173,
+            0.9526463733927428
+          ]
+        },
+        {
+          "param_idx": 10,
+          "param_name": "p_pair_1",
+          "observability_leverage": 0.49999999999999967,
+          "identifiable": true,
+          "bias": 0.0024292653717703488,
+          "rmse": 0.0031536823736352994,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 11,
+          "param_name": "p_pair_2",
+          "observability_leverage": 0.24999999999999983,
+          "identifiable": false,
+          "bias": 0.021067172398758296,
+          "rmse": 0.02337950951143101,
+          "coverage_95": 0.125,
+          "coverage_ci95": [
+            0.026559314986248948,
+            0.3236113581888329
+          ]
+        },
+        {
+          "param_idx": 12,
+          "param_name": "p_pair_3",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": -0.022857974250760055,
+          "rmse": 0.027471380149489806,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 13,
+          "param_name": "p_pair_4",
+          "observability_leverage": 0.49999999999999983,
+          "identifiable": true,
+          "bias": 0.0018589729940277813,
+          "rmse": 0.0026658914540953127,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 14,
+          "param_name": "p_pair_5",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.008167245042636613,
+          "rmse": 0.00980117146717245,
+          "coverage_95": 0.8333333333333334,
+          "coverage_ci95": [
+            0.6261582865113173,
+            0.9526463733927428
+          ]
+        },
+        {
+          "param_idx": 15,
+          "param_name": "p_pair_6",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": 0.0014594343233453762,
+          "rmse": 0.0028987265187225206,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 16,
+          "param_name": "p_pair_7",
+          "observability_leverage": 0.0,
+          "identifiable": false,
+          "bias": 0.0012349245289500583,
+          "rmse": 0.0012349245289500583,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 17,
+          "param_name": "p_pair_8",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": 0.0015389321975717285,
+          "rmse": 0.0029224688110393152,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 18,
+          "param_name": "p_pair_9",
+          "observability_leverage": 0.49999999999999983,
+          "identifiable": true,
+          "bias": 0.002582477579370233,
+          "rmse": 0.004241126648709249,
+          "coverage_95": 0.8333333333333334,
+          "coverage_ci95": [
+            0.6261582865113173,
+            0.9526463733927428
+          ]
+        },
+        {
+          "param_idx": 19,
+          "param_name": "p_pair_10",
+          "observability_leverage": 0.0,
+          "identifiable": false,
+          "bias": 0.0012349245289500583,
+          "rmse": 0.0012349245289500583,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 20,
+          "param_name": "p_pair_11",
+          "observability_leverage": 0.4999999999999997,
+          "identifiable": true,
+          "bias": 0.001534652972119157,
+          "rmse": 0.0024667601193806275,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        }
+      ]
+    },
+    "high_hot_pair": {
+      "n_trajectories": 24,
+      "identifiable_mean_rmse": 0.005424792794157223,
+      "identifiable_max_abs_bias": 0.026284370464389372,
+      "identifiable_mean_coverage": 0.9652777777777778,
+      "nullspace_mean_rmse": 0.02894125719206557,
+      "nullspace_mean_coverage": 0.6111111111111112,
+      "ppc_tvd_mean": 0.042963616369479346,
+      "ppc_kl_mean": 0.023632299402247318,
+      "logical_calibration": {
+        "n_observations": 6144,
+        "mean_predicted": 0.11555779251160214,
+        "mean_observed": 0.16666666666666666,
+        "calibration_in_the_large": 0.051108874155064515,
+        "calibration_intercept": 0.7134183492053625,
+        "calibration_slope": 1.0145489549093247,
+        "brier_score": 0.0944840146739298
+      },
+      "parameters_21": [
+        {
+          "param_idx": 0,
+          "param_name": "p_q0",
+          "observability_leverage": 0.49999999999999956,
+          "identifiable": true,
+          "bias": -0.0012625506826091076,
+          "rmse": 0.002569592720045579,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 1,
+          "param_name": "p_q1",
+          "observability_leverage": 0.9999999999999991,
+          "identifiable": true,
+          "bias": 0.0012404360348414844,
+          "rmse": 0.004617821559100815,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 2,
+          "param_name": "p_q2",
+          "observability_leverage": 0.24999999999999978,
+          "identifiable": false,
+          "bias": 0.003715629535610635,
+          "rmse": 0.003945760256101758,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 3,
+          "param_name": "p_q3",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.049745959087064216,
+          "rmse": 0.05279043412843631,
+          "coverage_95": 0.20833333333333334,
+          "coverage_ci95": [
+            0.071318617198055,
+            0.42151284363725267
+          ]
+        },
+        {
+          "param_idx": 4,
+          "param_name": "p_q4",
+          "observability_leverage": 0.9999999999999979,
+          "identifiable": true,
+          "bias": -0.0038577379801024506,
+          "rmse": 0.008958408749143176,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 5,
+          "param_name": "p_q5",
+          "observability_leverage": 0.2500000000000002,
+          "identifiable": true,
+          "bias": -0.026284370464389372,
+          "rmse": 0.02631788843851258,
+          "coverage_95": 0.7916666666666666,
+          "coverage_ci95": [
+            0.5784871563627474,
+            0.928681382801945
+          ]
+        },
+        {
+          "param_idx": 6,
+          "param_name": "p_q6",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.04974595908706662,
+          "rmse": 0.05279043412843918,
+          "coverage_95": 0.20833333333333334,
+          "coverage_ci95": [
+            0.071318617198055,
+            0.42151284363725267
+          ]
+        },
+        {
+          "param_idx": 7,
+          "param_name": "p_q7",
+          "observability_leverage": 0.999999999999999,
+          "identifiable": true,
+          "bias": -0.0001638676105860415,
+          "rmse": 0.003770869619869048,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 8,
+          "param_name": "p_q8",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": -0.0013602299024497789,
+          "rmse": 0.0027464584338998043,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 9,
+          "param_name": "p_pair_0",
+          "observability_leverage": 0.24999999999999983,
+          "identifiable": false,
+          "bias": 0.0055568961937720075,
+          "rmse": 0.006391129869968661,
+          "coverage_95": 0.9166666666666666,
+          "coverage_ci95": [
+            0.7300271984423965,
+            0.9897436587187498
+          ]
+        },
+        {
+          "param_idx": 10,
+          "param_name": "p_pair_1",
+          "observability_leverage": 0.49999999999999967,
+          "identifiable": true,
+          "bias": 0.0014923359722148685,
+          "rmse": 0.0020953532275845075,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 11,
+          "param_name": "p_pair_2",
+          "observability_leverage": 0.24999999999999983,
+          "identifiable": false,
+          "bias": 0.02256836324772606,
+          "rmse": 0.025132770330928707,
+          "coverage_95": 0.08333333333333333,
+          "coverage_ci95": [
+            0.010256341281250152,
+            0.26997280155760356
+          ]
+        },
+        {
+          "param_idx": 12,
+          "param_name": "p_pair_3",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": -0.10023670000388563,
+          "rmse": 0.10476117136196149,
+          "coverage_95": 0.2916666666666667,
+          "coverage_ci95": [
+            0.12615208852369136,
+            0.5109478138578332
+          ]
+        },
+        {
+          "param_idx": 13,
+          "param_name": "p_pair_4",
+          "observability_leverage": 0.49999999999999983,
+          "identifiable": true,
+          "bias": 0.002896633592230849,
+          "rmse": 0.00428069726122766,
+          "coverage_95": 0.9166666666666666,
+          "coverage_ci95": [
+            0.7300271984423965,
+            0.9897436587187498
+          ]
+        },
+        {
+          "param_idx": 14,
+          "param_name": "p_pair_5",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.009321890043277353,
+          "rmse": 0.012189765594853928,
+          "coverage_95": 0.7916666666666666,
+          "coverage_ci95": [
+            0.5784871563627474,
+            0.928681382801945
+          ]
+        },
+        {
+          "param_idx": 15,
+          "param_name": "p_pair_6",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": 0.00166279943193181,
+          "rmse": 0.002825217051836512,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 16,
+          "param_name": "p_pair_7",
+          "observability_leverage": 0.0,
+          "identifiable": false,
+          "bias": 0.0012349245289500583,
+          "rmse": 0.0012349245289500583,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 17,
+          "param_name": "p_pair_8",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": 0.00133844116094661,
+          "rmse": 0.0022622272511043508,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 18,
+          "param_name": "p_pair_9",
+          "observability_leverage": 0.49999999999999983,
+          "identifiable": true,
+          "bias": 0.0012348784592464692,
+          "rmse": 0.0023749553414406624,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 19,
+          "param_name": "p_pair_10",
+          "observability_leverage": 0.0,
+          "identifiable": false,
+          "bias": 0.0012349245289500583,
+          "rmse": 0.0012349245289500583,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 20,
+          "param_name": "p_pair_11",
+          "observability_leverage": 0.4999999999999997,
+          "identifiable": true,
+          "bias": 0.0010060242234775194,
+          "rmse": 0.0022780238761219694,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        }
+      ]
+    },
+    "gradual_drift": {
+      "n_trajectories": 24,
+      "identifiable_mean_rmse": 0.005715802966822177,
+      "identifiable_max_abs_bias": 0.02374548728222718,
+      "identifiable_mean_coverage": 0.9340277777777778,
+      "nullspace_mean_rmse": 0.014586299538771559,
+      "nullspace_mean_coverage": 0.8148148148148149,
+      "ppc_tvd_mean": 0.06790431704729093,
+      "ppc_kl_mean": 0.031558270696828865,
+      "logical_calibration": {
+        "n_observations": 6144,
+        "mean_predicted": 0.1237973195334837,
+        "mean_observed": 0.15299479166666666,
+        "calibration_in_the_large": 0.029197472133182953,
+        "calibration_intercept": 0.5347567709441305,
+        "calibration_slope": 1.108492943033004,
+        "brier_score": 0.05942660544667641
+      },
+      "parameters_21": [
+        {
+          "param_idx": 0,
+          "param_name": "p_q0",
+          "observability_leverage": 0.49999999999999956,
+          "identifiable": true,
+          "bias": 3.37901145990389e-05,
+          "rmse": 0.0030375995002195977,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 1,
+          "param_name": "p_q1",
+          "observability_leverage": 0.9999999999999991,
+          "identifiable": true,
+          "bias": -0.0002455007798890122,
+          "rmse": 0.0027028591756315177,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 2,
+          "param_name": "p_q2",
+          "observability_leverage": 0.24999999999999978,
+          "identifiable": false,
+          "bias": 0.0025045127177728294,
+          "rmse": 0.0028550072218409325,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 3,
+          "param_name": "p_q3",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.008138184554335867,
+          "rmse": 0.009287428400597169,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 4,
+          "param_name": "p_q4",
+          "observability_leverage": 0.9999999999999979,
+          "identifiable": true,
+          "bias": -0.01889929120946161,
+          "rmse": 0.019804550532929423,
+          "coverage_95": 0.5416666666666666,
+          "coverage_ci95": [
+            0.328208075695178,
+            0.7444697980052537
+          ]
+        },
+        {
+          "param_idx": 5,
+          "param_name": "p_q5",
+          "observability_leverage": 0.2500000000000002,
+          "identifiable": true,
+          "bias": -0.02374548728222718,
+          "rmse": 0.02378500890379675,
+          "coverage_95": 0.75,
+          "coverage_ci95": [
+            0.5328871975773306,
+            0.902269590525467
+          ]
+        },
+        {
+          "param_idx": 6,
+          "param_name": "p_q6",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.008138184554335865,
+          "rmse": 0.009287428400597163,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 7,
+          "param_name": "p_q7",
+          "observability_leverage": 0.999999999999999,
+          "identifiable": true,
+          "bias": -0.00012288514905192896,
+          "rmse": 0.0035390074025674874,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 8,
+          "param_name": "p_q8",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": -0.001647447382770793,
+          "rmse": 0.002705334891651839,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 9,
+          "param_name": "p_pair_0",
+          "observability_leverage": 0.24999999999999983,
+          "identifiable": false,
+          "bias": 0.0036041671063840653,
+          "rmse": 0.004170951546021644,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 10,
+          "param_name": "p_pair_1",
+          "observability_leverage": 0.49999999999999967,
+          "identifiable": true,
+          "bias": 0.0021148385589621144,
+          "rmse": 0.002810788760729141,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 11,
+          "param_name": "p_pair_2",
+          "observability_leverage": 0.24999999999999983,
+          "identifiable": false,
+          "bias": 0.009057462075676015,
+          "rmse": 0.010969908406801603,
+          "coverage_95": 0.5416666666666666,
+          "coverage_ci95": [
+            0.328208075695178,
+            0.7444697980052537
+          ]
+        },
+        {
+          "param_idx": 12,
+          "param_name": "p_pair_3",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": -0.0790180142522365,
+          "rmse": 0.08077769087473767,
+          "coverage_95": 0.041666666666666664,
+          "coverage_ci95": [
+            0.001054352445469748,
+            0.2112016834569731
+          ]
+        },
+        {
+          "param_idx": 13,
+          "param_name": "p_pair_4",
+          "observability_leverage": 0.49999999999999983,
+          "identifiable": true,
+          "bias": 0.0021323101563118126,
+          "rmse": 0.0031525541062749516,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 14,
+          "param_name": "p_pair_5",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.009497532071298205,
+          "rmse": 0.011458431940447726,
+          "coverage_95": 0.7916666666666666,
+          "coverage_ci95": [
+            0.5784871563627474,
+            0.928681382801945
+          ]
+        },
+        {
+          "param_idx": 15,
+          "param_name": "p_pair_6",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": 0.0011300794824567041,
+          "rmse": 0.0017388207772701387,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 16,
+          "param_name": "p_pair_7",
+          "observability_leverage": 0.0,
+          "identifiable": false,
+          "bias": 0.0012349245289500583,
+          "rmse": 0.0012349245289500583,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 17,
+          "param_name": "p_pair_8",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": 0.0008696518899600375,
+          "rmse": 0.0014092478287606766,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 18,
+          "param_name": "p_pair_9",
+          "observability_leverage": 0.49999999999999983,
+          "identifiable": true,
+          "bias": 0.0011980633141197778,
+          "rmse": 0.0022642734189629306,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 19,
+          "param_name": "p_pair_10",
+          "observability_leverage": 0.0,
+          "identifiable": false,
+          "bias": 0.0012349245289500583,
+          "rmse": 0.0012349245289500583,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 20,
+          "param_name": "p_pair_11",
+          "observability_leverage": 0.4999999999999997,
+          "identifiable": true,
+          "bias": 0.0007862116613215876,
+          "rmse": 0.001639590303071674,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        }
+      ]
+    },
+    "abrupt_burst": {
+      "n_trajectories": 24,
+      "identifiable_mean_rmse": 0.0036813609769811417,
+      "identifiable_max_abs_bias": 0.01351089286746473,
+      "identifiable_mean_coverage": 0.9340277777777778,
+      "nullspace_mean_rmse": 0.009999628447072462,
+      "nullspace_mean_coverage": 0.7962962962962963,
+      "ppc_tvd_mean": 0.08934413127871343,
+      "ppc_kl_mean": 0.03947130843892693,
+      "logical_calibration": {
+        "n_observations": 6144,
+        "mean_predicted": 0.04655557923361537,
+        "mean_observed": 0.030110677083333332,
+        "calibration_in_the_large": -0.016444902150282038,
+        "calibration_intercept": -0.6362189828134134,
+        "calibration_slope": 1.0811985574478096,
+        "brier_score": 0.023526612686305477
+      },
+      "parameters_21": [
+        {
+          "param_idx": 0,
+          "param_name": "p_q0",
+          "observability_leverage": 0.49999999999999956,
+          "identifiable": true,
+          "bias": -0.00025511173238901606,
+          "rmse": 0.0035378349779363436,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 1,
+          "param_name": "p_q1",
+          "observability_leverage": 0.9999999999999991,
+          "identifiable": true,
+          "bias": 0.0002668890508965912,
+          "rmse": 0.0032418934011641805,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 2,
+          "param_name": "p_q2",
+          "observability_leverage": 0.24999999999999978,
+          "identifiable": false,
+          "bias": 0.002023267304310139,
+          "rmse": 0.002568265853912165,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 3,
+          "param_name": "p_q3",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.008438678946144773,
+          "rmse": 0.009217760874649018,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 4,
+          "param_name": "p_q4",
+          "observability_leverage": 0.9999999999999979,
+          "identifiable": true,
+          "bias": 0.01351089286746473,
+          "rmse": 0.014699855566071528,
+          "coverage_95": 0.375,
+          "coverage_ci95": [
+            0.1879929281960023,
+            0.594063615992056
+          ]
+        },
+        {
+          "param_idx": 5,
+          "param_name": "p_q5",
+          "observability_leverage": 0.2500000000000002,
+          "identifiable": true,
+          "bias": 0.0020232673043101388,
+          "rmse": 0.002568265853912165,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 6,
+          "param_name": "p_q6",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.008438678946144773,
+          "rmse": 0.00921776087464902,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 7,
+          "param_name": "p_q7",
+          "observability_leverage": 0.999999999999999,
+          "identifiable": true,
+          "bias": 0.0009361481585974857,
+          "rmse": 0.0035849603564710696,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 8,
+          "param_name": "p_q8",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": -0.001565355940638527,
+          "rmse": 0.0028441735090667546,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 9,
+          "param_name": "p_pair_0",
+          "observability_leverage": 0.24999999999999983,
+          "identifiable": false,
+          "bias": 0.003781186739731306,
+          "rmse": 0.004098133039231192,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 10,
+          "param_name": "p_pair_1",
+          "observability_leverage": 0.49999999999999967,
+          "identifiable": true,
+          "bias": 0.0017315234282844268,
+          "rmse": 0.002236686952874211,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 11,
+          "param_name": "p_pair_2",
+          "observability_leverage": 0.24999999999999983,
+          "identifiable": false,
+          "bias": 0.010160333905768926,
+          "rmse": 0.011586666894133213,
+          "coverage_95": 0.4166666666666667,
+          "coverage_ci95": [
+            0.22109690534667853,
+            0.6335693543436376
+          ]
+        },
+        {
+          "param_idx": 12,
+          "param_name": "p_pair_3",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.03409602189854351,
+          "rmse": 0.03569942899321538,
+          "coverage_95": 0.0,
+          "coverage_ci95": [
+            0.0,
+            0.14247359772252563
+          ]
+        },
+        {
+          "param_idx": 13,
+          "param_name": "p_pair_4",
+          "observability_leverage": 0.49999999999999983,
+          "identifiable": true,
+          "bias": 0.0018453908425478404,
+          "rmse": 0.0031584410232070054,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 14,
+          "param_name": "p_pair_5",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.011515205275905792,
+          "rmse": 0.015138790435962047,
+          "coverage_95": 0.75,
+          "coverage_ci95": [
+            0.5328871975773306,
+            0.902269590525467
+          ]
+        },
+        {
+          "param_idx": 15,
+          "param_name": "p_pair_6",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": 0.001493154245728932,
+          "rmse": 0.0025403260650423733,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 16,
+          "param_name": "p_pair_7",
+          "observability_leverage": 0.0,
+          "identifiable": false,
+          "bias": 0.0012349245289500583,
+          "rmse": 0.0012349245289500583,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 17,
+          "param_name": "p_pair_8",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": 0.001612650447046244,
+          "rmse": 0.0026692847685259244,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 18,
+          "param_name": "p_pair_9",
+          "observability_leverage": 0.49999999999999983,
+          "identifiable": true,
+          "bias": 0.0010718479167262792,
+          "rmse": 0.002079584607067157,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 19,
+          "param_name": "p_pair_10",
+          "observability_leverage": 0.0,
+          "identifiable": false,
+          "bias": 0.0012349245289500583,
+          "rmse": 0.0012349245289500583,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 20,
+          "param_name": "p_pair_11",
+          "observability_leverage": 0.4999999999999997,
+          "identifiable": true,
+          "bias": 0.0005087296183445291,
+          "rmse": 0.0010150246424349963,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        }
+      ]
+    },
+    "boundary_high_readout": {
+      "n_trajectories": 24,
+      "identifiable_mean_rmse": 0.004537626346605632,
+      "identifiable_max_abs_bias": 0.016960392913071543,
+      "identifiable_mean_coverage": 0.96875,
+      "nullspace_mean_rmse": 0.008005160566465164,
+      "nullspace_mean_coverage": 0.9212962962962964,
+      "ppc_tvd_mean": 0.04597479539403481,
+      "ppc_kl_mean": 0.02450728969935544,
+      "logical_calibration": {
+        "n_observations": 6144,
+        "mean_predicted": 0.10639851341604867,
+        "mean_observed": 0.15234375,
+        "calibration_in_the_large": 0.04594523658395133,
+        "calibration_intercept": 0.7954029592700929,
+        "calibration_slope": 0.9780400303570289,
+        "brier_score": 0.06585964263137312
+      },
+      "parameters_21": [
+        {
+          "param_idx": 0,
+          "param_name": "p_q0",
+          "observability_leverage": 0.49999999999999956,
+          "identifiable": true,
+          "bias": 1.6522663436063833e-05,
+          "rmse": 0.0024021420923389424,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 1,
+          "param_name": "p_q1",
+          "observability_leverage": 0.9999999999999991,
+          "identifiable": true,
+          "bias": -0.00015931705648617998,
+          "rmse": 0.0039011045420619716,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 2,
+          "param_name": "p_q2",
+          "observability_leverage": 0.24999999999999978,
+          "identifiable": false,
+          "bias": 0.0030396070869284555,
+          "rmse": 0.0032930351793111694,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 3,
+          "param_name": "p_q3",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.008048518979454779,
+          "rmse": 0.009468707153878783,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 4,
+          "param_name": "p_q4",
+          "observability_leverage": 0.9999999999999979,
+          "identifiable": true,
+          "bias": -0.002161296430836622,
+          "rmse": 0.007410516197140121,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 5,
+          "param_name": "p_q5",
+          "observability_leverage": 0.2500000000000002,
+          "identifiable": true,
+          "bias": -0.016960392913071543,
+          "rmse": 0.017007639378086626,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 6,
+          "param_name": "p_q6",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.00804851897945478,
+          "rmse": 0.009468707153878785,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 7,
+          "param_name": "p_q7",
+          "observability_leverage": 0.999999999999999,
+          "identifiable": true,
+          "bias": 0.0002640058636214281,
+          "rmse": 0.0034676518061965635,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 8,
+          "param_name": "p_q8",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": -0.0005391479687557243,
+          "rmse": 0.0022874997822794115,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 9,
+          "param_name": "p_pair_0",
+          "observability_leverage": 0.24999999999999983,
+          "identifiable": false,
+          "bias": 0.0036301785696301243,
+          "rmse": 0.004034939877414579,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 10,
+          "param_name": "p_pair_1",
+          "observability_leverage": 0.49999999999999967,
+          "identifiable": true,
+          "bias": 0.002702683794952436,
+          "rmse": 0.0035406978918514926,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 11,
+          "param_name": "p_pair_2",
+          "observability_leverage": 0.24999999999999983,
+          "identifiable": false,
+          "bias": 0.010167282279249115,
+          "rmse": 0.012062395662799383,
+          "coverage_95": 0.5416666666666666,
+          "coverage_ci95": [
+            0.328208075695178,
+            0.7444697980052537
+          ]
+        },
+        {
+          "param_idx": 12,
+          "param_name": "p_pair_3",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": -0.017541365618754884,
+          "rmse": 0.023145661742180842,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 13,
+          "param_name": "p_pair_4",
+          "observability_leverage": 0.49999999999999983,
+          "identifiable": true,
+          "bias": 0.003286259149461885,
+          "rmse": 0.0047445588205107135,
+          "coverage_95": 0.8333333333333334,
+          "coverage_ci95": [
+            0.6261582865113173,
+            0.9526463733927428
+          ]
+        },
+        {
+          "param_idx": 14,
+          "param_name": "p_pair_5",
+          "observability_leverage": 0.24999999999999997,
+          "identifiable": false,
+          "bias": 0.007669253011960419,
+          "rmse": 0.00810314927082281,
+          "coverage_95": 0.875,
+          "coverage_ci95": [
+            0.6763886418111671,
+            0.973440685013751
+          ]
+        },
+        {
+          "param_idx": 15,
+          "param_name": "p_pair_6",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": 0.001441746425121943,
+          "rmse": 0.0021904234363827172,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 16,
+          "param_name": "p_pair_7",
+          "observability_leverage": 0.0,
+          "identifiable": false,
+          "bias": 0.0012349245289500583,
+          "rmse": 0.0012349245289500583,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 17,
+          "param_name": "p_pair_8",
+          "observability_leverage": 0.4999999999999998,
+          "identifiable": true,
+          "bias": 0.0015240634313264192,
+          "rmse": 0.0025501716927750478,
+          "coverage_95": 0.9583333333333334,
+          "coverage_ci95": [
+            0.7887983165430269,
+            0.9989456475545303
+          ]
+        },
+        {
+          "param_idx": 18,
+          "param_name": "p_pair_9",
+          "observability_leverage": 0.49999999999999983,
+          "identifiable": true,
+          "bias": 0.0018068742942327013,
+          "rmse": 0.002863340334051091,
+          "coverage_95": 0.9166666666666666,
+          "coverage_ci95": [
+            0.7300271984423965,
+            0.9897436587187498
+          ]
+        },
+        {
+          "param_idx": 19,
+          "param_name": "p_pair_10",
+          "observability_leverage": 0.0,
+          "identifiable": false,
+          "bias": 0.0012349245289500583,
+          "rmse": 0.0012349245289500583,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        },
+        {
+          "param_idx": 20,
+          "param_name": "p_pair_11",
+          "observability_leverage": 0.4999999999999997,
+          "identifiable": true,
+          "bias": 0.0012806474618900477,
+          "rmse": 0.0020857701855928838,
+          "coverage_95": 1.0,
+          "coverage_ci95": [
+            0.8575264022774743,
+            1.0
+          ]
+        }
+      ]
+    }
+  }
+}

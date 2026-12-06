@@ -1,9 +1,9 @@
 [Stage 6a/13] Building QEMU guest & controller daemons (ARM Cortex-A9 + ARM64 enforced)...
 [QEMU Build] Building native x86_64 AVID guest twin...
 [QEMU Build] Cross-compiling AVID daemon for Zynq-7020 ARM Cortex-A9 (arm-linux-gnueabihf)...
-[QEMU Build] Built Zynq-7020 ARM Cortex-A9 ELF: /home/tirthahaque/avid_clean_run/emulator/qemu/images/avid_daemon_cortex_a9
+[QEMU Build] Built Zynq-7020 ARM Cortex-A9 ELF: /home/tirthahaque/avid_s1_s8_clean/emulator/qemu/images/avid_daemon_cortex_a9
 [QEMU Build] Cross-compiling AVID daemon for Kria K26 ARM64 Cortex-A53 (aarch64-linux-gnu)...
-[QEMU Build] Built Kria K26 ARM64 Cortex-A53 ELF: /home/tirthahaque/avid_clean_run/emulator/qemu/images/avid_daemon_aarch64
+[QEMU Build] Built Kria K26 ARM64 Cortex-A53 ELF: /home/tirthahaque/avid_s1_s8_clean/emulator/qemu/images/avid_daemon_aarch64
 [avid_daemon] self-test PASS (isa=arm_cortex_a9 ptr_bits=32 le=1 final_cycle=68)
 [avid_daemon] self-test PASS (isa=aarch64 ptr_bits=64 le=1 final_cycle=68)
 [Stage 6b/13] Executing full simulation/tests/ + tests/ regression suite (zero skips allowed)...
@@ -39,7 +39,7 @@ syndromes where the decoder's class differs from MAP: ['0x1', '0x9', '0xd']
 syndromes where the correction does not match the syndrome: []
 .......
 
-Burst-strength sweep, LER (%), real RTL osd_mode=1 K=3  ->  /home/tirthahaque/avid_clean_run/tests/unit/artifacts/burst_strength_sweep.png
+Burst-strength sweep, LER (%), real RTL osd_mode=1 K=3  ->  /home/tirthahaque/avid_s1_s8_clean/tests/unit/artifacts/burst_strength_sweep.png
 
 Z3 burst
 p_burst                 0.01    0.02    0.04    0.06    0.08    0.12    0.16    0.20
@@ -59,7 +59,7 @@ optimum                 5.71    5.71    5.71    5.71    5.71    5.71    5.71    
 
 .......
 
-Burst-location sweep, extra LER over optimum (pp), p=0.08  ->  /home/tirthahaque/avid_clean_run/tests/unit/artifacts/burst_location_sweep.png
+Burst-location sweep, extra LER over optimum (pp), p=0.08  ->  /home/tirthahaque/avid_s1_s8_clean/tests/unit/artifacts/burst_location_sweep.png
 burst     syn              static       16-bin (AVID)   32-bin (proposed)   top syndrome (share) of the worst decoder
 Z0        0x1                0.22                6.18                0.22   0x1 (95%)
 Z1        0x3                0.15                0.15                0.15   -
@@ -97,7 +97,7 @@ Z5Z8      0xa                0.09                0.09                0.09   -
   Z6Z7  0x8  right  5.92  wrong 11.88  penalty  5.96 | N=0: 11.88 (100% wrong)  N=64:  6.12 (3% wrong)  N=256:  5.92 (0% wrong)  N=512:  5.92 (0% wrong) | HELPS
   Z7Z8  0x4  right  5.92  wrong 11.82  penalty  5.90 | N=0: 11.82 (100% wrong)  N=64:  7.65 (30% wrong)  N=256:  6.27 (7% wrong)  N=512:  5.88 (0% wrong) | HELPS
 
-G3 verdict: PASS   helps on 10 of 10 held-out bursts with an alias penalty (10 held out; rule: >= 80%) [148s]
+G3 verdict: PASS   helps on 10 of 10 held-out bursts with an alias penalty (10 held out; rule: >= 80%) [151s]
 .
 Z0Z1: right 5.92%  wrong 11.82%  threshold 8.87%  repeats 30  N [256, 512]
   N=256: wrong repeats [3, 15, 20]
@@ -166,7 +166,7 @@ smallest N with wrong-alias fraction <= 10% (per burst and strength):
    Z4Z5 p=0.12: 64
    Z4Z5 p=0.16: 64
    Z4Z5 p=0.20: 64
-[218s]  -> /home/tirthahaque/avid_clean_run/tests/unit/artifacts/label_budget_strength.csv
+[219s]  -> /home/tirthahaque/avid_s1_s8_clean/tests/unit/artifacts/label_budget_strength.csv
 .................................... [ 87%]
 .....
 === OSD-0 table floor: uniform ===
@@ -182,7 +182,7 @@ Bayes optimum 5.708%   best any selection inside the table 5.859%
 Bayes optimum 5.708%   best any selection inside the table 5.740%
   0x9: only class 1 offered, class 0 is likelier (72%); excess 0.0317 pts
 ..........
-=== label readout noise, Z4Z5 burst, 30 repeats, 168s ===
+=== label readout noise, Z4Z5 burst, 30 repeats, 171s ===
 optimum 5.71%   right weights 5.86%   wrong alias 11.82%   threshold 8.84%
     q     N |        naive LER  wrong |        aware LER  wrong
  0.00    64 |    7.85 +- 1.02    33% |    7.85 +- 1.02    33%
@@ -259,7 +259,7 @@ class 0 total 0.000531   class 1 total 0.000190   (P(s) = 0.000722)
          [1, 2, 8]      0   0.000086           16.2%
 most likely single pattern is in class 0; most likely class is 0  -> not degeneracy
 .                      [100%]
-411 passed in 821.92s (0:13:41)
+411 passed in 823.43s (0:13:43)
 [Stage 6b PASS] Executed 411 tests with 0 skipped across simulation/tests/ and tests/
 
 === Z4Z5 burst: calibration cost, W = 4096 rounds = 4096 us ===
@@ -279,7 +279,7 @@ most likely single pattern is in class 0; most likely class is 0  -> not degener
 ASSUMPTION to state: t_extra = 1 us (prep + readout per labeled shot), to be confirmed; t_round = 1 us from Tirtha.
 /home/tirthahaque/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
   warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
-wrote: ['fig_alias_vs_time.png', 'fig_label_budget.png', 'fig_label_noise.png', 'numbers.md']
+wrote: ['fig_alias_mirror.png', 'fig_alias_vs_time.png', 'fig_decoder_reachability.png', 'fig_gap_decomposition.png', 'fig_heldout_aliases.png', 'fig_label_budget.png', 'fig_label_noise.png', 'numbers.md']
 /home/tirthahaque/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
   warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
 wrote fig_heldout_aliases.png

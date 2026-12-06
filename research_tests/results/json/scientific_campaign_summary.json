@@ -1,6 +1,6 @@
 {
   "provenance": {
-    "git_commit": "fa4f937ada42406968d0a7c55c1c0a781541b9c7",
+    "git_commit": "c0f4bc5c9a32ea074ca80c9c782d2404c8c6a670",
     "git_branch": "HEAD",
     "working_tree_clean": true,
     "raw_working_tree_clean": false,
@@ -11,11 +11,11 @@
     "verilator_version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
     "gxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
     "hostname": "cs-198042033213-default",
-    "run_id": "avid_campaign_20261206T070134Z_fa4f937a",
-    "timestamp_utc": "2026-12-06T07:04:28.898560+00:00",
+    "run_id": "avid_campaign_20261206T123909Z_c0f4bc5c",
+    "timestamp_utc": "2026-12-06T12:42:05.404665+00:00",
     "v2_checkpoint_sha256": "4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da",
     "configuration_sha256": "8ca2d4791bb727879c3c83402092bed75aa2c4c5b2eb135b9063acdf2d0018c4",
-    "raw_trials_sha256": "1973b5e72a594fa397af1b48ef5550d659446ba6a352d13b1e3b45516d297717"
+    "raw_trials_sha256": "0b0e6b84faa5c7024d10968b345e0108968951961500592394df0a3c528afb5c"
   },
   "experiments": {
     "EXP-01": {
@@ -65,7 +65,7 @@
           "ler_ci95_low": 0.028220585868281585,
           "ler_ci95_high": 0.031242847545277317,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 0.10729320831615041,
+          "mean_wall_time_ms": 0.1107040000078996,
           "mean_adaptation_count": 0.0,
           "mean_commit_count": 0.0
         },
@@ -78,7 +78,7 @@
           "ler_ci95_low": 0.028220585868281585,
           "ler_ci95_high": 0.031242847545277317,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 24.442478833331432,
+          "mean_wall_time_ms": 25.149312958300623,
           "mean_adaptation_count": 2.5416666666666665,
           "mean_commit_count": 7.0
         },
@@ -91,7 +91,7 @@
           "ler_ci95_low": 0.028220585868281585,
           "ler_ci95_high": 0.031242847545277317,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 24.84234908323894,
+          "mean_wall_time_ms": 25.451026291648304,
           "mean_adaptation_count": 2.5833333333333335,
           "mean_commit_count": 8.0
         }
@@ -247,7 +247,7 @@
           "ler_ci95_low": 0.09915957869303417,
           "ler_ci95_high": 0.10242671013521855,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 0.12256578122560313,
+          "mean_wall_time_ms": 0.12950949997048156,
           "mean_adaptation_count": 0.0,
           "mean_commit_count": 0.0
         },
@@ -260,7 +260,7 @@
           "ler_ci95_low": 0.05326638665985514,
           "ler_ci95_high": 0.05573164090359985,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 55.99072303118646,
+          "mean_wall_time_ms": 59.57634584375171,
           "mean_adaptation_count": 3.8125,
           "mean_commit_count": 15.0
         },
@@ -273,7 +273,7 @@
           "ler_ci95_low": 0.05336451327079207,
           "ler_ci95_high": 0.05583187408309,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 56.73118949999889,
+          "mean_wall_time_ms": 60.33616790628571,
           "mean_adaptation_count": 3.5625,
           "mean_commit_count": 16.0
         }
@@ -422,7 +422,7 @@
           "ler_ci95_low": 0.1280709553250491,
           "ler_ci95_high": 0.13405765261018845,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 0.1050758749746213,
+          "mean_wall_time_ms": 0.09918975003605131,
           "mean_adaptation_count": 0.0,
           "mean_commit_count": 0.0
         },
@@ -435,7 +435,7 @@
           "ler_ci95_low": 0.10403368204925592,
           "ler_ci95_high": 0.10951383457860792,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 28.395066375007143,
+          "mean_wall_time_ms": 28.408742624966028,
           "mean_adaptation_count": 1.7083333333333333,
           "mean_commit_count": 7.0
         },
@@ -448,7 +448,7 @@
           "ler_ci95_low": 0.10071516833476102,
           "ler_ci95_high": 0.1061188816564821,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 29.45367037508125,
+          "mean_wall_time_ms": 28.86133154174786,
           "mean_adaptation_count": 1.375,
           "mean_commit_count": 8.0
         }
@@ -605,7 +605,7 @@
           "ler_ci95_low": 0.14911566621321476,
           "ler_ci95_high": 0.154626134401778,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 0.10389515639985802,
+          "mean_wall_time_ms": 0.09754100000236576,
           "mean_adaptation_count": 0.0,
           "mean_commit_count": 0.0
         },
@@ -618,7 +618,7 @@
           "ler_ci95_low": 0.07552368563242084,
           "ler_ci95_high": 0.07963466018838114,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 29.082614124945394,
+          "mean_wall_time_ms": 29.283098218712666,
           "mean_adaptation_count": 2.0,
           "mean_commit_count": 7.0
         },
@@ -631,7 +631,7 @@
           "ler_ci95_low": 0.05124576209141492,
           "ler_ci95_high": 0.05468995263741167,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 29.135134968868215,
+          "mean_wall_time_ms": 30.682970031278956,
           "mean_adaptation_count": 1.21875,
           "mean_commit_count": 8.0
         },
@@ -644,7 +644,7 @@
           "ler_ci95_low": 0.14911566621321476,
           "ler_ci95_high": 0.154626134401778,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 20.492706843697306,
+          "mean_wall_time_ms": 21.46554825000635,
           "mean_adaptation_count": 0.0,
           "mean_commit_count": 7.0
         },
@@ -657,7 +657,7 @@
           "ler_ci95_low": 0.05362017957639117,
           "ler_ci95_high": 0.057137093505099525,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 3.9763053750903055,
+          "mean_wall_time_ms": 3.9645041562152983,
           "mean_adaptation_count": 0.0,
           "mean_commit_count": 8.0
         }
@@ -868,7 +868,7 @@
           "ler_ci95_low": 0.07217711452263287,
           "ler_ci95_high": 0.07683975909262576,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 0.10071129167954496,
+          "mean_wall_time_ms": 0.10579166672641804,
           "mean_adaptation_count": 0.0,
           "mean_commit_count": 0.0
         },
@@ -881,7 +881,7 @@
           "ler_ci95_low": 0.059214784896931445,
           "ler_ci95_high": 0.06347717871321938,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 26.329191916753796,
+          "mean_wall_time_ms": 28.000275000029735,
           "mean_adaptation_count": 3.0833333333333335,
           "mean_commit_count": 7.0
         },
@@ -894,7 +894,7 @@
           "ler_ci95_low": 0.059214784896931445,
           "ler_ci95_high": 0.06347717871321938,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 26.82813712506989,
+          "mean_wall_time_ms": 28.390430041630072,
           "mean_adaptation_count": 3.1666666666666665,
           "mean_commit_count": 8.0
         }
@@ -1048,7 +1048,7 @@
           "ler_ci95_low": 0.022691712381515915,
           "ler_ci95_high": 0.02541991075952323,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 0.10715320839456884,
+          "mean_wall_time_ms": 0.10726195836241459,
           "mean_adaptation_count": 0.0,
           "mean_commit_count": 0.0
         },
@@ -1061,7 +1061,7 @@
           "ler_ci95_low": 0.022988512642698758,
           "ler_ci95_high": 0.025733422366393595,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 27.66936629166139,
+          "mean_wall_time_ms": 26.77308883335172,
           "mean_adaptation_count": 2.0416666666666665,
           "mean_commit_count": 7.0
         },
@@ -1074,7 +1074,7 @@
           "ler_ci95_low": 0.02312703875514008,
           "ler_ci95_high": 0.02587970848245808,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 27.935654250010582,
+          "mean_wall_time_ms": 28.951211333378524,
           "mean_adaptation_count": 2.0,
           "mean_commit_count": 8.0
         }
@@ -1222,7 +1222,7 @@
           "ler_ci95_low": 0.06332817209777784,
           "ler_ci95_high": 0.07229457669052972,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 0.09373979169898423,
+          "mean_wall_time_ms": 0.08532283341840714,
           "mean_adaptation_count": 0.0,
           "mean_commit_count": 0.0
         },
@@ -1235,7 +1235,7 @@
           "ler_ci95_low": 0.06332817209777784,
           "ler_ci95_high": 0.07229457669052972,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 6.201738625009057,
+          "mean_wall_time_ms": 6.122149375054657,
           "mean_adaptation_count": 1.0,
           "mean_commit_count": 1.0
         },
@@ -1248,7 +1248,7 @@
           "ler_ci95_low": 0.06332817209777784,
           "ler_ci95_high": 0.07229457669052972,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 6.6826867916158035,
+          "mean_wall_time_ms": 6.706499708324524,
           "mean_adaptation_count": 1.0,
           "mean_commit_count": 2.0
         }
@@ -1396,7 +1396,7 @@
           "ler_ci95_low": 0.09178230185630092,
           "ler_ci95_high": 0.09359764747209735,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 0.23778800004947698,
+          "mean_wall_time_ms": 0.22629462495160624,
           "mean_adaptation_count": 0.0,
           "mean_commit_count": 0.0
         },
@@ -1409,7 +1409,7 @@
           "ler_ci95_low": 0.052462399390966495,
           "ler_ci95_high": 0.05386743658561471,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 230.37112616664976,
+          "mean_wall_time_ms": 230.26508116659747,
           "mean_adaptation_count": 6.125,
           "mean_commit_count": 63.0
         },
@@ -1422,7 +1422,7 @@
           "ler_ci95_low": 0.05272018443058323,
           "ler_ci95_high": 0.054128446510059235,
           "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-          "mean_wall_time_ms": 230.62613466663606,
+          "mean_wall_time_ms": 229.54009629169528,
           "mean_adaptation_count": 6.083333333333333,
           "mean_commit_count": 64.0
         }
@@ -1575,7 +1575,7 @@
               "ler_ci95_low": 0.06446089637539337,
               "ler_ci95_high": 0.06889123049265171,
               "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-              "mean_wall_time_ms": 0.10236387504392042,
+              "mean_wall_time_ms": 0.09727558331936355,
               "mean_adaptation_count": 0.0,
               "mean_commit_count": 0.0
             },
@@ -1588,7 +1588,7 @@
               "ler_ci95_low": 0.05231378576382459,
               "ler_ci95_high": 0.05634094327173874,
               "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-              "mean_wall_time_ms": 27.931778000076218,
+              "mean_wall_time_ms": 28.446005916691774,
               "mean_adaptation_count": 1.5416666666666667,
               "mean_commit_count": 7.0
             },
@@ -1601,7 +1601,7 @@
               "ler_ci95_low": 0.051754093935871784,
               "ler_ci95_high": 0.05576138147601825,
               "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-              "mean_wall_time_ms": 29.198313916784475,
+              "mean_wall_time_ms": 28.617826958376707,
               "mean_adaptation_count": 1.125,
               "mean_commit_count": 8.0
             }
@@ -1749,7 +1749,7 @@
               "ler_ci95_low": 0.09677432643695977,
               "ler_ci95_high": 0.10208493924314692,
               "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-              "mean_wall_time_ms": 0.10095116673862019,
+              "mean_wall_time_ms": 0.10788804170639803,
               "mean_adaptation_count": 0.0,
               "mean_commit_count": 0.0
             },
@@ -1762,7 +1762,7 @@
               "ler_ci95_low": 0.05795397377836092,
               "ler_ci95_high": 0.06217466842991517,
               "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-              "mean_wall_time_ms": 30.535535374951905,
+              "mean_wall_time_ms": 29.910616666616836,
               "mean_adaptation_count": 1.7083333333333333,
               "mean_commit_count": 7.0
             },
@@ -1775,7 +1775,7 @@
               "ler_ci95_low": 0.04881676088685678,
               "ler_ci95_high": 0.05271763356789456,
               "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-              "mean_wall_time_ms": 30.539741583311297,
+              "mean_wall_time_ms": 31.535493874950287,
               "mean_adaptation_count": 1.0416666666666667,
               "mean_commit_count": 8.0
             }
@@ -1923,7 +1923,7 @@
               "ler_ci95_low": 0.13014624229353824,
               "ler_ci95_high": 0.13617319716668058,
               "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-              "mean_wall_time_ms": 0.10285204162604107,
+              "mean_wall_time_ms": 0.10253945837727467,
               "mean_adaptation_count": 0.0,
               "mean_commit_count": 0.0
             },
@@ -1936,7 +1936,7 @@
               "ler_ci95_low": 0.06702538394380878,
               "ler_ci95_high": 0.07153476225995586,
               "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-              "mean_wall_time_ms": 30.066924791640304,
+              "mean_wall_time_ms": 30.982987916672755,
               "mean_adaptation_count": 2.0,
               "mean_commit_count": 7.0
             },
@@ -1949,7 +1949,7 @@
               "ler_ci95_low": 0.051614180717883776,
               "ler_ci95_high": 0.05561648129325211,
               "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-              "mean_wall_time_ms": 30.787873916665376,
+              "mean_wall_time_ms": 31.167876041649833,
               "mean_adaptation_count": 1.25,
               "mean_commit_count": 8.0
             }
@@ -2098,7 +2098,7 @@
               "ler_ci95_low": 0.16459259487896066,
               "ler_ci95_high": 0.17122141588103543,
               "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-              "mean_wall_time_ms": 0.10449579156102118,
+              "mean_wall_time_ms": 0.10179833329478545,
               "mean_adaptation_count": 0.0,
               "mean_commit_count": 0.0
             },
@@ -2111,7 +2111,7 @@
               "ler_ci95_low": 0.08202856822704771,
               "ler_ci95_high": 0.08696594746238559,
               "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-              "mean_wall_time_ms": 28.727973083505276,
+              "mean_wall_time_ms": 29.445690249948104,
               "mean_adaptation_count": 2.0416666666666665,
               "mean_commit_count": 7.0
             },
@@ -2124,7 +2124,7 @@
               "ler_ci95_low": 0.056093273906038035,
               "ler_ci95_high": 0.06025141789737132,
               "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-              "mean_wall_time_ms": 29.755152458354434,
+              "mean_wall_time_ms": 29.671602999978102,
               "mean_adaptation_count": 1.5,
               "mean_commit_count": 8.0
             }
@@ -2276,7 +2276,7 @@
             "ler_ci95_low": 0.0750651689693202,
             "ler_ci95_high": 0.07981072757061365,
             "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-            "mean_wall_time_ms": 30.740841624909383,
+            "mean_wall_time_ms": 31.064052249973884,
             "mean_adaptation_count": 2.0,
             "mean_commit_count": 7.0
           },
@@ -2289,7 +2289,7 @@
             "ler_ci95_low": 0.14786630467883585,
             "ler_ci95_high": 0.15421761141475077,
             "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-            "mean_wall_time_ms": 0.1516912916486035,
+            "mean_wall_time_ms": 0.14132783331888277,
             "mean_adaptation_count": 0.0,
             "mean_commit_count": 0.0
           },
@@ -2336,7 +2336,7 @@
             "ler_ci95_low": 0.06532229870737839,
             "ler_ci95_high": 0.06977939711263483,
             "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-            "mean_wall_time_ms": 30.019310624917733,
+            "mean_wall_time_ms": 28.720615583343562,
             "mean_adaptation_count": 1.875,
             "mean_commit_count": 8.0
           },
@@ -2349,7 +2349,7 @@
             "ler_ci95_low": 0.14786630467883585,
             "ler_ci95_high": 0.15421761141475077,
             "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-            "mean_wall_time_ms": 0.1034741665838131,
+            "mean_wall_time_ms": 0.10094224993887717,
             "mean_adaptation_count": 0.0,
             "mean_commit_count": 0.0
           },
@@ -2396,7 +2396,7 @@
             "ler_ci95_low": 0.054093211232525126,
             "ler_ci95_high": 0.05818271703244843,
             "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-            "mean_wall_time_ms": 29.703163583235437,
+            "mean_wall_time_ms": 29.313329666668626,
             "mean_adaptation_count": 1.6666666666666667,
             "mean_commit_count": 8.0
           },
@@ -2409,7 +2409,7 @@
             "ler_ci95_low": 0.14786630467883585,
             "ler_ci95_high": 0.15421761141475077,
             "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-            "mean_wall_time_ms": 0.1017514166884818,
+            "mean_wall_time_ms": 0.1005466666583743,
             "mean_adaptation_count": 0.0,
             "mean_commit_count": 0.0
           },
@@ -2456,7 +2456,7 @@
             "ler_ci95_low": 0.050315175961151155,
             "ler_ci95_high": 0.05427079028763993,
             "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-            "mean_wall_time_ms": 30.65535216671833,
+            "mean_wall_time_ms": 30.344109500011502,
             "mean_adaptation_count": 1.2083333333333333,
             "mean_commit_count": 8.0
           },
@@ -2469,7 +2469,7 @@
             "ler_ci95_low": 0.14786630467883585,
             "ler_ci95_high": 0.15421761141475077,
             "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-            "mean_wall_time_ms": 0.09981366671733365,
+            "mean_wall_time_ms": 0.10504795828107187,
             "mean_adaptation_count": 0.0,
             "mean_commit_count": 0.0
           },
@@ -2516,7 +2516,7 @@
             "ler_ci95_low": 0.046799668584821125,
             "ler_ci95_high": 0.05062527629267789,
             "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-            "mean_wall_time_ms": 29.7854611250159,
+            "mean_wall_time_ms": 30.547543750022516,
             "mean_adaptation_count": 1.0,
             "mean_commit_count": 8.0
           },
@@ -2529,7 +2529,7 @@
             "ler_ci95_low": 0.14786630467883585,
             "ler_ci95_high": 0.15421761141475077,
             "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-            "mean_wall_time_ms": 0.10117658344673448,
+            "mean_wall_time_ms": 0.10127879164656406,
             "mean_adaptation_count": 0.0,
             "mean_commit_count": 0.0
           },
@@ -2576,7 +2576,7 @@
             "ler_ci95_low": 0.04691947023202615,
             "ler_ci95_high": 0.050749600348046715,
             "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-            "mean_wall_time_ms": 30.587318041777205,
+            "mean_wall_time_ms": 28.857720583270446,
             "mean_adaptation_count": 1.0,
             "mean_commit_count": 8.0
           },
@@ -2589,7 +2589,7 @@
             "ler_ci95_low": 0.14786630467883585,
             "ler_ci95_high": 0.15421761141475077,
             "pooled_ci_note": "descriptive_shot_level_binomial_assuming_independence",
-            "mean_wall_time_ms": 0.10118333341324615,
+            "mean_wall_time_ms": 0.09888045832440184,
             "mean_adaptation_count": 0.0,
             "mean_commit_count": 0.0
           },
@@ -2671,9 +2671,9 @@
         "bp_core_cycles_min": 17,
         "bp_core_cycles_max": 27,
         "axis_total_cycles_mean": 30.75,
-        "mean_estimator_us": 256.44,
-        "max_estimator_us": 390.64,
-        "slow_loop_cpu_utilization_10ms_pct": 2.564,
+        "mean_estimator_us": 273.9,
+        "max_estimator_us": 534.69,
+        "slow_loop_cpu_utilization_10ms_pct": 2.739,
         "commit_request_count": 17,
         "commit_ack_count": 17,
         "weight_bank_commits": 17,
@@ -2714,9 +2714,9 @@
         "bp_core_cycles_min": 17,
         "bp_core_cycles_max": 27,
         "axis_total_cycles_mean": 24.34,
-        "mean_estimator_us": 249.88,
-        "max_estimator_us": 355.09,
-        "slow_loop_cpu_utilization_10ms_pct": 2.499,
+        "mean_estimator_us": 252.12,
+        "max_estimator_us": 499.7,
+        "slow_loop_cpu_utilization_10ms_pct": 2.521,
         "commit_request_count": 17,
         "commit_ack_count": 17,
         "weight_bank_commits": 17,

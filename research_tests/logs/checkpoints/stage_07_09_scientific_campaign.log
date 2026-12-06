@@ -1,4 +1,4 @@
 [Stage 7-9/13] Running controlled scientific campaign (EXP-01..EXP-11 + calibration sweep)...
 /home/tirthahaque/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
   warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
-[campaign] Wrote /home/tirthahaque/avid_clean_run/research_tests/results/json/scientific_campaign_summary.json and 1408 matched trial rows under Git SHA fa4f937ada42
+[campaign] Wrote /home/tirthahaque/avid_s1_s8_clean/research_tests/results/json/scientific_campaign_summary.json and 1408 matched trial rows under Git SHA c0f4bc5c9a32
