@@ -2,12 +2,13 @@
 
 **Adaptive Variational Inference Decoder (AVID)** is an uncertainty-aware, dual-timescale adaptive decoding architecture for the rotated $[[9,1,3]]$ Calderbank–Shor–Steane (CSS) surface code under non-stationary and spatially correlated ($ZZ$ crosstalk, telegraph TLS, burst, and readout-dropout) noise.
 
-This branch (`layer5-fpga-rtl-decoder`) hosts the complete **synthesizable `250 MHz` SystemVerilog RTL decoder (`aa_qec_top`)**, the **unpacked 5-layer end-to-end validation bundle (`results/all_5_layers/`)**, the **closed-loop full-system publication-gate suite & 300-DPI figures (`research_tests/`)**, and the **unified end-to-end pipeline runners (`run_end_to_end.sh`, `scripts/run_all_5_layers.sh`)**.
+This branch (`AVID_EPJ_Patches`) hosts the complete **synthesizable `250 MHz` SystemVerilog RTL decoder (`aa_qec_top`)**, the **closed-loop full-system zero-skip publication-gate suite, VCD waveforms, tables & 300-DPI figures (`research_tests/results/`)**, the **canonical test suites (`simulation/tests/`, `tests/`, `research_tests/`)**, and the **unified end-to-end pipeline runners (`run_publication_gate.sh`, `run_end_to_end.sh`)**.
 
 - **Frozen R2D2 V2 Checkpoint (`310,720 B`) SHA-256:** `4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da`
-- **5-Layer Summary Report:** [`results/all_5_layers/avid_all_5_layers_summary.md`](results/all_5_layers/avid_all_5_layers_summary.md)
-- **Publication Gate Report (`11,262,138` RTL cycles):** [`research_tests/results/AVID_Publication_Gate_Report.md`](research_tests/results/AVID_Publication_Gate_Report.md)
-- **Dedicated Layer 5 RTL Architecture Doc:** [`LAYER5_RTL_README.md`](LAYER5_RTL_README.md)
+- **Publication Gate Report:** [`research_tests/results/AVID_Publication_Gate_Report.md`](research_tests/results/AVID_Publication_Gate_Report.md)
+- **Statistical Analysis Report & Tables:** [`research_tests/results/reports/AVID_Statistical_Report.md`](research_tests/results/reports/AVID_Statistical_Report.md), [`research_tests/results/tables/campaign_statistical_table.csv`](research_tests/results/tables/campaign_statistical_table.csv)
+- **Dedicated Layer 5 RTL Architecture Doc:** [`docs/traceability/LAYER5_RTL_README.md`](docs/traceability/LAYER5_RTL_README.md)
+- **Consolidated Traceability Reports:** [`docs/traceability/report.md`](docs/traceability/report.md)
 
 ---
 
@@ -78,7 +79,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 
 ```bash
 # Quick clone of this unified branch on a clean machine:
-git clone -b layer5-fpga-rtl-decoder https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder.git avid
+git clone -b AVID_EPJ_Patches https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder.git avid
 cd avid
 ```
 
@@ -126,7 +127,7 @@ bash scripts/run_layer5.sh                            # Layer 5: 250 MHz SystemV
 
 ## 4. Latest Verified Results
 
-### 4.1 5-Layer End-to-End Validation Summary (`results/all_5_layers/`)
+### 4.1 5-Layer Integration Verification Summary (`validation/`)
 
 | Layer | Branch | Checks / IDs | Key Measured Audit Metric | Status |
 | :--- | :--- | :---: | :--- | :---: |
@@ -135,8 +136,6 @@ bash scripts/run_layer5.sh                            # Layer 5: 250 MHz SystemV
 | **Layer 3 — Slow-Loop Software** | `layer3-slow-loop-software` | `243 / 243` (`257 / 257` ASan+UBSan) | `G1–G10` PASS (`rc=0`) \| DP $<10^{-14}$ vs. $2^{21}$ exact \| $\operatorname{rank}(J)=9, \dim\ker(J)=12$ | **PASS** |
 | **Layer 4 — Co-Sim Bridge & QEMU** | `layer4-cosim-bridge-emu` | `223 / 223` IDs | `G1–G8` PASS \| `1,556,693` Verilator RTL cycles \| ARM Cortex-A9 & ARM64 Cortex-A53 lockstep | **PASS** |
 | **Layer 5 — FPGA RTL Decoder** | `layer5-fpga-rtl-decoder` | `200 / 200` IDs | `G1–G8` PASS \| `617,521` Verilator RTL cycles \| `0 / 3,840` Q7.8 mismatches \| `0` commit stalls | **PASS** |
-
-![AVID Complete 5-Layer End-to-End Validation Dashboard](results/all_5_layers/plots/avid_all_5_layers_dashboard.png)
 
 ### 4.2 Minimum Publication Gate & Paired Closed-Loop RTL Results (`research_tests/`)
 
@@ -165,7 +164,7 @@ bash scripts/run_layer5.sh                            # Layer 5: 250 MHz SystemV
 
 ## 5. Layer 5 Standalone RTL Gate Breakdown (`200 / 200` IDs)
 
-*(Full module-level Layer 5 RTL documentation is also preserved in [`LAYER5_RTL_README.md`](LAYER5_RTL_README.md).)*
+*(Full module-level Layer 5 RTL documentation is preserved in [`docs/traceability/LAYER5_RTL_README.md`](docs/traceability/LAYER5_RTL_README.md).)*
 
 | Validation Set / Acceptance Gate | Scope Verified | Cases | Passed | RTL Cycles / Key Metric | Status |
 | :--- | :--- | ---: | ---: | :--- | :---: |
@@ -176,4 +175,4 @@ bash scripts/run_layer5.sh                            # Layer 5: 250 MHz SystemV
 | **Set 5** — Q7.8 Min-Sum, OSD-0, SVA & XDC | 3,840-state golden Q7.8 sweep, `wx != wz` tie-break, GF(2) parity, bound SVA firing, `4.000 ns` XDC | 42 | 42 | `175,631` RTL cycles (`0 / 3,840` golden mismatches) | **PASS** |
 | **Layer 5 Total (`G1`–`G8`)** | **Complete 5-Set Canonical Suite, Standalone M1 TB & All 8 Gates** | **200 IDs** | **200 IDs** | **`617,521` native Verilator RTL cycles (`0` failures)** | **PASS** |
 
-![Layer 5 Validation Summary](results/plots/layer5_validation_summary.png)
+![Group E RTL Correctness & Dual-Loop Isolation](research_tests/results/plots/fig04_groupE_rtl_correctness_and_dualloop_isolation.png)

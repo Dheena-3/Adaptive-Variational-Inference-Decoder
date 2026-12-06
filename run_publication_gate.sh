@@ -69,12 +69,14 @@ fi
 if [[ "${CLEAN_MODE}" -eq 1 ]]; then
   echo "[Stage 0/13] Cleaning build caches and regenerated result caches..."
   rm -rf software/build_native emulator/verilator/models emulator/verilator/obj_dir \
-         emulator/qemu/images research_tests/build_rtl research_tests/results/bin
+         emulator/qemu/images research_tests/build_rtl research_tests/results/bin \
+         tests/unit/artifacts
   rm -f research_tests/results/json/scientific_campaign_summary.json \
         research_tests/results/raw/scientific_campaign_trials.jsonl \
         research_tests/results/jsonl/scientific_campaign_trials.jsonl \
         research_tests/results/processed/*.json \
         research_tests/results/figures/fig_campaign_*.png \
+        research_tests/results/waveforms/*.vcd \
         research_tests/results/json/group_*.json \
         research_tests/results/json/checklist_*.json
   if [[ "${SOAK_SECONDS}" -gt 0 ]]; then
@@ -109,6 +111,8 @@ cmake --build software/build_native -j"$(nproc 2>/dev/null || echo 4)"
 export AVID_REQUIRE_NATIVE_VERILATOR=1
 echo "[Stage 5/13] Building Verilator RTL / bridge & running bridge transaction tests..."
 bash emulator/verilator/build.sh
+mkdir -p research_tests/results/waveforms
+./emulator/verilator/models/standalone_rtl_tb --vcd research_tests/results/waveforms/standalone_rtl_tb.vcd
 BRIDGE_SOCK="/tmp/avid_pub_gate_cosim_$$.sock"
 rm -f "${BRIDGE_SOCK}"
 ./emulator/verilator/models/avid_cosim_bridge --socket "${BRIDGE_SOCK}" --max-clients 6 >/tmp/avid_pub_gate_bridge.log 2>&1 &
@@ -151,6 +155,9 @@ tests_total = sum(int(ts.attrib.get("tests", 0)) for ts in suites)
 assert skipped == 0, f"Stage 6b violated zero-skip policy: {skipped} skipped out of {tests_total}"
 print(f"[Stage 6b PASS] Executed {tests_total} tests with 0 skipped across simulation/tests/ and tests/")
 PY
+PYTHONPATH=. python3 scripts/cost_accounting.py --dir tests/unit/artifacts
+PYTHONPATH=. python3 scripts/make_figures.py --dir tests/unit/artifacts --out figures/07_logical_oracle_calibration
+PYTHONPATH=. python3 scripts/make_figures_extra.py --art tests/unit/artifacts --out figures/07_logical_oracle_calibration
 
 echo "[Stage 7-9/13] Running controlled scientific campaign (EXP-01..EXP-11 + calibration sweep)..."
 CAMPAIGN_FLAGS=()

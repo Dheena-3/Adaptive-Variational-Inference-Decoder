@@ -67,8 +67,8 @@ def main() -> int:
     canon_list = expected_canonical_ids()
     canon_set = set(canon_list)
 
-    # Parse LAYER5_IMPLEMENTATION_TO_TEST_TRACEABILITY.md table IDs
-    trace_path = repo / "LAYER5_IMPLEMENTATION_TO_TEST_TRACEABILITY.md"
+    # Parse docs/traceability/LAYER5_IMPLEMENTATION_TO_TEST_TRACEABILITY.md table IDs
+    trace_path = repo / "docs" / "traceability" / "LAYER5_IMPLEMENTATION_TO_TEST_TRACEABILITY.md"
     trace_txt = trace_path.read_text(encoding="utf-8")
     trace_ids = re.findall(r"^\|\s*`(L5-[A-Z0-9-]+)`\s*\|", trace_txt, flags=re.MULTILINE)
     trace_set = set(trace_ids)
