@@ -544,7 +544,7 @@ def _run_s4_parameter_recovery(cfg: Mapping[str, Any]) -> Dict[str, Any]:
                 "bias": float(np.mean(est_errs[:, j])),
                 "rmse": float(np.sqrt(np.mean(est_errs[:, j] ** 2))),
                 "coverage_95": float(cov_cnt / float(n_traj)),
-                "coverage_ci95": [cov_ci["ci_low"], cov_ci["ci_high"]],
+                "coverage_ci95": [cov_ci["ci95_low"], cov_ci["ci95_high"]],
             })
 
         cal_metrics = binary_calibration_metrics(reg_pred_p, reg_obs_y)
@@ -577,7 +577,7 @@ def _run_s4_parameter_recovery(cfg: Mapping[str, Any]) -> Dict[str, Any]:
             "bias": float(np.mean(pooled_err[:, j])),
             "rmse": float(np.sqrt(np.mean(pooled_err[:, j] ** 2))),
             "coverage_95": float(c_cnt / float(n_tot)),
-            "coverage_ci95": [c_ci["ci_low"], c_ci["ci_high"]],
+            "coverage_ci95": [c_ci["ci95_low"], c_ci["ci95_high"]],
         })
 
     agg_cal = binary_calibration_metrics(all_pred_p, all_obs_y)
