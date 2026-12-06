@@ -1,0 +1,119 @@
+{
+  "experiment_id": "EXP-05",
+  "budgets": [
+    {
+      "shot_budget": 0,
+      "independent_units": 24,
+      "c0_static_ler": 0.15102132161458334,
+      "c2_calibrated_ler": 0.07741292317708333,
+      "pooled_descriptive_ci95": {
+        "method": "clopper_pearson_pooled_shot_binomial",
+        "descriptive_only": true,
+        "assumption": "independent_binomial_shots",
+        "failures": 3805,
+        "shots": 49152,
+        "rate": 0.07741292317708333,
+        "confidence_level": 0.95,
+        "ci95_low": 0.0750651689693202,
+        "ci95_high": 0.07981072757061365
+      },
+      "mean_calibration_elapsed_ms": 0.025889416747304494,
+      "mean_estimator_rmse": 0.018726274111473235
+    },
+    {
+      "shot_budget": 64,
+      "independent_units": 24,
+      "c0_static_ler": 0.15102132161458334,
+      "c2_calibrated_ler": 0.06752522786458333,
+      "pooled_descriptive_ci95": {
+        "method": "clopper_pearson_pooled_shot_binomial",
+        "descriptive_only": true,
+        "assumption": "independent_binomial_shots",
+        "failures": 3319,
+        "shots": 49152,
+        "rate": 0.06752522786458333,
+        "confidence_level": 0.95,
+        "ci95_low": 0.06532229870737839,
+        "ci95_high": 0.06977939711263483
+      },
+      "mean_calibration_elapsed_ms": 3.26264258323287,
+      "mean_estimator_rmse": 0.016036397284525352
+    },
+    {
+      "shot_budget": 128,
+      "independent_units": 24,
+      "c0_static_ler": 0.15102132161458334,
+      "c2_calibrated_ler": 0.056111653645833336,
+      "pooled_descriptive_ci95": {
+        "method": "clopper_pearson_pooled_shot_binomial",
+        "descriptive_only": true,
+        "assumption": "independent_binomial_shots",
+        "failures": 2758,
+        "shots": 49152,
+        "rate": 0.056111653645833336,
+        "confidence_level": 0.95,
+        "ci95_low": 0.054093211232525126,
+        "ci95_high": 0.05818271703244843
+      },
+      "mean_calibration_elapsed_ms": 5.798439000083515,
+      "mean_estimator_rmse": 0.013912949885424623
+    },
+    {
+      "shot_budget": 256,
+      "independent_units": 24,
+      "c0_static_ler": 0.15102132161458334,
+      "c2_calibrated_ler": 0.052266438802083336,
+      "pooled_descriptive_ci95": {
+        "method": "clopper_pearson_pooled_shot_binomial",
+        "descriptive_only": true,
+        "assumption": "independent_binomial_shots",
+        "failures": 2569,
+        "shots": 49152,
+        "rate": 0.052266438802083336,
+        "confidence_level": 0.95,
+        "ci95_low": 0.050315175961151155,
+        "ci95_high": 0.05427079028763993
+      },
+      "mean_calibration_elapsed_ms": 10.443298541645163,
+      "mean_estimator_rmse": 0.012238534265721558
+    },
+    {
+      "shot_budget": 512,
+      "independent_units": 24,
+      "c0_static_ler": 0.15102132161458334,
+      "c2_calibrated_ler": 0.048685709635416664,
+      "pooled_descriptive_ci95": {
+        "method": "clopper_pearson_pooled_shot_binomial",
+        "descriptive_only": true,
+        "assumption": "independent_binomial_shots",
+        "failures": 2393,
+        "shots": 49152,
+        "rate": 0.048685709635416664,
+        "confidence_level": 0.95,
+        "ci95_low": 0.046799668584821125,
+        "ci95_high": 0.05062527629267789
+      },
+      "mean_calibration_elapsed_ms": 20.554976666592967,
+      "mean_estimator_rmse": 0.011156523753482299
+    },
+    {
+      "shot_budget": 1024,
+      "independent_units": 24,
+      "c0_static_ler": 0.15102132161458334,
+      "c2_calibrated_ler": 0.048807779947916664,
+      "pooled_descriptive_ci95": {
+        "method": "clopper_pearson_pooled_shot_binomial",
+        "descriptive_only": true,
+        "assumption": "independent_binomial_shots",
+        "failures": 2399,
+        "shots": 49152,
+        "rate": 0.048807779947916664,
+        "confidence_level": 0.95,
+        "ci95_low": 0.04691947023202615,
+        "ci95_high": 0.050749600348046715
+      },
+      "mean_calibration_elapsed_ms": 37.951296791675304,
+      "mean_estimator_rmse": 0.011254930268222607
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "experiment_id": "EXP-10",
+  "run_id": "avid_campaign_20261206T070134Z_fa4f937a",
+  "git_commit": "fa4f937ada42406968d0a7c55c1c0a781541b9c7",
+  "git_branch": "HEAD",
+  "working_tree_clean": true,
+  "dirty_diff_sha256": null,
+  "checkpoint_sha256": "4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da",
+  "configuration_sha256": "8ca2d4791bb727879c3c83402092bed75aa2c4c5b2eb135b9063acdf2d0018c4",
+  "stimulus_generator_version": "avid-canonical-stream-v2.0",
+  "simulator_version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "verilator_version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "python_version": "3.12.3",
+  "numpy_version": "2.4.6",
+  "scipy_version": "1.17.1",
+  "hostname": "cs-198042033213-default",
+  "random_seed": 1101,
+  "created_at_utc": "2026-12-06T07:02:27.688334+00:00",
+  "experiment_parameters": {
+    "name": "short_burst_detection_lag",
+    "purpose": "measure_unavoidable_detection_delay_under_short_burst",
+    "noise_family": "abrupt_switch",
+    "correlation_strength": 0.14,
+    "readout_flip_prob": 0.002,
+    "num_rounds": 512,
+    "epoch_size": 256,
+    "num_trajectories": 24,
+    "seed_start": 1101,
+    "calibration_shots_c2": 256,
+    "arms": [
+      "C0_static",
+      "C1_adaptive_v2",
+      "C2_calibrated_v2"
+    ],
+    "primary_metric": "logical_error_rate"
+  },
+  "trial_count": 72
+}
