@@ -22,6 +22,7 @@ jobs:
           export AVID_STRENGTH=1
           export AVID_DIAG=1
           export AVID_HELDOUT=1
+          export PYTHONHASHSEED=2026
           bash emulator/qemu/build.sh
           AVID_QEMU_ARCH=cortex-a9 bash emulator/qemu/run.sh --self-test
           AVID_QEMU_ARCH=aarch64 bash emulator/qemu/run.sh --self-test

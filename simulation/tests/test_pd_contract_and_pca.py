@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+import zlib
 import numpy as np
 import pytest
 
@@ -247,7 +248,9 @@ def test_leave_one_out_z_mass_and_logical_error_balance() -> None:
                 comp_loo = composer.compose(
                     contributions=kept, timestamp=comp.timestamp, sample_id=comp.sample_id
                 )
-                rng_loo = np.random.default_rng(seed * 10000 + comp.sample_id * 13 + hash(drop_gid) % 997)
+                rng_loo = np.random.default_rng(
+                    seed * 10000 + comp.sample_id * 13 + zlib.crc32(drop_gid.encode("utf-8")) % 997
+                )
                 r_loo = realizer.realize(comp_loo, rng=rng_loo, n_rounds=1)
                 loo_z_flips[drop_gid] += int(r_loo["logical_z_flip"])
 

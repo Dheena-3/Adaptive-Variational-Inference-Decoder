@@ -48,6 +48,7 @@ for extra_bin in "${HOME}/.local/bin" "${HOME}/.local/verilator/bin" "${HOME}/.l
   fi
 done
 export AVID_LAYERS_ROOT="${REPO_ROOT}"
+export PYTHONHASHSEED=2026
 export MPLCONFIGDIR="/tmp/mpl_cache"
 mkdir -p "${MPLCONFIGDIR}"
 
