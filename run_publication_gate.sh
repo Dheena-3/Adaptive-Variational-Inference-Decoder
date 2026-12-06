@@ -156,9 +156,10 @@ tests_total = sum(int(ts.attrib.get("tests", 0)) for ts in suites)
 assert skipped == 0, f"Stage 6b violated zero-skip policy: {skipped} skipped out of {tests_total}"
 print(f"[Stage 6b PASS] Executed {tests_total} tests with 0 skipped across simulation/tests/ and tests/")
 PY
+mkdir -p research_tests/results/figures/07_logical_oracle_calibration
 PYTHONPATH=. python3 scripts/cost_accounting.py --dir tests/unit/artifacts
-PYTHONPATH=. python3 scripts/make_figures.py --dir tests/unit/artifacts --out figures/07_logical_oracle_calibration
-PYTHONPATH=. python3 scripts/make_figures_extra.py --art tests/unit/artifacts --out figures/07_logical_oracle_calibration
+PYTHONPATH=. python3 scripts/make_figures.py --dir tests/unit/artifacts --out research_tests/results/figures/07_logical_oracle_calibration
+PYTHONPATH=. python3 scripts/make_figures_extra.py --art tests/unit/artifacts --out research_tests/results/figures/07_logical_oracle_calibration
 
 echo "[Stage 7-9/13] Running controlled scientific campaign (EXP-01..EXP-11 + calibration sweep)..."
 CAMPAIGN_FLAGS=()
