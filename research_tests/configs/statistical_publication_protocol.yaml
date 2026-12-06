@@ -1,0 +1,148 @@
+protocol_version: "1.0.0"
+name: "AVID_Statistical_Publication_Acceptance_Protocol"
+
+data_partition:
+  development_set:
+    source_manifest: "research_tests/results/manifests/final_run_manifest.json"
+    source_trials: "research_tests/results/raw/scientific_campaign_trials.jsonl"
+    seed_range: [101, 49999]
+    purpose: "Architecture development, tuning, and prospective variance/effect estimation"
+  confirmatory_set:
+    post_freeze_disjoint: true
+    seed_start: 50001
+    n_trajectories: 48
+    replication_batch_a_size: 24
+    replication_batch_b_size: 24
+    rounds_per_trajectory: 1024
+    epoch_size: 256
+    calibration_shots: 256
+
+prospective_power:
+  sesoi_abs_ler: 0.008
+  target_power: 0.90
+  family_wise_alpha: 0.05
+  n_simulations: 10000
+  n_grid: [24, 32, 48, 64, 96, 128, 160]
+  seed: 2026
+
+confirmatory_regimes:
+  - regime_id: CONF_DRIFT
+    proposition: P2
+    noise_family: gradual_drift
+    correlation_strength: 0.16
+    readout_flip_prob: 0.002
+    seed_offset: 0
+  - regime_id: CONF_CORR
+    proposition: P4
+    noise_family: hot_pair
+    correlation_strength: 0.14
+    readout_flip_prob: 0.002
+    seed_offset: 1000
+  - regime_id: CONF_READOUT
+    proposition: P4
+    noise_family: noisy_readout
+    correlation_strength: 0.12
+    readout_flip_prob: 0.015
+    seed_offset: 2000
+  - regime_id: CONF_SWITCH
+    proposition: P2
+    noise_family: abrupt_switch
+    correlation_strength: 0.16
+    readout_flip_prob: 0.002
+    seed_offset: 3000
+  - regime_id: CONF_PERIODIC
+    proposition: P2
+    noise_family: periodic_drift
+    correlation_strength: 0.14
+    readout_flip_prob: 0.002
+    seed_offset: 4000
+  - regime_id: CONF_HELDOUT_PAIRS
+    proposition: P4
+    noise_family: heldout_pair_12_67
+    correlation_strength: 0.14
+    readout_flip_prob: 0.002
+    seed_offset: 5000
+
+tost_equivalence_controls:
+  min_power_for_conclusive_pass: 0.80
+  controls:
+    - control_id: TOST_STATIONARY
+      noise_family: stationary
+      correlation_strength: 0.004
+      readout_flip_prob: 0.001
+      ctrl_arm: C0_static
+      treat_arm: C2_calibrated_v2
+      delta_abs_ler: 0.004
+      seed_offset: 10000
+      expected: equivalent
+    - control_id: TOST_ZERO_DRIFT
+      noise_family: stationary
+      correlation_strength: 0.004
+      readout_flip_prob: 0.002
+      ctrl_arm: C0_static
+      treat_arm: C2_calibrated_v2
+      delta_abs_ler: 0.004
+      seed_offset: 11000
+      expected: equivalent
+    - control_id: TOST_NO_CALIBRATION
+      noise_family: stationary
+      correlation_strength: 0.004
+      readout_flip_prob: 0.001
+      ctrl_arm: C0_static
+      treat_arm: C1_adaptive_v2
+      delta_abs_ler: 0.005
+      seed_offset: 12000
+      expected: equivalent
+    - control_id: TOST_POST_CONVERGENCE_STABILITY
+      noise_family: hot_pair
+      correlation_strength: 0.14
+      readout_flip_prob: 0.002
+      ctrl_arm: C2_tail_early
+      treat_arm: C2_tail_late
+      delta_abs_ler: 0.015
+      seed_offset: 13000
+      expected: equivalent
+    - control_id: TOST_ADVERSE_HOT_SINGLE
+      noise_family: hot_single
+      correlation_strength: 0.08
+      readout_flip_prob: 0.002
+      ctrl_arm: C0_static
+      treat_arm: C2_calibrated_v2
+      delta_abs_ler: 0.006
+      seed_offset: 14000
+      expected: non_inferior_bounded
+
+parameter_recovery:
+  n_trajectories_per_regime: 24
+  num_rounds: 1024
+  epoch_size: 256
+  seed_offset: 20000
+  identifiable_leverage_threshold: 0.25
+  identifiable_rmse_tolerance: 0.035
+  identifiable_abs_bias_tolerance: 0.025
+  acceptable_coverage_range: [0.70, 0.99]
+  max_ppc_tvd: 0.08
+  regimes:
+    - {name: nominal_stationary, noise_family: stationary, correlation_strength: 0.004, readout_flip_prob: 0.001}
+    - {name: moderate_hot_pair, noise_family: hot_pair, correlation_strength: 0.08, readout_flip_prob: 0.002}
+    - {name: high_hot_pair, noise_family: hot_pair, correlation_strength: 0.16, readout_flip_prob: 0.002}
+    - {name: gradual_drift, noise_family: gradual_drift, correlation_strength: 0.16, readout_flip_prob: 0.002}
+    - {name: abrupt_burst, noise_family: abrupt_switch, correlation_strength: 0.16, readout_flip_prob: 0.002}
+    - {name: boundary_high_readout, noise_family: noisy_readout, correlation_strength: 0.14, readout_flip_prob: 0.020}
+
+misspecification_matrix:
+  n_trajectories: 32
+  num_rounds: 1024
+  epoch_size: 256
+  seed_offset: 30000
+  true_generators:
+    - {id: independent_stationary, noise_family: stationary, correlation_strength: 0.004, readout_flip_prob: 0.001}
+    - {id: pairwise_zz_correlated, noise_family: hot_pair, correlation_strength: 0.14, readout_flip_prob: 0.002}
+    - {id: clustered_heldout_pairs, noise_family: heldout_pair_12_67, correlation_strength: 0.14, readout_flip_prob: 0.002}
+    - {id: periodic_temporal_drift, noise_family: periodic_drift, correlation_strength: 0.14, readout_flip_prob: 0.002}
+    - {id: abrupt_correlated_burst, noise_family: abrupt_switch, correlation_strength: 0.16, readout_flip_prob: 0.002}
+  inference_models:
+    - joint_dp_v2_calibrated
+    - joint_dp_v2_uncalibrated
+    - marginal_v1_isotropic
+    - static_b0_baseline

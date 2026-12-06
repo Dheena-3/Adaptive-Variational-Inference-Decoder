@@ -79,7 +79,15 @@ if [[ "${CLEAN_MODE}" -eq 1 ]]; then
         research_tests/results/figures/fig_campaign_*.png \
         research_tests/results/waveforms/*.vcd \
         research_tests/results/json/group_*.json \
-        research_tests/results/json/checklist_*.json
+        research_tests/results/json/checklist_*.json \
+        research_tests/results/json/sample_size_power_analysis.json \
+        research_tests/results/json/s1_to_s8_protocol_summary.json \
+        research_tests/results/json/s3_tost_equivalence.json \
+        research_tests/results/json/s4_per_parameter_recovery.json \
+        research_tests/results/json/s5_misspecification_matrix.json \
+        research_tests/results/manifests/confirmatory_seed_manifest.json \
+        research_tests/results/tables/power_vs_trajectory_count.csv \
+        research_tests/results/reports/AVID_Statistical_Acceptance_Report.md
   if [[ "${SOAK_SECONDS}" -gt 0 ]]; then
     rm -f research_tests/results/json/long_horizon_soak_summary.json \
           research_tests/results/jsonl/long_horizon_soak_segments.jsonl \
@@ -175,10 +183,11 @@ if [[ "${SOAK_SECONDS}" -gt 0 ]]; then
       "${CAMPAIGN_FLAGS[@]}"
 fi
 
-echo "[Stage 10-11a/13] Running independent read-only statistical analyzer..."
+echo "[Stage 10-11a/13] Running independent read-only statistical analyzer & S1-S8 protocol..."
 python3 research_tests/09_scientific_experiments/statistical_analysis/analyse_campaign.py \
     --input research_tests/results/raw/scientific_campaign_trials.jsonl \
     --output research_tests/results/processed/
+python3 research_tests/09_scientific_experiments/run_publication_protocol.py "${CAMPAIGN_FLAGS[@]}"
 
 echo "[Stage 11b/13] Executing Group A/B/C/E/F/BM3/BM4 publication suites & 300-DPI plots..."
 bash research_tests/run_research_tests.sh --rebuild-rtl

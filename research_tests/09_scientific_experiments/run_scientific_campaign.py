@@ -92,6 +92,7 @@ def _decode_trial_adaptive(
     readout_flip_prob: float,
     cal_record: Optional[Any],
     use_v1_isotropic: bool = False,
+    collect_epochs: bool = False,
 ) -> Dict[str, Any]:
     """Run causal slow-loop posterior/V2 adaptation over matched syndrome array."""
     t0 = time.perf_counter()
@@ -119,6 +120,8 @@ def _decode_trial_adaptive(
     prev_sx = None
     prev_sz = None
     rmse_vals: List[float] = []
+    epoch_records: List[Dict[str, Any]] = []
+    prev_w_q: Optional[np.ndarray] = None
 
     for start in range(0, num_rounds, epoch_size):
         end = min(num_rounds, start + epoch_size)
@@ -177,15 +180,32 @@ def _decode_trial_adaptive(
                 rmse_vals.append(float(np.sqrt(np.mean((pm - true_tz) ** 2))))
 
         action_hist[act] += 1
-        total_fails += count_logical_z_failures(ez_ep, corr)
+        ep_fails = count_logical_z_failures(ez_ep, corr)
+        total_fails += ep_fails
 
         # Strictly causal posterior update after completing epoch
         last_pkt = est.step_from_syndrome_windows(sx_ep, sz_ep)
         prev_sx = sx_ep
         prev_sz = sz_ep
+        if collect_epochs:
+            cur_w = STATIC_LUT_Z if (use_v1_isotropic and start == 0) or (not use_v1_isotropic and start == 0 and not cal_ok) else w_q
+            w_delta = 0.0 if prev_w_q is None else float(np.linalg.norm(cur_w.astype(np.float64) - prev_w_q.astype(np.float64)))
+            prev_w_q = np.asarray(cur_w, dtype=np.int32).copy()
+            epoch_records.append({
+                "epoch_idx": int(start // epoch_size),
+                "shots": int(end - start),
+                "fails": int(ep_fails),
+                "ler": float(ep_fails) / float(max(1, end - start)),
+                "action_id": int(act),
+                "weight_l2_delta": w_delta,
+                "posterior_mean_21": last_pkt.posterior_mean_21.tolist(),
+                "posterior_var_21": last_pkt.posterior_var_21.tolist(),
+                "ppc_tvd": float(last_pkt.estimator_residual_tvd),
+                "true_theta_z_21": true_tz.tolist(),
+            })
 
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
-    return {
+    out: Dict[str, Any] = {
         "fails": int(total_fails),
         "shots": num_rounds,
         "ler": float(total_fails) / float(num_rounds),
@@ -195,6 +215,9 @@ def _decode_trial_adaptive(
         "estimator_rmse": float(np.mean(rmse_vals)) if rmse_vals else 0.0,
         "action_hist": action_hist,
     }
+    if collect_epochs:
+        out["epochs"] = epoch_records
+    return out
 
 
 def _decode_trial_static(sx_all: np.ndarray, err_z_all: np.ndarray) -> Dict[str, Any]:
