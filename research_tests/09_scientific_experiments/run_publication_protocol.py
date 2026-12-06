@@ -73,9 +73,9 @@ _decode_trial_oracle = _CAMP._decode_trial_oracle
 _decode_trial_static = _CAMP._decode_trial_static
 from simulation.reference.noise_model.logical_class_distribution import LogicalClassDistributionEngine
 from simulation.stimulus.canonical_stream import generate_canonical_stimulus
-from training.environments.decoder_in_loop import count_logical_z_failures, decode_window_minsum_osd0_z, STATIC_LUT_Z
+from training.environments.decoder_in_loop import count_logical_z_failures, STATIC_LUT_Z
 from training.export.export_checkpoint import load_r2d2_checkpoint_bin
-from training.models.r2d2_network import ACTION_DEFINITIONS, R2D2Network
+from training.models.r2d2_network import R2D2Network
 
 
 def _run_s1_power_and_freeze(
@@ -973,8 +973,7 @@ def main() -> int:
 
     ckpt_path = REPO_ROOT / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
     ckpt_sha = sha256_file(ckpt_path)
-    loaded = load_r2d2_checkpoint_bin(ckpt_path)
-    net_v2 = loaded["network"]
+    net_v2, _ = load_r2d2_checkpoint_bin(ckpt_path, expected_version=2)
 
     power_res, seed_manifest, chosen_n = _run_s1_power_and_freeze(cfg, args.dev_trials, args.results_dir)
     s2_res, s7_res, s8_res = _run_s2_s7_s8_confirmatory(cfg, seed_manifest, net_v2)
