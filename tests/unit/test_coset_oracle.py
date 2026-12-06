@@ -129,6 +129,22 @@ class TestFixturesAndCli:
         assert out.returncode == 0, out.stderr
         assert "5.708 %" in out.stdout and "bijection to (s, l) classes: OK" in out.stdout
 
+# ------------------------------------------------------Marginal
+class TestMarginalAgainstIndependentDP:
+    @pytest.mark.parametrize("name", ["S1", "S2", "S3", "R1"])
+    def test_oracle_marginal_equals_16state_dp(self, name):
+        from simulation.reference.noise_model.joint_dp_likelihood import (
+            compute_joint_syndrome_distribution_dp as dp16,
+        )
+        theta = co.scenario_theta(name)
+        rep = co.oracle_report(theta, "X")
+        p16 = np.asarray(dp16(theta), dtype=float).ravel()
+        assert p16.shape == (16,)
+        # sum over the logical bit of the oracle joint, computed here, not read from a stored field
+        marg_from_joint = np.asarray(rep["joint"]).reshape(16, 2).sum(axis=1)
+        assert np.abs(marg_from_joint - p16).max() < 1e-12
+        assert np.abs(np.asarray(rep["marginal"]) - p16).max() < 1e-12
+        assert abs(p16.sum() - 1.0) < 1e-12
 
 def _close(a, b, tol=1e-9):
     if isinstance(a, dict):
