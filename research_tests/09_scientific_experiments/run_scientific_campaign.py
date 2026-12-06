@@ -188,9 +188,10 @@ def _decode_trial_adaptive(
         prev_sx = sx_ep
         prev_sz = sz_ep
         if collect_epochs:
-            cur_w = STATIC_LUT_Z if (use_v1_isotropic and start == 0) or (not use_v1_isotropic and start == 0 and not cal_ok) else w_q
-            w_delta = 0.0 if prev_w_q is None else float(np.linalg.norm(cur_w.astype(np.float64) - prev_w_q.astype(np.float64)))
-            prev_w_q = np.asarray(cur_w, dtype=np.int32).copy()
+            cur_w = None if ((use_v1_isotropic and start == 0) or (not use_v1_isotropic and start == 0 and not cal_ok)) else w_q
+            w_delta = 0.0 if (prev_w_q is None or cur_w is None) else float(np.linalg.norm(cur_w.astype(np.float64) - prev_w_q.astype(np.float64)))
+            if cur_w is not None:
+                prev_w_q = np.asarray(cur_w, dtype=np.int32).copy()
             epoch_records.append({
                 "epoch_idx": int(start // epoch_size),
                 "shots": int(end - start),
