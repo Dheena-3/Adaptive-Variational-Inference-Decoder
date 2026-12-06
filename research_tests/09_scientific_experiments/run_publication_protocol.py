@@ -41,7 +41,7 @@ for p in (str(REPO_ROOT), str(RESEARCH_ROOT), str(THIS_DIR)):
 
 from common.multiple_testing import holm_bonferroni
 from common.paired_trials import align_paired_trial_records
-from common.plot_style import apply_publication_style, save_figure_dual
+from common.plot_style import apply_publication_style, save_pub_figure
 from common.provenance import collect_git_provenance, sha256_file
 from common.publication_stats import (
     binary_calibration_metrics,
@@ -804,8 +804,7 @@ def _plot_protocol_figures(
     axes[1].set_title("S2 Post-Freeze Confirmatory Efficacy")
 
     fig.tight_layout()
-    save_figure_dual(fig, plots_dir / "fig07_s1_power_and_s2_sensitivity")
-    plt.close(fig)
+    save_pub_figure(fig, plots_dir, "fig07_s1_power_and_s2_sensitivity")
 
     # Figure 08: S4 Identifiable vs Nullspace Recovery & S5 Misspecification Heatmap
     fig2, axes2 = plt.subplots(1, 2, figsize=(12.6, 5.0))
@@ -833,8 +832,7 @@ def _plot_protocol_figures(
     fig2.colorbar(im, ax=axes2[1], fraction=0.046, pad=0.04)
 
     fig2.tight_layout()
-    save_figure_dual(fig2, plots_dir / "fig08_s4_parameter_recovery_and_s5_matrix")
-    plt.close(fig2)
+    save_pub_figure(fig2, plots_dir, "fig08_s4_parameter_recovery_and_s5_matrix")
 
 
 def _evaluate_propositions(
