@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import csv
 from datetime import datetime, timezone
+import importlib.util
 import json
 import math
 import os
@@ -57,11 +58,19 @@ from layer3.forward_model.parameter_transition_model import logit_to_prob, prob_
 from layer3.identifiability.svd_analysis import analyze_jacobian_svd
 from layer3.inference.calibration import CalibrationEngine
 from layer3.inference.posterior_estimator import SequentialPosteriorEstimator
-from run_scientific_campaign import (
-    _decode_trial_adaptive,
-    _decode_trial_oracle,
-    _decode_trial_static,
-)
+def _load_campaign_helpers():
+    target = THIS_DIR / "run_scientific_campaign.py"
+    spec = importlib.util.spec_from_file_location("_avid_campaign_module", target)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_CAMP = _load_campaign_helpers()
+_decode_trial_adaptive = _CAMP._decode_trial_adaptive
+_decode_trial_oracle = _CAMP._decode_trial_oracle
+_decode_trial_static = _CAMP._decode_trial_static
 from simulation.reference.noise_model.logical_class_distribution import LogicalClassDistributionEngine
 from simulation.stimulus.canonical_stream import generate_canonical_stimulus
 from training.environments.decoder_in_loop import count_logical_z_failures, decode_window_minsum_osd0_z, STATIC_LUT_Z
