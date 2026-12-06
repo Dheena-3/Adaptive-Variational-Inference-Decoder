@@ -49,6 +49,7 @@ confirmatory_regimes:
     noise_family: abrupt_switch
     correlation_strength: 0.16
     readout_flip_prob: 0.002
+    num_rounds: 2048
     seed_offset: 3000
   - regime_id: CONF_PERIODIC
     proposition: P2
