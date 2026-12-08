@@ -1,3 +1,5 @@
+**SUPERSEDED by r8_delay_edge.md.** R7 used a horizon of 6204 rounds, so the configured 5000-round burst was cut to 4156 rounds (burst_window_rounds = 4156), and the '512-round floor' it reported is an artifact of that scenario. Kept for the record.
+
 # R7: where the stock scheduler stops committing (fine delay scan, post-hoc)
 
 Scenario burst_len (burst 5000 rounds from round 2048), joint_dp_proj, seeds 2026-2030, 6204 rounds, stock scheduler, 150 runs, none failed. 1 round = 1 us assumed.
