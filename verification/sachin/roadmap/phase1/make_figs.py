@@ -8,7 +8,17 @@ fig, ax = plt.subplots(figsize=(6.6,3.9))
 ax.plot(d["x"],100*d["B0_static"],color=C["B0"],lw=2,label="Static prior (B0)")
 ax.plot(d["x"],100*d["AVID_proj"],color=C["AVID"],lw=2.4,label="MAP + AVID projection (no RL)")
 ax.plot(d["x"],100*d["oracle"],color=C["ORA"],lw=2,ls="--",label="Optimal (knows the rates)")
-ax.axvline(0.45,color="k",lw=0.8,ls=":"); ax.text(0.47,10.9,"best decision flips here\n(P(l=0 | s=0x4) = 0.5)",fontsize=8,va="top")
+# decision-flip point solved from the model: P(l=0 | s=0x4) = 0.5 along the alias family (same construction as run_trap.py)
+from scipy.optimize import brentq
+from avid_model import theta_prior, idx_single, idx_edge, dp_joint
+_P = theta_prior(); _b = _P.copy(); _b[idx_single(4)] = 0.055
+_PROD = (1-2*0.012)*(1-2*0.075); _alo = 0.012; _ahi = (1-_PROD/(1-2*0.004))/2
+def _p_l0(x):
+    a = _alo + x*(_ahi-_alo); b = (1-_PROD/(1-2*a))/2
+    th = _b.copy(); th[idx_single(3)] = a; th[idx_edge(4,5)] = b
+    Pt = dp_joint(th); return Pt[4,0]/Pt[4].sum()
+x_flip = brentq(lambda x: _p_l0(x)-0.5, 0, 1)
+ax.axvline(x_flip,color="k",lw=0.8,ls=":"); ax.text(x_flip+0.02,10.9,f"best decision flips here (x = {x_flip:.2f})\n(P(l=0 | s=0x4) = 0.5)",fontsize=8,va="top")
 ax.set_xlabel("share of the excess syndrome-0x4 mass caused by a single-qubit fault (Z3) instead of the pair Z4Z5")
 ax.set_ylabel("logical error rate (%)"); ax.set_ylim(0,11)
 ax.set_title("Same 16-bin histogram at every x, different cause",fontsize=10,loc="left")

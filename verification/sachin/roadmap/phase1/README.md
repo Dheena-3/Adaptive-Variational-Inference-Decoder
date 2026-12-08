@@ -11,7 +11,7 @@ Run in this order (about 1 minute total):
   python3 run_b.py            # 8 scenarios x 4 windows x 40 seeds -> results_b.csv
   python3 run_trap.py         # same-histogram "alias trap" curve -> trap_curve.csv, Stim failure-count check
   python3 make_figs.py        # fig_trap_curve.png, fig_scenarios.png
-Then compile avid_stim_crosscheck.tex (needs the two PNGs).
+The report is built from `../ieee/complete_report.tex` (`tectonic complete_report.tex` in `../ieee/`); the figures it uses are in `../ieee/fig/`.
 
 Files
   avid_model.py     code, 21 mechanisms (repo C++ check layout, asserted against NM_EVENT_SIGNATURES), exact DP
@@ -22,5 +22,7 @@ Caveats: one-round code-capacity noise; the projection is a Python port (from br
 decoding is exact minimum-LLR over 512 patterns, not the RTL BP+OSD-0; the RL controller is not tested.
 
 ## Note added 5 Dec 2026
-This folder is the full Phase 1 script set (the PR 1 package at commit 527f882 held only the cross-check and trap-curve scripts). All scripts were rerun on 5 Dec 2026 (Stim 1.16, PyMatching 2.4); see ../reverify/RESULTS.md. `check_cpp_estimator.py` points at a harness path on the original machine; use ../reverify/harness.cpp and ../reverify/check.py instead. `*_v1_old_static.csv` and `results_sweep_v1_discarded.csv` are superseded runs kept for the record.
+This folder is the full Phase 1 script set (the PR 1 package at commit 527f882 held only the cross-check and trap-curve scripts). All scripts were rerun on 5 Dec 2026 (Stim 1.16, PyMatching 2.4); see ../reverify/RESULTS.md. `*_v1_old_static.csv` and `results_sweep_v1_discarded.csv` are superseded runs kept for the record.
 `check_ambiguity_table.py` was named `check_dhaya.py` in the pull request 1 package (commit 527f882).
+
+Retired in this folder (5-8 Dec 2026, after review): `check_cpp_estimator.py` (needed a harness binary from the original machine; replaced by `../reverify/check.py` with `../reverify/harness.cpp`) and `check_daemon_vs_model.py` (hard-coded the W=256 short-burst interval; replaced by `check_daemon_vs_model_fixed.py`, which derives the burst from the window). V1 daemon inputs for `make_figs_daemon.py` and `check_daemon_vs_model_fixed.py` are in `v1_daemon_data/`; they were produced by the V1 daemon with `daemon_scenario_patch.diff` (see `../reverify/README.md`).

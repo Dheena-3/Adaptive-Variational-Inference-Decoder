@@ -1,10 +1,18 @@
 import numpy as np, subprocess, sys
+
+def run_harness(path, lines):
+    """Run the C++ harness and require exactly one response line per input line (reject crashes and truncated output)."""
+    r = subprocess.run([path], input="".join(lines), capture_output=True, text=True)
+    out = r.stdout.strip().split("\n") if r.stdout.strip() else []
+    if r.returncode != 0 or len(out) != len(lines):
+        sys.exit(f"harness failed: return code {r.returncode}, {len(out)} responses for {len(lines)} inputs\n{r.stderr[-300:]}")
+    return out
 # Usage: python check.py ANALYSIS_SCRIPTS_DIR HARNESS_BINARY
 sys.path.insert(0,sys.argv[1])
 from avid_model import *; from avid_decoders import *; from avid_stim import *
 H=sys.argv[2]; PRIOR=theta_prior(); rng=np.random.default_rng(12345)
 TH=np.concatenate([rng.uniform(0.002,0.12,(3000,9)),rng.uniform(0.001,0.12,(3000,12))],1)
-out=subprocess.run([H],input="".join("V "+" ".join("%.17g"%x for x in t)+"\n" for t in TH),capture_output=True,text=True).stdout.strip().split("\n")
+out=run_harness(H,["V "+" ".join("%.17g"%x for x in t)+"\n" for t in TH])
 dm=dp=changed=0; maxd=0
 for t,l in zip(TH,out):
     a,b=l[2:].split("|"); a=np.array(a.split(),int); b=np.array(b.split(),int)
@@ -21,7 +29,7 @@ for name,th in SC.items():
     smp=build_one_round(th).compile_detector_sampler(seed=99); Pt=dp_joint(th); hs=[]
     for s in range(40):
         det,_=smp.sample(4096,separate_observables=True); hs.append(np.bincount((det.astype(np.uint8)<<np.arange(4)).sum(1).astype(int),minlength=16))
-    o=subprocess.run([H],input="".join("H "+" ".join(map(str,h))+"\n" for h in hs),capture_output=True,text=True).stdout.strip().split("\n")
+    o=run_harness(H,["H "+" ".join(map(str,h))+"\n" for h in hs])
     lp=[];lc=[[],[],[]];same=0
     for h,l in zip(hs,o):
         tp=minweight_table(projected_llr_q78(fit_map(h.astype(float)),PRIOR)); lp.append(ler_of(Pt,tp))

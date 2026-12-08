@@ -15,7 +15,7 @@ def inburst(W,t0,t1,D,H,n=600):
         ok=starts<H; starts,ends,ids=starts[ok],np.minimum(ends[ok],H),ids[ok]
         out.append((overlap(starts,ends,t0,t1)*ids).sum()/(t1-t0))
     return np.mean(out)
-d=pd.read_csv("../daemon_track.csv")
+d=pd.read_csv("v1_daemon_data/daemon_track.csv")
 print(f"{'scenario':26s} {'W':>5s} {'D':>5s} | {'model in-burst LER %':>21s} {'reduction vs static':>20s} | {'daemon joint_dp_proj %':>23s} {'reduction':>10s} {'daemon avid_r2d2 %':>19s}")
 def burst_of(sc,W,H=4096):
     # daemon scenario definitions (avid_daemon.cpp populate_ground_truth_theta), truncated at the run length H

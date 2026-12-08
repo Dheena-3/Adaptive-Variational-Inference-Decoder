@@ -1,7 +1,7 @@
 import pandas as pd, numpy as np, json, collections
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 plt.rcParams.update({"font.size":10,"axes.spines.top":False,"axes.spines.right":False})
-d=pd.read_csv('../daemon_runs.csv')
+d=pd.read_csv('v1_daemon_data/daemon_runs.csv')
 ctrls=["static","marginal_lbfgs","joint_dp_proj","avid_r2d2","b4_oracle"]
 lab={"static":"static","marginal_lbfgs":"marginal L-BFGS","joint_dp_proj":"joint DP + projection","avid_r2d2":"AVID + trained RL","b4_oracle":"oracle (true rates)"}
 col={"static":"#5B7C99","marginal_lbfgs":"#8AA4BD","joint_dp_proj":"#F2A33A","avid_r2d2":"#0E9AA7","b4_oracle":"#2E7D5B"}
@@ -15,7 +15,7 @@ for i,(sc,t) in enumerate(scs):
         ax[0].text(i+(j-2)*w,m+e+0.15,f"{m:.1f}",ha="center",fontsize=8)
 ax[0].set_xticks([0,1]); ax[0].set_xticklabels([t for _,t in scs]); ax[0].set_ylabel("logical error rate (%)"); ax[0].set_ylim(0,14)
 ax[0].set_title("Repository daemon, 10 seeds (95% intervals)",fontsize=10); ax[0].legend(fontsize=8,frameon=False,ncol=3,loc="upper center")
-R=json.load(open('../daemon_rl_full.json'))
+R=json.load(open('v1_daemon_data/daemon_rl_full.json'))
 names=["STATIC_PRIOR_K3 (pair scale 0.00)","ADAPTIVE_PAIR_K4 (1.15)","AGGRESSIVE_PAIR_K5 (1.35)","DAMPED_PRIOR_K4 (1.05)","FAST_RECALIBRATE_K5 (1.25)","CONSERVATIVE_FALLBACK_K3 (0.00)"]
 cnt={s:np.zeros(6) for s,_ in scs}
 for r in R:

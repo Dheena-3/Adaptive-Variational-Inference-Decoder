@@ -4,3 +4,7 @@ Commands: AVID_LAYERS_ROOT=/home/claude/v2ws python3 f10_runner.py <base_seed> 2
 - base 2030 (official seeds, reproduction): AVID -17.19% vs static, CI [-20.99,-13.21], 23/24 seeds better, Holm p 1.0e-7
 - base 2060 (fresh seeds 2060-2083, same test partition, disjoint): AVID -12.24% vs static, CI [-16.09,-8.69], 21/24 seeds better, Holm p 5.9e-6
 Not the held-out case itself: held-out split definition/seeds/weights from Tirtha/Dhaya still needed.
+
+
+## Scope note (added 8 Dec 2026, after review)
+In this harness the C++ L2 policy runtime (`_run_cpp_r2d2_episode`) is executed for the first seed only and checked only for its output count; the actions and gains that drive the hardware schedules of all seeds come from the Python policy (`net_v2.step`). F10 therefore exercises the Verilator RTL and the L1/L3 path for every seed, but does not validate the C++17 L2 path against the Python policy across seeds. Paths resolve from `AVID_LAYERS_ROOT`.
