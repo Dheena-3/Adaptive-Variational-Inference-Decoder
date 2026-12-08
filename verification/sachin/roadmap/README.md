@@ -53,6 +53,7 @@ Paired bootstrap 95% CIs over seeds (5000 resamples). LER = logical error rate p
 
 ## Deviations from the pre-registration
 1. `--scheduler-fifo` and the R3F runs were added after R3 showed that delays longer than the window never commit. R3F is post-hoc and labelled as such.
+2. R7 (150 runs, post-hoc) is a fine scan of the commit delay: the stock scheduler commits normally for D <= W and never commits for D > max(W, 512) (edge 513 at W=256 and 512, 1025 at W=1024); at W=256, 257 <= D <= 512 is degraded (2-4 commits instead of about 21). Cause of the 512 floor not identified. Jobs `data/jobs_r7.json`, raw `data/r7.jsonl.gz`, summary `results/r7_delay_edge.md`.
 2. The no-op check covered 650 earlier runs (the plan said 500).
 3. Native Verilator rerun used the 650-run calibration matrix plus 240 R2 runs (labels 0 and 256, 10 seeds per scenario and mode).
 

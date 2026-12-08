@@ -200,7 +200,7 @@ Seeds & Static & Memoryless & AVID V2 & Oracle & AVID vs static \\
 \end{table}
 
 \section{RQ2: How Long Must a Burst Last?}\label{sec:rq2}
-\textbf{Answer.} The new table goes live a window plus a commit delay after the burst starts. With a 1.5~ms delay a burst must last about 5{,}000 rounds before adaptation recovers half the gap to optimal, and 60~$\mu$s events are never tracked. The V1 daemon agrees with the model at zero delay; the latest daemon's stock scheduler never commits at all once the delay exceeds the window.
+\textbf{Answer.} The new table goes live a window plus a commit delay after the burst starts. With a 1.5~ms delay a burst must last about 5{,}000 rounds before adaptation recovers half the gap to optimal, and 60~$\mu$s events are never tracked. The V1 daemon agrees with the model at zero delay; the latest daemon's stock scheduler never commits at all once the delay exceeds both the window and 512 rounds.
 
 \subsection{Method: tracking model}\label{sec:m-track}
 The slow loop commits a new table $D$ rounds after the end of a window of $W$ rounds. A burst shorter than $W+D$ is over before the controller reacts.
@@ -314,7 +314,28 @@ short burst & 1024 & 3132 & 6.02 & 8.64 & 5.84 & 4.61 & 1.2 \\
 In three of four cells the daemon's \code{joint\_dp\_proj} agrees with the $D=0$ model within 0.2 points (Table~\ref{tab:burst}). In the fourth (short burst, $W=256$) the daemon is 0.7 points better (5.01 against 5.72); it makes no fast adaptations there, so the fast detector does not explain it, and the cause was not found. The RL controller reaches 4.6\% to 4.7\% in every cell, nearly independent of the window, because it alone has the 16-round fast detector (1.2 to 2.4 sub-epoch adaptations per run) that triggers an update before the window ends; the daemon applies that update instantly. At $D=1500$ the model gives 8.6\% to 9.6\% in these cells, close to the static 9.60\%, so the daemon's good numbers rest on the no-delay assumption. In \code{slowly\_drifting\_noise} (window 256, 10 seeds, 40{,}960 rounds) static decoding makes 2{,}664 failures (6.50\%), \code{joint\_dp\_proj} 1{,}722 (4.20\%, $-35.4\%$), the RL controller 1{,}719 (4.20\%, $-35.5\%$) and the oracle 1{,}599 (3.90\%, $-40.0\%$).
 
 \subsection{Commit delay in the latest daemon}\label{sec:r-delay}
-The stock causal scheduler (\code{causal\_scheduler.cpp}) keeps one pending commit, and each new schedule moves its due round forward. With a commit delay longer than the window no adaptive commit ever lands: in all 400 runs with delays of 1500 or 5000 rounds the weight bank was committed once, at boot, and AVID equalled static exactly. With the FIFO scheduler option (post-hoc), each update lands at its own window end plus the delay (Fig.~\ref{fig:delay}, Table~\ref{tab:delay}). A 60~$\mu$s burst is never tracked; with a 1.5~ms delay a 5~ms burst gains \nDelayFiveMs{} and a 20~ms burst \nDelayTwentyMs{}\footnote{Exactly \nFifoTwentyExact{} (static \nFifoTwentyStatic{}, AVID \nFifoTwentyMode{}). It agrees at one decimal with the V2 hot-pair result of Table~\ref{tab:v2} (8.87\% to 4.58\%), a different build and experiment; both were checked against their raw runs.}, consistent with the timeline model of Sec.~\ref{sec:r-track}.
+The stock causal scheduler (\code{causal\_scheduler.cpp}) keeps one pending commit, and each new schedule moves its due round forward. With a commit delay longer than both the window and 512 rounds no adaptive commit ever lands: in all 400 runs with delays of 1500 or 5000 rounds the weight bank was committed once, at boot, and AVID equalled static exactly. A fine scan of the delay (150 runs, post-hoc; Table~\ref{tab:edge}) locates the edge: commits are normal for delays up to the window, and stop completely above $\max(W,512)$ rounds, that is at 513 for $W=256$ and $W=512$ and at 1025 for $W=1024$. At $W=256$ the zone from 257 to 512 rounds is degraded (2 to 4 commits instead of about 21). The cause of the 512-round floor was not identified. With the FIFO scheduler option (post-hoc), each update lands at its own window end plus the delay (Fig.~\ref{fig:delay}, Table~\ref{tab:delay}). A 60~$\mu$s burst is never tracked; with a 1.5~ms delay a 5~ms burst gains \nDelayFiveMs{} and a 20~ms burst \nDelayTwentyMs{}\footnote{Exactly \nFifoTwentyExact{} (static \nFifoTwentyStatic{}, AVID \nFifoTwentyMode{}). It agrees at one decimal with the V2 hot-pair result of Table~\ref{tab:v2} (8.87\% to 4.58\%), a different build and experiment; both were checked against their raw runs.}, consistent with the timeline model of Sec.~\ref{sec:r-track}.
+
+
+\begin{table}[!htbp]
+\centering
+\caption{Weight-bank commits of the stock scheduler against commit delay $D$ (\code{joint\_dp\_proj}, 5 seeds per row, burst of 5000 rounds; 1 round $=1~\mu$s assumed). The boot commit counts as one.}
+\label{tab:edge}
+\scriptsize
+\begin{tabular}{@{}rlcl@{}}
+\toprule
+$W$ & Delay $D$ & Commits & State \\
+\midrule
+256 & $\le 256$ & 19--23 & normal \\
+256 & 257--512 & 2--4 & degraded \\
+256 & $\ge 513$ & 1 & never commits \\
+512 & $\le 512$ & 12 & normal \\
+512 & $\ge 513$ & 1 & never commits \\
+1024 & $\le 1024$ & 6 & normal \\
+1024 & $\ge 1025$ & 1 & never commits \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[!htbp]
 \centering

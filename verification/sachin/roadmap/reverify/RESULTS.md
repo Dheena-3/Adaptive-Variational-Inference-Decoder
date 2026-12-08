@@ -34,3 +34,4 @@ Number trace: 545 distinct numbers in the report traced to source files before t
 | 5001 | bootstrap p floor with 5000 resamples: 1/(5000+1), before Holm x4 |
 | 260 | calibration records in the repository on/off runs: 60 (test seeds) + 200 (held-out seeds) |
 | 553 -> 562 | distinct numbers in the report before and after the review fixes; all traced to a source file or to this table, apart from notation (seed ranges, sets, the flip list), a diagram spacing and a bibliography page range |
+| R7 delay scan (8 Dec) | 150 runs (jobs_r7.json): W in {256, 512, 1024}, 14 + 8 + 8 delays x 5 seeds (2026-2030); table in results/r7_delay_edge.md; commits 19-23 / 2-4 / 1 at W=256, 12 / 1 at W=512, 6 / 1 at W=1024 |
