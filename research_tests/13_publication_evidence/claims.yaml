@@ -1,0 +1,125 @@
+claims:
+  - id: CLAIM-001
+    statement: >
+      AVID V2 reduces logical error rate compared to the static LUT baseline (C0)
+      under gradual correlated hot-pair drift.
+    implementation:
+      repository_component: "software/src/control/r2d2_lstm_controller.h"
+    experiment:
+      id: EXP-02
+    comparison:
+      treatment: C2_calibrated_v2
+      control: C0_static
+    required_evidence:
+      - matched_stimulus_hashes
+      - raw_trial_records
+      - paired_confidence_interval
+      - adjusted_p_value
+    evidence_files:
+      - research_tests/results/raw/scientific_campaign_trials.jsonl
+      - research_tests/results/processed/paired_comparisons.json
+      - research_tests/results/processed/hypothesis_tests.json
+    limitations:
+      - tested_noise_regime_only
+      - emulation_and_simulation_evidence
+
+  - id: CLAIM-002
+    statement: >
+      The hardware RTL decoder fast path remains non-blocking and commits reconcile
+      100% under both nominal binary stimulus and burst stress.
+    implementation:
+      repository_component: "firmware/rtl/top/aa_qec_top.sv"
+    experiment:
+      id: EXP-07
+    required_evidence:
+      - rtl_cycle_trace
+      - commit_ack_trace
+      - burst_reconciliation_report
+    evidence_files:
+      - research_tests/results/json/group_e_rtl_correctness.json
+      - research_tests/results/json/scientific_campaign_summary.json
+    limitations:
+      - no_physical_fpga_measurement
+      - verilator_simulation_timing_only
+
+  - id: CLAIM-003
+    statement: >
+      AVID V2 improves decoding accuracy across spatially correlated hot-pair
+      regimes while remaining non-degrading under stationary baseline noise.
+    implementation:
+      repository_component: "layer3/inference/posterior_estimator.py"
+    experiment:
+      id: EXP-03_corr_12
+    comparison:
+      treatment: C2_calibrated_v2
+      control: C0_static
+    required_evidence:
+      - matched_stimulus_hashes
+      - paired_confidence_interval
+      - adjusted_p_value
+    evidence_files:
+      - research_tests/results/processed/paired_comparisons.json
+      - research_tests/results/figures/fig_campaign_spatial_correlation.png
+    limitations:
+      - d3_surface_code_primary
+      - tested_noise_regime_only
+
+  - id: CLAIM-004
+    statement: >
+      Offline windowed sequential calibration reduces initial logical error rate
+      and scales monotonically across calibration shot budgets (64 to 1024 shots)
+      while respecting train/evaluation isolation and staleness guards.
+    implementation:
+      repository_component: "layer3/inference/calibration.py"
+    experiment:
+      id: EXP-05_shots_256
+    comparison:
+      treatment: C2_calibrated_v2
+      control: C0_static
+    required_evidence:
+      - calibration_budget_curve
+      - matched_stimulus_hashes
+      - paired_confidence_interval
+    evidence_files:
+      - research_tests/results/processed/calibration_budget_analysis.json
+      - research_tests/results/figures/fig_campaign_calibration_budget.png
+    limitations:
+      - independent_dhaya_oracle_out_of_scope
+      - software_interface_validation_only
+
+  - id: CLAIM-005
+    statement: >
+      Active C++ avid_daemon consumes the 82-D V2 observation path and verified
+      r2d2_v2_trained.bin checkpoint without ground-truth label leakage.
+    implementation:
+      repository_component: "deployment/cpp/r2d2_runtime.h"
+    experiment:
+      id: EXP-06
+    comparison:
+      treatment: C2_calibrated_v2
+      control: C0_static
+    required_evidence:
+      - checkpoint_sha256_manifest
+      - truth_isolation_contract_tests
+      - component_ablation_table
+    evidence_files:
+      - research_tests/results/processed/ablation_analysis.json
+      - research_tests/results/manifests/final_run_manifest.json
+    limitations:
+      - host_cpu_inference_not_fpga_deployed
+
+  - id: CLAIM-006
+    statement: >
+      Failure-injection events (lost acks, duplicate tx IDs, out-of-order tx IDs,
+      stale updates, timeouts, and resets) fail safely or recover cleanly.
+    implementation:
+      repository_component: "emulator/bridge/src/cosim_bridge_main.cpp"
+    experiment:
+      id: EXP-08
+    required_evidence:
+      - failure_injection_suite
+      - guard_verification_report
+    evidence_files:
+      - research_tests/results/json/scientific_campaign_summary.json
+    limitations:
+      - socket_cosim_bridge_not_physical_pcie

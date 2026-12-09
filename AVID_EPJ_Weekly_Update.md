@@ -16,34 +16,34 @@
 
 | 16-State Joint-DP vs. Exact $2^M$ Enumeration | Analytic Coset Gradient vs. Central Finite Differences |
 | :---: | :---: |
-| ![16-State Joint-DP vs Exact Enumeration](docs/figures/01a_dp_vs_enumeration.png) | ![Analytic Coset Gradient vs Central Finite Differences](docs/figures/01b_analytic_vs_fd_gradient.png) |
+| ![16-State Joint-DP vs Exact Enumeration](figures/01_mathematical_validation/01a_dp_vs_enumeration.png) | ![Analytic Coset Gradient vs Central Finite Differences](figures/01_mathematical_validation/01b_analytic_vs_fd_gradient.png) |
 
 ## Estimator Review
 
 | Jacobian Singular Value Spectrum (Rank 4 $\to$ 9 Orbits $\to$ 21 MAP) | Legacy Marginal NLL vs. 16-State Joint-DP NLL & 9-Orbit RMSE |
 | :---: | :---: |
-| ![Jacobian Singular Value Spectrum](docs/figures/02a_jacobian_svd_spectrum.png) | ![L-BFGS NLL and Orbit RMSE](docs/figures/02b_lbfgs_nll_and_orbit_rmse.png) |
+| ![Jacobian Singular Value Spectrum](figures/02_estimator/02a_jacobian_svd_spectrum.png) | ![L-BFGS NLL and Orbit RMSE](figures/02_estimator/02b_lbfgs_nll_and_orbit_rmse.png) |
 
 ## Fast-Path Correctness
 
 | Q7.8 Fixed-Point LLR vs. FP64 Exact Transfer Curve | Fast-Path Decoder Modes (`cfg_osd_mode = 0, 1, 2`) |
 | :---: | :---: |
-| ![Q7.8 Fixed-Point vs FP64 Quantization](docs/figures/03a_q78_vs_fp64_quantization.png) | ![OSD Modes Comparison](docs/figures/03b_osd_modes_comparison.png) |
+| ![Q7.8 Fixed-Point vs FP64 Quantization](figures/03_decoder/03a_q78_vs_fp64_quantization.png) | ![OSD Modes Comparison](figures/03_decoder/03b_osd_modes_comparison.png) |
 
 ## Timing / Safety
 
 | Deterministic Hardware Latency Scaling ($K = 1 \dots 5$) | Hardware Timing, CDC Lock & Safety Stress Scenarios |
 | :---: | :---: |
-| ![Latency Scaling K=1..5](docs/figures/04a_latency_k1_to_k5.png) | ![Timescale and Fallback Safety](docs/figures/04b_timescale_and_fallback_safety.png) |
+| ![Latency Scaling K=1..5](figures/04_timing_safety/04a_latency_k1_to_k5.png) | ![Timescale and Fallback Safety](figures/04_timing_safety/04b_timescale_and_fallback_safety.png) |
 
 ## RL Ablations
 
 | 6-Way Architectural & RL Controller Ablation Study | 250,000-Round Shared-Stream Model Benchmark (`R1–R5`) |
 | :---: | :---: |
-| ![6-Way Architectural Ablation Study](docs/figures/05a_rl_6way_ablation_bar.png) | ![250k Shared Stream Regimes](docs/figures/05b_shared_stream_250k_regimes.png) |
+| ![6-Way Architectural Ablation Study](figures/05_controller_ablations/05a_rl_6way_ablation_bar.png) | ![250k Shared Stream Regimes](figures/05_controller_ablations/05b_shared_stream_250k_regimes.png) |
 
 ## Statistical Audit
 
 | 10-Scenario Cloud Shell Suite with 95% Wilson CIs | 57,344-Round Cloud Shell Long-Run Benchmark |
 | :---: | :---: |
-| ![10-Scenario Cloud Shell Suite with 95% CIs](docs/figures/06a_cloudshell_10scenarios_ci95.png) | ![57,344-Round Cloud Shell Long-Run Benchmark](docs/figures/06b_cloudshell_57344_rounds_longrun.png) |
+| ![10-Scenario Cloud Shell Suite with 95% CIs](figures/06_system_evaluation/06a_cloudshell_10scenarios_ci95.png) | ![57,344-Round Cloud Shell Long-Run Benchmark](figures/06_system_evaluation/06b_cloudshell_57344_rounds_longrun.png) |

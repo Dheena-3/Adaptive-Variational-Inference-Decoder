@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TrialRecord",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "experiment_id",
+    "trajectory_id",
+    "trial_id",
+    "arm",
+    "seed",
+    "stimulus_sha256",
+    "stimulus_record_count",
+    "consumed_event_ids_sha256",
+    "first_event_id",
+    "last_event_id",
+    "checkpoint_sha256",
+    "configuration_sha256",
+    "shot_count",
+    "logical_failures",
+    "ler",
+    "wall_time_ms"
+  ],
+  "properties": {
+    "experiment_id": {"type": "string", "minLength": 1},
+    "trajectory_id": {"type": "string", "minLength": 1},
+    "trial_id": {"type": "string", "minLength": 1},
+    "arm": {"type": "string", "minLength": 1},
+    "seed": {"type": "integer"},
+    "stimulus_sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+    "stimulus_record_count": {"type": "integer", "minimum": 1},
+    "consumed_event_ids_sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+    "first_event_id": {"type": "integer", "minimum": 0},
+    "last_event_id": {"type": "integer", "minimum": 0},
+    "checkpoint_sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+    "configuration_sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+    "shot_count": {"type": "integer", "minimum": 1},
+    "logical_failures": {"type": "integer", "minimum": 0},
+    "ler": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+    "wall_time_ms": {"type": "number", "minimum": 0.0}
+  }
+}

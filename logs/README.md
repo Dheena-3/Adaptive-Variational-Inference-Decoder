@@ -1,4 +1,3 @@
 # Central Operational Logs (`logs/`)
 
-This directory stores operational logs for environment setup, builds, repository validation, CI checks, and maintenance scripts.
-**Important Policy**: Immutable per-experiment execution evidence (Verilator waveforms, QEMU scenario logs, bridge JSONL traces, and run reports) belongs exclusively in `runs/<run-id>/`, never in `logs/`.
+Transient operational logs (`*.log`, `*.out`, `*.err`) are ignored by Git. Canonical per-stage publication gate logs, 30-minute soak logs, and SHA-256 checkpoint manifests live under [`research_tests/logs/`](../research_tests/logs/).

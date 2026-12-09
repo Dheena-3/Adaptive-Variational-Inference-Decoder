@@ -1,0 +1,156 @@
+{
+  "n_trajectories_per_cell": 32,
+  "worst_case_degradation_v2_calibrated": 0.0029296875,
+  "matrix": {
+    "independent_stationary": {
+      "joint_dp_v2_calibrated": {
+        "mean_ler": 0.03057861328125,
+        "degradation_vs_row_best": 0.0,
+        "mean_joint_ppc_tvd": 0.03252229187385272,
+        "mean_marginal_qubit_rmse": 0.0025348565107526358,
+        "mean_pairwise_corr_rmse": 0.0015688295841636572
+      },
+      "joint_dp_v2_uncalibrated": {
+        "mean_ler": 0.03057861328125,
+        "degradation_vs_row_best": 0.0,
+        "mean_joint_ppc_tvd": 0.03214998462437516,
+        "mean_marginal_qubit_rmse": 0.002540029279320101,
+        "mean_pairwise_corr_rmse": 0.001544996211140316
+      },
+      "marginal_v1_isotropic": {
+        "mean_ler": 0.03057861328125,
+        "degradation_vs_row_best": 0.0,
+        "mean_joint_ppc_tvd": 0.03214998462437516,
+        "mean_marginal_qubit_rmse": 0.002540029279320101,
+        "mean_pairwise_corr_rmse": 0.0
+      },
+      "static_b0_baseline": {
+        "mean_ler": 0.03057861328125,
+        "degradation_vs_row_best": 0.0,
+        "mean_joint_ppc_tvd": null,
+        "mean_marginal_qubit_rmse": null,
+        "mean_pairwise_corr_rmse": null
+      }
+    },
+    "pairwise_zz_correlated": {
+      "joint_dp_v2_calibrated": {
+        "mean_ler": 0.0526123046875,
+        "degradation_vs_row_best": 0.0,
+        "mean_joint_ppc_tvd": 0.03822345012332344,
+        "mean_marginal_qubit_rmse": 0.010782613914899802,
+        "mean_pairwise_corr_rmse": 0.011700383107567935
+      },
+      "joint_dp_v2_uncalibrated": {
+        "mean_ler": 0.104217529296875,
+        "degradation_vs_row_best": 0.051605224609375,
+        "mean_joint_ppc_tvd": 0.043688424489551445,
+        "mean_marginal_qubit_rmse": 0.01623999940224245,
+        "mean_pairwise_corr_rmse": 0.017189513561834444
+      },
+      "marginal_v1_isotropic": {
+        "mean_ler": 0.150421142578125,
+        "degradation_vs_row_best": 0.097808837890625,
+        "mean_joint_ppc_tvd": 0.043688424489551445,
+        "mean_marginal_qubit_rmse": 0.01623999940224245,
+        "mean_pairwise_corr_rmse": 0.039259818304894556
+      },
+      "static_b0_baseline": {
+        "mean_ler": 0.150421142578125,
+        "degradation_vs_row_best": 0.097808837890625,
+        "mean_joint_ppc_tvd": null,
+        "mean_marginal_qubit_rmse": null,
+        "mean_pairwise_corr_rmse": null
+      }
+    },
+    "clustered_heldout_pairs": {
+      "joint_dp_v2_calibrated": {
+        "mean_ler": 0.12982177734375,
+        "degradation_vs_row_best": 0.0,
+        "mean_joint_ppc_tvd": 0.054299934698103444,
+        "mean_marginal_qubit_rmse": 0.01693179554223164,
+        "mean_pairwise_corr_rmse": 0.013438340447852545
+      },
+      "joint_dp_v2_uncalibrated": {
+        "mean_ler": 0.208404541015625,
+        "degradation_vs_row_best": 0.078582763671875,
+        "mean_joint_ppc_tvd": 0.06112327924956071,
+        "mean_marginal_qubit_rmse": 0.04051430796385817,
+        "mean_pairwise_corr_rmse": 0.03261201234919621
+      },
+      "marginal_v1_isotropic": {
+        "mean_ler": 0.24212646484375,
+        "degradation_vs_row_best": 0.1123046875,
+        "mean_joint_ppc_tvd": 0.06112327924956071,
+        "mean_marginal_qubit_rmse": 0.04051430796385817,
+        "mean_pairwise_corr_rmse": 0.05552176750308537
+      },
+      "static_b0_baseline": {
+        "mean_ler": 0.24212646484375,
+        "degradation_vs_row_best": 0.1123046875,
+        "mean_joint_ppc_tvd": null,
+        "mean_marginal_qubit_rmse": null,
+        "mean_pairwise_corr_rmse": null
+      }
+    },
+    "periodic_temporal_drift": {
+      "joint_dp_v2_calibrated": {
+        "mean_ler": 0.06829833984375,
+        "degradation_vs_row_best": 0.0,
+        "mean_joint_ppc_tvd": 0.03972530213560018,
+        "mean_marginal_qubit_rmse": 0.0165544609286956,
+        "mean_pairwise_corr_rmse": 0.023531137375598293
+      },
+      "joint_dp_v2_uncalibrated": {
+        "mean_ler": 0.069427490234375,
+        "degradation_vs_row_best": 0.001129150390625,
+        "mean_joint_ppc_tvd": 0.038082655964636336,
+        "mean_marginal_qubit_rmse": 0.016533428240514618,
+        "mean_pairwise_corr_rmse": 0.02366137473814285
+      },
+      "marginal_v1_isotropic": {
+        "mean_ler": 0.09112548828125,
+        "degradation_vs_row_best": 0.0228271484375,
+        "mean_joint_ppc_tvd": 0.038082655964636336,
+        "mean_marginal_qubit_rmse": 0.016533428240514618,
+        "mean_pairwise_corr_rmse": 0.039259818304894556
+      },
+      "static_b0_baseline": {
+        "mean_ler": 0.09112548828125,
+        "degradation_vs_row_best": 0.0228271484375,
+        "mean_joint_ppc_tvd": null,
+        "mean_marginal_qubit_rmse": null,
+        "mean_pairwise_corr_rmse": null
+      }
+    },
+    "abrupt_correlated_burst": {
+      "joint_dp_v2_calibrated": {
+        "mean_ler": 0.07373046875,
+        "degradation_vs_row_best": 0.0029296875,
+        "mean_joint_ppc_tvd": 0.06424616550562505,
+        "mean_marginal_qubit_rmse": 0.005354024022352905,
+        "mean_pairwise_corr_rmse": 0.007058841351290021
+      },
+      "joint_dp_v2_uncalibrated": {
+        "mean_ler": 0.0736083984375,
+        "degradation_vs_row_best": 0.0028076171875,
+        "mean_joint_ppc_tvd": 0.06355864170338836,
+        "mean_marginal_qubit_rmse": 0.005318371286210357,
+        "mean_pairwise_corr_rmse": 0.00707154561054963
+      },
+      "marginal_v1_isotropic": {
+        "mean_ler": 0.07080078125,
+        "degradation_vs_row_best": 0.0,
+        "mean_joint_ppc_tvd": 0.06355864170338836,
+        "mean_marginal_qubit_rmse": 0.005318371286210357,
+        "mean_pairwise_corr_rmse": 0.0
+      },
+      "static_b0_baseline": {
+        "mean_ler": 0.07080078125,
+        "degradation_vs_row_best": 0.0,
+        "mean_joint_ppc_tvd": null,
+        "mean_marginal_qubit_rmse": null,
+        "mean_pairwise_corr_rmse": null
+      }
+    }
+  }
+}

@@ -208,7 +208,7 @@ def main():
     ap.add_argument("--results-json", default="")
     args = ap.parse_args()
 
-    md_path = os.path.join(args.repo_root, "LAYER3_IMPLEMENTATION_TO_TEST_TRACEABILITY.md")
+    md_path = os.path.join(args.repo_root, "docs", "traceability", "LAYER3_IMPLEMENTATION_TO_TEST_TRACEABILITY.md")
     with open(md_path, "rb") as bf:
         md_sha256 = hashlib.sha256(bf.read()).hexdigest()
 
@@ -224,7 +224,7 @@ def main():
 
     registry_doc = {
         "schema_version": "1.0.0",
-        "source_document": "LAYER3_IMPLEMENTATION_TO_TEST_TRACEABILITY.md",
+        "source_document": "docs/traceability/LAYER3_IMPLEMENTATION_TO_TEST_TRACEABILITY.md",
         "source_document_sha256": md_sha256,
         "total_test_ids": len(entries),
         "family_counts": counts,
@@ -262,7 +262,7 @@ def main():
     with open(out_acc, "w", encoding="utf-8") as wf:
         yaml.safe_dump({
             "schema_version": "1.0.0",
-            "source_document": "LAYER3_IMPLEMENTATION_TO_TEST_TRACEABILITY.md",
+            "source_document": "docs/traceability/LAYER3_IMPLEMENTATION_TO_TEST_TRACEABILITY.md",
             "source_document_sha256": md_sha256,
             "total_ids": len(trace_entries),
             "traceability": trace_entries,
