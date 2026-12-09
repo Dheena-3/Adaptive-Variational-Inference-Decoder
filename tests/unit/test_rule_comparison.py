@@ -3,7 +3,10 @@ Opt-in:  AVID_RULES=1 [AVID_RULES_REPEATS=100] pytest tests/unit/test_rule_compa
 import csv, math, os, pathlib, sys
 import numpy as np
 import pytest
-
+try:
+    import sachin_avid_model as sm
+except ImportError:
+    from tests.unit import sachin_avid_model as sm
 try:
     import test_label_budget as TLB
     import test_burst_sweeps as TBS

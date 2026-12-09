@@ -7,7 +7,10 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "verification" / "sachin" / "roadmap" / "scripts"))
-import avid_model as sm  # noqa: E402
+try:
+    import sachin_avid_model as sm
+except ImportError:
+    from tests.unit import sachin_avid_model as sm
 import simulation.reference.noise_model.coset_oracle as co  # noqa: E402
 
 
