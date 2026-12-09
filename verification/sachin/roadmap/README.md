@@ -77,3 +77,18 @@ Same for jobs_r2, jobs_r3, jobs_r3f, jobs_native. The daemon needs a short socke
 
 ## Note on the main branch cleanup (9 Dec 2026)
 Upstream commit 521fe49 (6 Dec) removed everything under `verification/sachin/` and the `datasets/seven_stage_v1/` trajectories from `AVID_EPJ_Patches`. This branch merges that commit and keeps `verification/sachin/` complete, because the report cites the pre-registration, leakage audit, runners and raw data in it. The shared fixture of claim S17 (`test_traj_00_s30000`, round 208) needs `datasets/seven_stage_v1/test/test_traj_00_s30000.*`, which is no longer on the main branch; it is at commit 54da68d (and 527f882). The daemon on this branch (3e75ef7 plus the analysis options, merged with upstream 7899c4e) reproduces a 69-run sample of the stored runs exactly.
+
+## Which evidence used which build, policy and layers (limits stated up front)
+Written for the implementation owner, who relies on these documents rather than the code. Results fall into three eras; only the last two touch the V2 policy.
+
+| Evidence | Build | Policy | Decoder / RTL path | Stimulus |
+|---|---|---|---|---|
+| Independent model (report RQ1-RQ6, Phase 1 tables) | own code, no AVID code | none | ideal minimum-weight table in Python (not BP+OSD-0) | numpy / Stim sampler |
+| PR #1 package: round-208 fixture, full-trajectory scoring (`test_traj_00_s30000`) | V1, 54da68d | V1 (`avid_r2d2` in the Python runner) | the repository's Python reference of the RTL, **not** a Layer 5 Verilator run | dataset file |
+| V1 daemon tables (report Sec. IV-D, VI-C) | V1, 54da68d + scenario patch | V1 checkpoint (`r2d2_v1_trained.bin`, 157,984 B) | C++ mirror of the RTL (fallback bridge) | daemon built-in generator |
+| V2 daemon scorecard (report Table IX) | layer3 b49d0ea | none: static and `joint_dp_proj` only (the daemon cannot load the V2 policy) | layer4 native Verilator 5.020 | daemon built-in generator |
+| F10 reproduction (report Table XI) | layer5 70b4db3 harness | V2 82-D, but the actions that drive the hardware schedules come from the Python policy; the C++ policy runtime runs for the first seed only | Verilator RTL | harness (Layer 1) |
+| Latest-build runs (report Sec. IV-F, VII, all of Phase 3) | 3e75ef7 + analysis options, merged with 7899c4e | **V2 82-D**: all 3,230 `avid_r2d2` runs record `used_v2_controller = true` (observation size 82) | C++ fallback bridge; 890 runs repeated on native Verilator 5.054 with identical failure counts | daemon built-in generator (**not** the Layer 1 stimulus) |
+| Pipeline tests (`pipeline_tests/`) | any stack that implements the result schema | any | any | `stimulus.py` for replay; generator truth otherwise |
+
+What this means: nothing here has gone through all five layers end to end (Layer 1 stimulus to Layer 5 RTL). The latest-build results use the V2 82-D policy on the daemon (Layer 3) with the C++ bridge (Layer 4), with Verilator equality shown on a sample. Two open items from the first package are not resolved: the 502/2000 identical scores of static and `avid_r2d2` on the shared trajectory despite committed weight swaps (not investigated; the log is in PR #1 and the script that made it was not kept), and replay with updated weights on a held-out split. The pipeline tests exist so the full stack can be asked the same questions.
