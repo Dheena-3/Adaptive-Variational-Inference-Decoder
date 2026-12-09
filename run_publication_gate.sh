@@ -71,7 +71,7 @@ if [[ "${CLEAN_MODE}" -eq 1 ]]; then
   echo "[Stage 0/13] Cleaning build caches and regenerated result caches..."
   rm -rf software/build_native emulator/verilator/models emulator/verilator/obj_dir \
          emulator/qemu/images research_tests/build_rtl research_tests/results/bin \
-         tests/unit/artifacts
+         tests/unit/artifacts run verification/sachin/roadmap/run
   rm -f research_tests/results/json/scientific_campaign_summary.json \
         research_tests/results/raw/scientific_campaign_trials.jsonl \
         research_tests/results/jsonl/scientific_campaign_trials.jsonl \
@@ -88,6 +88,8 @@ if [[ "${CLEAN_MODE}" -eq 1 ]]; then
         research_tests/results/manifests/confirmatory_seed_manifest.json \
         research_tests/results/tables/power_vs_trajectory_count.csv \
         research_tests/results/reports/AVID_Statistical_Acceptance_Report.md
+  rm -rf V2-logs/logs/sachin_* V2-logs/logs/work_* V2-logs/logs/f10_out \
+         V2-logs/logs/task25_v2_runs.json V2-logs/plots/*.png V2-logs/v2_logs_manifest.json
   if [[ "${SOAK_SECONDS}" -gt 0 ]]; then
     rm -f research_tests/results/json/long_horizon_soak_summary.json \
           research_tests/results/jsonl/long_horizon_soak_segments.jsonl \
@@ -191,6 +193,12 @@ python3 research_tests/09_scientific_experiments/run_publication_protocol.py "${
 
 echo "[Stage 11b/13] Executing Group A/B/C/E/F/BM3/BM4 publication suites & 300-DPI plots..."
 bash research_tests/run_research_tests.sh --rebuild-rtl
+
+echo "[Stage 11c/13] Executing Sachin V2 verification suite & collecting V2-logs (logs + plots)..."
+python3 verification/sachin/roadmap/scripts/run_v2_verification_suite.py \
+    --case all \
+    --out-dir V2-logs \
+    --collect-main-v2
 
 echo "[Stage 12-13/13] Executing modular validation, failure-injection & readiness suites (00..15)..."
 (cd research_tests && python3 -m pytest -q --junitxml=/tmp/avid_stage12_junit.xml \

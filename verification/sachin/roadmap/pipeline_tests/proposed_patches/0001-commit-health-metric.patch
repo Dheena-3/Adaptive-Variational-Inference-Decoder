@@ -1,0 +1,51 @@
+diff --git a/software/src/inference/avid_daemon.cpp b/software/src/inference/avid_daemon.cpp
+index a0b05a6..3f1ee03 100644
+--- a/software/src/inference/avid_daemon.cpp
++++ b/software/src/inference/avid_daemon.cpp
+@@ -1283,6 +1283,7 @@ int main(int argc, char *argv[]) {
+     uint32_t initial_boot_commits = 1u;
+     uint32_t adaptive_epoch_commits = 0u;
+     uint32_t reset_cleared_commits = 0u;
++    uint32_t commit_sched_epochs = 0u;   /* ADDED (Sachin): epochs for which a commit was scheduled (health metric, additive) */
+     uint32_t commit_request_count = 1u;
+     uint32_t commit_ack_count = 0u;
+     const uint32_t active_bank_checksum_boot_before = checksum_q78_pair(last_committed_q78_x, last_committed_q78_z);
+@@ -1827,6 +1828,7 @@ int main(int argc, char *argv[]) {
+             uint64_t commit_cyc_delta = 0ULL;
+             if (should_commit || g_fallback.state == AVID_FSM_SAFE_STATIC_PRIOR) {
+                 std::memcpy(g_pending_q78_x, sel_q78_x, sizeof(g_pending_q78_x));
++                commit_sched_epochs++;
+                 sachin_sched_schedule(&g_scheduler, static_cast<uint64_t>(rounds_attempted), sel_q78_z);
+                 int16_t ready_now_z[9] = {0};
+                 if (sachin_sched_poll(&g_scheduler, static_cast<uint64_t>(rounds_attempted), ready_now_z)) {
+@@ -1945,6 +1947,10 @@ int main(int argc, char *argv[]) {
+ 
+             uint32_t expected_final_epoch = boot_base_epoch + initial_boot_commits + adaptive_epoch_commits - reset_cleared_commits;
+             bool epoch_reconciled = (hw_epoch == expected_final_epoch) && (commit_request_count == commit_ack_count);
++            /* ADDED (Sachin): silent-failure health check. epoch_commit_reconciled stays true when a scheduler never commits (requests == acks == 0).
++             * commit_starved is true when at least ceil(delay/window)+3 epochs were scheduled and no adaptive commit ever landed. */
++            const uint32_t starve_epochs = static_cast<uint32_t>((commit_delay_rounds + window_rounds - 1) / window_rounds) + 3u;
++            const bool commit_starved = (commit_sched_epochs >= starve_epochs) && (adaptive_epoch_commits == 0u);
+ 
+             AvidR2D2MemoryAudit mem = AvidR2D2LSTMController::get_memory_audit(g_r2d2.used_v2_controller());
+             double post_var_mean = 0.0;
+@@ -2036,6 +2042,9 @@ int main(int argc, char *argv[]) {
+                 "  \"reset_cleared_commits\": %u,\n"
+                 "  \"weight_bank_commits\": %u,\n"
+                 "  \"epoch_commit_reconciled\": %s,\n"
++                "  \"commit_scheduled_epochs\": %u,\n"
++                "  \"commit_landed\": %u,\n"
++                "  \"commit_starved\": %s,\n"
+                 "  \"fallback_events\": %d,\n"
+                 "  \"final_nll\": %.6f,\n"
+                 "  \"legacy_marginal_nll\": %.6f,\n"
+@@ -2149,6 +2158,9 @@ int main(int argc, char *argv[]) {
+                 reset_cleared_commits,
+                 (unsigned)hw_epoch,
+                 epoch_reconciled ? "true" : "false",
++                commit_sched_epochs,
++                adaptive_epoch_commits,
++                commit_starved ? "true" : "false",
+                 fallback_events,
+                 last_nll,
+                 last_marginal_nll,
