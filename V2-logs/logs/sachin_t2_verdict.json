@@ -1,0 +1,51 @@
+{
+ "test": "T2",
+ "overall": "PASS",
+ "checks": [
+  [
+   "W=256 D=0 commits normal",
+   "PASS",
+   "commits 38-41 of 43 epochs (need >= 22)"
+  ],
+  [
+   "W=256 D=256 commits normal",
+   "PASS",
+   "commits 37-40 of 43 epochs (need >= 22)"
+  ],
+  [
+   "W=256 D=769 boot-only (documents defect)",
+   "PASS",
+   "commits 1-1, adaptive==static in all seeds: True"
+  ],
+  [
+   "W=256 D=1500 boot-only (documents defect)",
+   "PASS",
+   "commits 1-1, adaptive==static in all seeds: True"
+  ],
+  [
+   "W=256 D=5000 boot-only (documents defect)",
+   "PASS",
+   "commits 1-1, adaptive==static in all seeds: True"
+  ],
+  [
+   "W=1024 D=0 commits normal",
+   "PASS",
+   "commits 11-11 of 10 epochs (need >= 5)"
+  ],
+  [
+   "W=1024 D=1024 commits normal",
+   "PASS",
+   "commits 10-10 of 10 epochs (need >= 5)"
+  ],
+  [
+   "W=1024 D=3073 boot-only (documents defect)",
+   "PASS",
+   "commits 1-1, adaptive==static in all seeds: True"
+  ],
+  [
+   "W=1024 D=5000 boot-only (documents defect)",
+   "PASS",
+   "commits 1-1, adaptive==static in all seeds: True"
+  ]
+ ]
+}

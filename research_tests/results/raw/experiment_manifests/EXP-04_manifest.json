@@ -1,7 +1,7 @@
 {
   "experiment_id": "EXP-04",
-  "run_id": "avid_campaign_20261206T123909Z_c0f4bc5c",
-  "git_commit": "c0f4bc5c9a32ea074ca80c9c782d2404c8c6a670",
+  "run_id": "avid_campaign_20261209T204639Z_28de0edf",
+  "git_commit": "28de0edfb07542a23637f40cc0284988b07c925a",
   "git_branch": "HEAD",
   "working_tree_clean": true,
   "dirty_diff_sha256": null,
@@ -15,7 +15,7 @@
   "scipy_version": "1.17.1",
   "hostname": "cs-198042033213-default",
   "random_seed": 401,
-  "created_at_utc": "2026-12-06T12:39:38.413131+00:00",
+  "created_at_utc": "2026-12-09T20:47:08.926014+00:00",
   "experiment_parameters": {
     "name": "noisy_readout",
     "purpose": "evaluate_readout_robustness",

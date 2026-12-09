@@ -1,0 +1,6 @@
+$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/pipeline_tests/t1_matched_alias_trap.py jobs --seed-base 7000 --n-seeds 25 --out /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_t1/t1.jobs.json
+[exit=0]
+--- STDOUT ---
+
+--- STDERR ---
+

@@ -1,0 +1,7 @@
+$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/pipeline_tests/adapter_daemon.py /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_t3/t3.jobs.json /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_t3/t3.results.jsonl --repo /home/tirthahaque/avid_clean_28de0ed --workers 4
+[exit=0]
+--- STDOUT ---
+160 records written, 0 failed, pipeline_commit 28de0ed
+
+--- STDERR ---
+
