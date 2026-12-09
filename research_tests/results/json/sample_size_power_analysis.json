@@ -1,0 +1,155 @@
+{
+  "sesoi_abs_ler": 0.008,
+  "family_size_m": 6,
+  "alpha_fwer": 0.05,
+  "n_simulations": 10000,
+  "seed": 2026,
+  "development_stats": {
+    "EXP-02": {
+      "n_dev": 32,
+      "mean_reduction": 0.04619598388671875,
+      "sd_reduction": 0.0074183131675205965
+    },
+    "EXP-03_corr_12": {
+      "n_dev": 24,
+      "mean_reduction": 0.07954915364583333,
+      "sd_reduction": 0.01007998269478256
+    },
+    "EXP-04": {
+      "n_dev": 24,
+      "mean_reduction": 0.02764892578125,
+      "sd_reduction": 0.007382457119971032
+    },
+    "EXP-06": {
+      "n_dev": 32,
+      "mean_reduction": 0.098907470703125,
+      "sd_reduction": 0.006908610568451025
+    },
+    "EXP-08": {
+      "n_dev": 24,
+      "mean_reduction": 0.013163248697916666,
+      "sd_reduction": 0.009257186302085989
+    },
+    "EXP-11": {
+      "n_dev": 24,
+      "mean_reduction": 0.039265950520833336,
+      "sd_reduction": 0.0035633272441867275
+    }
+  },
+  "power_curve": [
+    {
+      "n_trajectories": 24,
+      "sesoi_all_endpoints_power": 0.8662,
+      "sesoi_min_endpoint_power": 0.9054,
+      "sesoi_mean_endpoint_power": 0.9754999999999999,
+      "empirical_all_endpoints_power": 1.0,
+      "empirical_min_endpoint_power": 1.0,
+      "per_endpoint_sesoi_power": {
+        "EXP-02": 0.9893,
+        "EXP-03_corr_12": 0.9054,
+        "EXP-04": 0.9891,
+        "EXP-06": 0.9983,
+        "EXP-08": 0.9709,
+        "EXP-11": 1.0
+      }
+    },
+    {
+      "n_trajectories": 32,
+      "sesoi_all_endpoints_power": 0.9534,
+      "sesoi_min_endpoint_power": 0.9631,
+      "sesoi_mean_endpoint_power": 0.99195,
+      "empirical_all_endpoints_power": 1.0,
+      "empirical_min_endpoint_power": 1.0,
+      "per_endpoint_sesoi_power": {
+        "EXP-02": 0.9979,
+        "EXP-03_corr_12": 0.9631,
+        "EXP-04": 0.998,
+        "EXP-06": 0.9998,
+        "EXP-08": 0.9929,
+        "EXP-11": 1.0
+      }
+    },
+    {
+      "n_trajectories": 48,
+      "sesoi_all_endpoints_power": 0.9921,
+      "sesoi_min_endpoint_power": 0.9931,
+      "sesoi_mean_endpoint_power": 0.9986833333333333,
+      "empirical_all_endpoints_power": 1.0,
+      "empirical_min_endpoint_power": 1.0,
+      "per_endpoint_sesoi_power": {
+        "EXP-02": 0.9999,
+        "EXP-03_corr_12": 0.9931,
+        "EXP-04": 1.0,
+        "EXP-06": 0.9999,
+        "EXP-08": 0.9992,
+        "EXP-11": 1.0
+      }
+    },
+    {
+      "n_trajectories": 64,
+      "sesoi_all_endpoints_power": 0.9979,
+      "sesoi_min_endpoint_power": 0.9979,
+      "sesoi_mean_endpoint_power": 0.9996499999999999,
+      "empirical_all_endpoints_power": 1.0,
+      "empirical_min_endpoint_power": 1.0,
+      "per_endpoint_sesoi_power": {
+        "EXP-02": 1.0,
+        "EXP-03_corr_12": 0.9979,
+        "EXP-04": 1.0,
+        "EXP-06": 1.0,
+        "EXP-08": 1.0,
+        "EXP-11": 1.0
+      }
+    },
+    {
+      "n_trajectories": 96,
+      "sesoi_all_endpoints_power": 0.9999,
+      "sesoi_min_endpoint_power": 0.9999,
+      "sesoi_mean_endpoint_power": 0.9999833333333333,
+      "empirical_all_endpoints_power": 1.0,
+      "empirical_min_endpoint_power": 1.0,
+      "per_endpoint_sesoi_power": {
+        "EXP-02": 1.0,
+        "EXP-03_corr_12": 0.9999,
+        "EXP-04": 1.0,
+        "EXP-06": 1.0,
+        "EXP-08": 1.0,
+        "EXP-11": 1.0
+      }
+    },
+    {
+      "n_trajectories": 128,
+      "sesoi_all_endpoints_power": 1.0,
+      "sesoi_min_endpoint_power": 1.0,
+      "sesoi_mean_endpoint_power": 1.0,
+      "empirical_all_endpoints_power": 1.0,
+      "empirical_min_endpoint_power": 1.0,
+      "per_endpoint_sesoi_power": {
+        "EXP-02": 1.0,
+        "EXP-03_corr_12": 1.0,
+        "EXP-04": 1.0,
+        "EXP-06": 1.0,
+        "EXP-08": 1.0,
+        "EXP-11": 1.0
+      }
+    },
+    {
+      "n_trajectories": 160,
+      "sesoi_all_endpoints_power": 1.0,
+      "sesoi_min_endpoint_power": 1.0,
+      "sesoi_mean_endpoint_power": 1.0,
+      "empirical_all_endpoints_power": 1.0,
+      "empirical_min_endpoint_power": 1.0,
+      "per_endpoint_sesoi_power": {
+        "EXP-02": 1.0,
+        "EXP-03_corr_12": 1.0,
+        "EXP-04": 1.0,
+        "EXP-06": 1.0,
+        "EXP-08": 1.0,
+        "EXP-11": 1.0
+      }
+    }
+  ],
+  "min_n_for_90pct_sesoi_min_power": 24,
+  "min_n_for_90pct_empirical_joint_power": 24
+}

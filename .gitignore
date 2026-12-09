@@ -16,12 +16,28 @@ emulator/verilator/models/
 # Generated datasets and temporary binaries
 datasets/*.bin
 datasets/*.npz
+datasets/seven_stage_v1/train/
+datasets/seven_stage_v1/val/
+datasets/seven_stage_v1/test/
 *.tmp
+*.vcd
+!research_tests/results/waveforms/*.vcd
 
-# Operational logs: retain README and committed diagnostic snapshots; ignore transient .out/.err
+# Operational logs: retain README; ignore transient logs
+logs/*.log
 logs/**/*.out
 logs/**/*.err
+tests/unit/artifacts/
 
-# Temporary artifacts
+# Temporary artifacts and legacy root outputs
 artifacts/temporary/
+.Rhistory
+avid_lean.zip
+tests.zip
+AVID_Integrated_Project_Plan_*.pdf
+/results/
+.pytest_cache/
+research_tests/build_rtl/
+research_tests/results/bin/
 firmware/build_layer5/
+

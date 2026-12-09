@@ -1,0 +1,288 @@
+[Stage 6a/13] Building QEMU guest & controller daemons (ARM Cortex-A9 + ARM64 enforced)...
+[QEMU Build] Building native x86_64 AVID guest twin...
+[QEMU Build] Cross-compiling AVID daemon for Zynq-7020 ARM Cortex-A9 (arm-linux-gnueabihf)...
+[QEMU Build] Built Zynq-7020 ARM Cortex-A9 ELF: /home/tirthahaque/avid_s1_s8_clean/emulator/qemu/images/avid_daemon_cortex_a9
+[QEMU Build] Cross-compiling AVID daemon for Kria K26 ARM64 Cortex-A53 (aarch64-linux-gnu)...
+[QEMU Build] Built Kria K26 ARM64 Cortex-A53 ELF: /home/tirthahaque/avid_s1_s8_clean/emulator/qemu/images/avid_daemon_aarch64
+[avid_daemon] self-test PASS (isa=arm_cortex_a9 ptr_bits=32 le=1 final_cycle=68)
+[avid_daemon] self-test PASS (isa=aarch64 ptr_bits=64 le=1 final_cycle=68)
+[Stage 6b/13] Executing full simulation/tests/ + tests/ regression suite (zero skips allowed)...
+........................................................................ [ 17%]
+........................................................................ [ 35%]
+........................................................................ [ 52%]
+.............................................
+=== gap by syndrome: uniform (oracle weights) ===
+LER 5.742%   Bayes optimum 5.708%   gap 0.034 points
+ synd      P(s)  MAP  dec  valid       fail        min     excess
+0x09   0.000722    0    1   True   0.000531   0.000190   0.000341
+syndromes where the decoder's class differs from MAP: ['0x7', '0x9', '0xd', '0xe']
+syndromes where the correction does not match the syndrome: []
+.
+=== gap by syndrome: Z3 burst (oracle weights) ===
+LER 5.985%   Bayes optimum 5.708%   gap 0.277 points
+ synd      P(s)  MAP  dec  valid       fail        min     excess
+0x0e   0.002397    1    0   True   0.001797   0.000600   0.001198
+0x02   0.032554    1    0   True   0.016587   0.015967   0.000620
+0x08   0.017140    1    0   True   0.008874   0.008266   0.000608
+0x09   0.000710    0    1   True   0.000513   0.000197   0.000317
+0x0b   0.000551    1    0   True   0.000291   0.000260   0.000030
+syndromes where the decoder's class differs from MAP: ['0x2', '0x8', '0x9', '0xb', '0xe']
+syndromes where the correction does not match the syndrome: []
+.
+=== gap by syndrome: Z4Z5 burst (oracle weights) ===
+LER 5.862%   Bayes optimum 5.708%   gap 0.154 points
+ synd      P(s)  MAP  dec  valid       fail        min     excess
+0x01   0.017729    0    1   True   0.009463   0.008266   0.001198
+0x09   0.000710    0    1   True   0.000513   0.000197   0.000317
+0x0d   0.000569    0    1   True   0.000297   0.000272   0.000024
+syndromes where the decoder's class differs from MAP: ['0x1', '0x9', '0xd']
+syndromes where the correction does not match the syndrome: []
+.......
+
+Burst-strength sweep, LER (%), real RTL osd_mode=1 K=3  ->  /home/tirthahaque/avid_s1_s8_clean/tests/unit/artifacts/burst_strength_sweep.png
+
+Z3 burst
+p_burst                 0.01    0.02    0.04    0.06    0.08    0.12    0.16    0.20
+static                  5.74    5.78    5.85    5.92    5.99    6.12    6.26    6.40
+oracle                  5.74    5.78    5.85    5.92    5.99    6.12    6.26    6.40
+16-bin (AVID)           5.74    5.78    5.85    5.92   11.88   15.49   19.03   22.58
+32-bin (proposed)       5.74    5.78    5.85    5.92    5.99    6.12    6.13    6.40
+optimum                 5.71    5.71    5.71    5.71    5.71    5.71    5.71    5.71
+
+Z4Z5 burst
+p_burst                 0.01    0.02    0.04    0.06    0.08    0.12    0.16    0.20
+static                  5.74    6.61    8.35   10.08   11.82   15.30   18.77   22.24
+oracle                  5.74    6.61    5.82    5.83    5.86    5.93    6.00    6.07
+16-bin (AVID)           5.74    6.61    8.35   10.08    5.92    5.93    6.00    6.07
+32-bin (proposed)       5.74    6.61    8.35    5.87    5.86    5.93    6.00    6.07
+optimum                 5.71    5.71    5.71    5.71    5.71    5.71    5.71    5.71
+
+.......
+
+Burst-location sweep, extra LER over optimum (pp), p=0.08  ->  /home/tirthahaque/avid_s1_s8_clean/tests/unit/artifacts/burst_location_sweep.png
+burst     syn              static       16-bin (AVID)   32-bin (proposed)   top syndrome (share) of the worst decoder
+Z0        0x1                0.22                6.18                0.22   0x1 (95%)
+Z1        0x3                0.15                0.15                0.15   -
+Z2        0x2                0.28                6.18                0.28   0x2 (96%)
+Z3        0x4                0.28                6.18                0.28   0x4 (96%)
+Z4        0x6                0.03                0.03                0.03   -
+Z5        0x2                0.28                6.18                0.28   0x2 (96%)
+Z6        0x4                0.28                6.18                0.28   0x4 (96%)
+Z7        0xc                0.15                0.15                0.15   -
+Z8        0x8                0.22                6.18                0.22   0x8 (95%)
+Z0Z1      0x2                6.11                0.21                0.21   0x2 (96%)
+Z1Z2      0x1                6.17                0.21                0.21   0x1 (96%)
+Z3Z4      0x2                6.11                0.21                0.21   0x2 (96%)
+Z4Z5      0x4                6.11                0.21                0.15   0x4 (96%)
+Z6Z7      0x8                6.17                0.21                0.21   0x8 (96%)
+Z7Z8      0x4                6.11                0.21                0.15   0x4 (96%)
+Z0Z3      0x5                0.09                0.09                0.09   -
+Z3Z6      0x0                0.03                0.03                0.03   -
+Z1Z4      0x5                0.09                0.09                0.09   -
+Z4Z7      0xa                0.09                0.09                0.09   -
+Z2Z5      0x0                0.03                0.03                0.03   -
+Z5Z8      0xa                0.09                0.09                0.09   -
+
+........... [ 70%]
+..............................
+=== G3 held-out aliases: 10 bursts, N in [0, 64, 256, 512], 30 repeats, W=4096, lambda=0.5 (frozen) ===
+    Z0  0x1  right  5.93  wrong 11.89  penalty  5.96 | N=0:  5.93 (0% wrong)  N=64:  5.93 (0% wrong)  N=256:  5.93 (0% wrong)  N=512:  5.93 (0% wrong) | HELPS
+    Z2  0x2  right  5.99  wrong 11.88  penalty  5.90 | N=0:  5.99 (0% wrong)  N=64:  5.99 (0% wrong)  N=256:  5.99 (0% wrong)  N=512:  5.99 (0% wrong) | HELPS
+    Z5  0x2  right  5.99  wrong 11.88  penalty  5.90 | N=0:  5.99 (0% wrong)  N=64:  5.99 (0% wrong)  N=256:  5.99 (0% wrong)  N=512:  5.99 (0% wrong) | HELPS
+    Z6  0x4  right  5.99  wrong 11.94  penalty  5.96 | N=0:  5.99 (0% wrong)  N=64:  6.38 (7% wrong)  N=256:  5.99 (0% wrong)  N=512:  5.99 (0% wrong) | HELPS
+    Z8  0x8  right  5.93  wrong 11.89  penalty  5.96 | N=0:  5.93 (0% wrong)  N=64:  6.32 (7% wrong)  N=256:  5.93 (0% wrong)  N=512:  5.93 (0% wrong) | HELPS
+  Z0Z1  0x2  right  5.92  wrong 11.82  penalty  5.90 | N=0: 11.82 (100% wrong)  N=64:  7.50 (27% wrong)  N=256:  6.51 (10% wrong)  N=512:  6.51 (10% wrong) | HELPS
+  Z1Z2  0x1  right  5.92  wrong 11.88  penalty  5.96 | N=0: 11.88 (100% wrong)  N=64:  5.92 (0% wrong)  N=256:  5.92 (0% wrong)  N=512:  5.92 (0% wrong) | HELPS
+  Z3Z4  0x2  right  5.92  wrong 11.82  penalty  5.90 | N=0: 11.82 (100% wrong)  N=64:  7.30 (23% wrong)  N=256:  6.31 (7% wrong)  N=512:  5.92 (0% wrong) | HELPS
+  Z6Z7  0x8  right  5.92  wrong 11.88  penalty  5.96 | N=0: 11.88 (100% wrong)  N=64:  6.12 (3% wrong)  N=256:  5.92 (0% wrong)  N=512:  5.92 (0% wrong) | HELPS
+  Z7Z8  0x4  right  5.92  wrong 11.82  penalty  5.90 | N=0: 11.82 (100% wrong)  N=64:  7.65 (30% wrong)  N=256:  6.27 (7% wrong)  N=512:  5.88 (0% wrong) | HELPS
+
+G3 verdict: PASS   helps on 10 of 10 held-out bursts with an alias penalty (10 held out; rule: >= 80%) [151s]
+.
+Z0Z1: right 5.92%  wrong 11.82%  threshold 8.87%  repeats 30  N [256, 512]
+  N=256: wrong repeats [3, 15, 20]
+  N=512: wrong repeats [4, 10, 27]
+  wrong at EVERY N in [256, 512]: []  -> no persistent repeats
+  N=256 repeat 3: LER 11.82%, class differs from the right decision at syndromes ['0x2']
+      0x2: labeled counts class0=6 class1=14 | window 355 vs expected 372.5 (z = -0.95)
+      fitted weights [403, 403, 826, 404, 404, 792, 939, 885, 854]  right weights [303, 303, 895, 822, 765, 822, 895, 822, 895]
+  N=256 repeat 15: LER 11.82%, class differs from the right decision at syndromes ['0x2']
+      0x2: labeled counts class0=7 class1=18 | window 375 vs expected 372.5 (z = +0.14)
+      fitted weights [398, 398, 827, 398, 398, 775, 933, 850, 894]  right weights [303, 303, 895, 822, 765, 822, 895, 822, 895]
+  N=256 repeat 20: LER 11.82%, class differs from the right decision at syndromes ['0x2']
+      0x2: labeled counts class0=9 class1=23 | window 361 vs expected 372.5 (z = -0.63)
+      fitted weights [392, 392, 882, 391, 391, 772, 850, 769, 892]  right weights [303, 303, 895, 822, 765, 822, 895, 822, 895]
+  N=512 repeat 4: LER 11.82%, class differs from the right decision at syndromes ['0x2']
+      0x2: labeled counts class0=14 class1=41 | window 351 vs expected 372.5 (z = -1.17)
+      fitted weights [391, 391, 842, 391, 391, 754, 963, 786, 843]  right weights [303, 303, 895, 822, 765, 822, 895, 822, 895]
+  N=512 repeat 10: LER 11.82%, class differs from the right decision at syndromes ['0x2']
+      0x2: labeled counts class0=18 class1=35 | window 382 vs expected 372.5 (z = +0.52)
+      fitted weights [395, 395, 798, 395, 395, 766, 894, 824, 932]  right weights [303, 303, 895, 822, 765, 822, 895, 822, 895]
+  N=512 repeat 27: LER 11.82%, class differs from the right decision at syndromes ['0x2']
+      0x2: labeled counts class0=13 class1=34 | window 383 vs expected 372.5 (z = +0.57)
+      fitted weights [390, 390, 831, 389, 389, 768, 944, 799, 865]  right weights [303, 303, 895, 822, 765, 822, 895, 822, 895]
+  window z-score at 0x2 over all 30 repeats: mean -0.13, sd 0.85; persistent-wrong repeats: []
+...
+=== label budget, Z3 burst (p=0.08), W=4096, 20 repeats, 7s ===
+optimum 5.71%   right weights 5.99%   wrong alias 11.94%   threshold 8.96%
+repo 16-bin fit on same windows: mean 11.92%
+     N  mean LER   +-95%  wrong alias  overhead   cost us
+     0      5.99    0.00          0%      0.0%   pending
+    64      5.99    0.00          0%      1.5%   pending
+   256      5.98    0.01          0%      5.9%   pending
+.
+=== label budget, Z4Z5 burst (p=0.08), W=4096, 20 repeats, 7s ===
+optimum 5.71%   right weights 5.86%   wrong alias 11.82%   threshold 8.84%
+repo 16-bin fit on same windows: mean 5.90%
+     N  mean LER   +-95%  wrong alias  overhead   cost us
+     0     11.82    0.00        100%      0.0%   pending
+    64      7.66    1.22         30%      1.5%   pending
+   256      6.47    0.80         10%      5.9%   pending
+.
+=== label budget vs burst strength: ['Z3', 'Z4Z5'], p in [0.04, 0.06, 0.08, 0.12, 0.16, 0.2], N in [0, 64, 256, 512, 1024], 30 repeats, lambda=0.5 ===
+   Z3 p=0.04 opt  5.71 right  5.85 wrong  8.37 | N=0:  5.85 (0%) N=64:  5.85 (0%) N=256:  5.85 (0%) N=512:  5.85 (0%) N=1024:  5.85 (0%) | repo16  5.85
+   Z3 p=0.06 opt  5.71 right  5.92 wrong 10.17 | N=0:  5.92 (0%) N=64:  5.91 (0%) N=256:  5.92 (0%) N=512:  5.92 (0%) N=1024:  5.92 (0%) | repo16  6.90
+   Z3 p=0.08 opt  5.71 right  5.99 wrong 11.94 | N=0:  5.99 (0%) N=64:  5.99 (0%) N=256:  5.99 (0%) N=512:  5.99 (0%) N=1024:  5.99 (0%) | repo16 11.31
+   Z3 p=0.12 opt  5.71 right  6.12 wrong 15.49 | N=0:  6.12 (0%) N=64:  6.12 (0%) N=256:  6.12 (0%) N=512:  6.12 (0%) N=1024:  6.12 (0%) | repo16 15.49
+   Z3 p=0.16 opt  5.71 right  6.26 wrong 19.03 | N=0:  6.26 (0%) N=64:  6.26 (0%) N=256:  6.27 (0%) N=512:  6.25 (0%) N=1024:  6.16 (0%) | repo16 19.03
+   Z3 p=0.20 opt  5.71 right  6.40 wrong 22.58 | N=0:  6.40 (0%) N=64:  6.41 (0%) N=256:  6.36 (0%) N=512:  6.24 (0%) N=1024:  6.29 (0%) | repo16 22.58
+ Z4Z5 p=0.04 opt  5.71 right  5.82 wrong  8.35 | N=0:  8.35 (100%) N=64:  8.26 (97%) N=256:  8.09 (90%) N=512:  8.26 (97%) N=1024:  8.35 (100%) | repo16  8.35
+ Z4Z5 p=0.06 opt  5.71 right  5.83 wrong 10.08 | N=0: 10.08 (100%) N=64:  7.68 (43%) N=256:  7.97 (50%) N=512:  8.11 (53%) N=1024:  7.12 (30%) | repo16  9.24
+ Z4Z5 p=0.08 opt  5.71 right  5.86 wrong 11.82 | N=0: 11.82 (100%) N=64:  7.05 (20%) N=256:  6.87 (17%) N=512:  6.27 (7%) N=1024:  5.87 (0%) | repo16  6.10
+ Z4Z5 p=0.12 opt  5.71 right  5.93 wrong 15.30 | N=0: 15.30 (100%) N=64:  6.25 (3%) N=256:  5.93 (0%) N=512:  5.93 (0%) N=1024:  5.93 (0%) | repo16  5.93
+ Z4Z5 p=0.16 opt  5.71 right  6.00 wrong 18.77 | N=0: 18.77 (100%) N=64:  6.41 (3%) N=256:  7.27 (10%) N=512:  5.98 (0%) N=1024:  6.00 (0%) | repo16  6.00
+ Z4Z5 p=0.20 opt  5.71 right  6.07 wrong 22.24 | N=0: 22.24 (100%) N=64:  6.61 (3%) N=256:  6.07 (0%) N=512:  6.07 (0%) N=1024:  6.07 (0%) | repo16  6.07
+
+smallest N with wrong-alias fraction <= 10% (per burst and strength):
+     Z3 p=0.04: 0
+     Z3 p=0.06: 0
+     Z3 p=0.08: 0
+     Z3 p=0.12: 0
+     Z3 p=0.16: 0
+     Z3 p=0.20: 0
+   Z4Z5 p=0.04: >1024
+   Z4Z5 p=0.06: >1024
+   Z4Z5 p=0.08: 512
+   Z4Z5 p=0.12: 64
+   Z4Z5 p=0.16: 64
+   Z4Z5 p=0.20: 64
+[219s]  -> /home/tirthahaque/avid_s1_s8_clean/tests/unit/artifacts/label_budget_strength.csv
+.................................... [ 87%]
+.....
+=== OSD-0 table floor: uniform ===
+Bayes optimum 5.708%   best any selection inside the table 5.742%
+  0x9: only class 1 offered, class 0 is likelier (74%); excess 0.0341 pts
+.
+=== OSD-0 table floor: Z3 burst ===
+Bayes optimum 5.708%   best any selection inside the table 5.859%
+  0x9: only class 1 offered, class 0 is likelier (72%); excess 0.0317 pts
+  0xE: only class 0 offered, class 1 is likelier (75%); excess 0.1198 pts
+.
+=== OSD-0 table floor: Z4Z5 burst ===
+Bayes optimum 5.708%   best any selection inside the table 5.740%
+  0x9: only class 1 offered, class 0 is likelier (72%); excess 0.0317 pts
+..........
+=== label readout noise, Z4Z5 burst, 30 repeats, 171s ===
+optimum 5.71%   right weights 5.86%   wrong alias 11.82%   threshold 8.84%
+    q     N |        naive LER  wrong |        aware LER  wrong
+ 0.00    64 |    7.85 +- 1.02    33% |    7.85 +- 1.02    33%
+ 0.00   256 |    6.67 +- 0.74    13% |    6.67 +- 0.74    13%
+ 0.00   512 |    6.27 +- 0.54     7% |    6.27 +- 0.54     7%
+ 0.00  1024 |    6.07 +- 0.39     3% |    6.07 +- 0.39     3%
+ 0.01    64 |    8.64 +- 1.08    47% |    7.85 +- 1.02    33%
+ 0.01   256 |    7.67 +- 0.99    30% |    6.87 +- 0.80    17%
+ 0.01   512 |    7.08 +- 0.86    20% |    6.27 +- 0.54     7%
+ 0.01  1024 |    6.28 +- 0.54     7% |    6.07 +- 0.39     3%
+ 0.03    64 |   10.04 +- 0.99    70% |    8.06 +- 1.04    37%
+ 0.03   256 |    8.86 +- 1.08    50% |    6.28 +- 0.54     7%
+ 0.03   512 |    8.86 +- 1.08    50% |    6.27 +- 0.54     7%
+ 0.03  1024 |    8.08 +- 1.04    37% |    6.07 +- 0.39     3%
+ 0.05    64 |   10.43 +- 0.91    77% |    8.25 +- 1.06    40%
+ 0.05   256 |   10.45 +- 0.91    77% |    6.87 +- 0.81    17%
+ 0.05   512 |   10.64 +- 0.86    80% |    6.87 +- 0.81    17%
+ 0.05  1024 |   10.64 +- 0.86    80% |    6.27 +- 0.54     7%
+ 0.10    64 |   10.64 +- 0.86    80% |    7.86 +- 1.02    33%
+ 0.10   256 |   11.43 +- 0.54    93% |    7.66 +- 0.99    30%
+ 0.10   512 |   11.82 +- 0.00   100% |    6.86 +- 0.81    17%
+ 0.10  1024 |   11.82 +- 0.00   100% |    6.28 +- 0.54     7%
+ 0.50    64 |   11.82 +- 0.00   100% |   11.82 +- 0.00   100%
+ 0.50   256 |   11.82 +- 0.00   100% |   11.82 +- 0.00   100%
+ 0.50   512 |   11.82 +- 0.00   100% |   11.82 +- 0.00   100%
+ 0.50  1024 |   11.82 +- 0.00   100% |   11.82 +- 0.00   100%
+......................
+
+Exact LER (%), real RTL, osd_mode=1, K=3
+truth                     static   oracle Z4Z5     oracle Z3    L-BFGS fit    L-BFGS + l Bayes optimum
+S1 (uniform)                5.74          5.74          5.74          5.74          5.74          5.71
+S2 (Z4Z5 burst)            11.82          5.86         11.82          5.92          5.86          5.71
+S3 (Z3 burst)               5.99         11.94          5.99         11.88          5.99          5.71
+
+.......
+
+labeled fit vs oracle weights (RTL, exact LER %)
+S1 (uniform)       labeled   5.74   oracle   5.74
+S2 (Z4Z5 burst)    labeled   5.86   oracle   5.86
+S3 (Z3 burst)      labeled   5.99   oracle   5.99
+.
+=== weight search: uniform (p=0.08), K=3, osd_mode=1, 1501 RTL evaluations, 1s ===
+oracle weights LER 5.742%   best found 5.742%   Bayes optimum 5.708%
+best weights (Q7.8): [895, 822, 895, 822, 765, 822, 895, 822, 895]   oracle weights: [895, 822, 895, 822, 765, 822, 895, 822, 895]
+distinct decision tables reached: 268
+syndromes where the best table still differs from MAP: ['0x7', '0x9', '0xd', '0xe']
+syndromes where NO visited table ever chose the MAP class: ['0x9', '0xe']
+most MAP-like table reached: LER 5.742%
+.
+=== weight search: Z3 burst (p=0.08), K=3, osd_mode=1, 1501 RTL evaluations, 1s ===
+oracle weights LER 5.985%   best found 5.859%   Bayes optimum 5.708%
+best weights (Q7.8): [1601, 506, 1875, 1607, 223, 1869, 407, 702, 2083]   oracle weights: [895, 822, 895, 549, 765, 822, 895, 822, 895]
+distinct decision tables reached: 271
+syndromes where the best table still differs from MAP: ['0x9', '0xe']
+syndromes where NO visited table ever chose the MAP class: ['0x9', '0xe']
+most MAP-like table reached: LER 5.859%
+.
+=== weight search: Z4Z5 burst (p=0.08), K=3, osd_mode=1, 1501 RTL evaluations, 1s ===
+oracle weights LER 5.862%   best found 5.740%   Bayes optimum 5.708%
+best weights (Q7.8): [1361, 167, 831, 1912, 638, 161, 860, 818, 527]   oracle weights: [895, 822, 895, 822, 303, 303, 895, 822, 895]
+distinct decision tables reached: 266
+syndromes where the best table still differs from MAP: ['0x9']
+syndromes where NO visited table ever chose the MAP class: ['0x9']
+most MAP-like table reached: LER 5.740%
+.
+=== syndrome 0x09, uniform noise (p=0.01 everywhere) ===
+class 0 total 0.000531   class 1 total 0.000190   (P(s) = 0.000722)
+  pattern (qubits)  class          P  share of class
+         [1, 4, 7]      0   0.000170           32.1%
+         [0, 3, 7]      0   0.000088           16.5%
+         [1, 5, 8]      0   0.000088           16.5%
+            [0, 8]      1   0.000086           45.3%
+         [0, 6, 7]      0   0.000086           16.2%
+         [1, 2, 8]      0   0.000086           16.2%
+most likely single pattern is in class 0; most likely class is 0  -> not degeneracy
+.                      [100%]
+411 passed in 823.43s (0:13:43)
+[Stage 6b PASS] Executed 411 tests with 0 skipped across simulation/tests/ and tests/
+
+=== Z4Z5 burst: calibration cost, W = 4096 rounds = 4096 us ===
+    N   LER %  +-95% wrong alias | lower bound (T = round | ASSUMED (T = round + 1 | pessimistic (T = round
+    0   11.82   0.00        100% |            0 us   0.0% |            0 us   0.0% |            0 us   0.0%
+   64    7.66   1.22         30% |           64 us   1.5% |          128 us   3.0% |          192 us   4.5%
+  256    6.47   0.80         10% |          256 us   5.9% |          512 us  11.1% |          768 us  15.8%
+-> tests/unit/artifacts/label_budget_cost_assumed_Z4Z5.csv
+
+=== Z3 burst: calibration cost, W = 4096 rounds = 4096 us ===
+    N   LER %  +-95% wrong alias | lower bound (T = round | ASSUMED (T = round + 1 | pessimistic (T = round
+    0    5.99   0.00          0% |            0 us   0.0% |            0 us   0.0% |            0 us   0.0%
+   64    5.99   0.00          0% |           64 us   1.5% |          128 us   3.0% |          192 us   4.5%
+  256    5.98   0.01          0% |          256 us   5.9% |          512 us  11.1% |          768 us  15.8%
+-> tests/unit/artifacts/label_budget_cost_assumed_Z3.csv
+
+ASSUMPTION to state: t_extra = 1 us (prep + readout per labeled shot), to be confirmed; t_round = 1 us from Tirtha.
+/home/tirthahaque/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+wrote: ['fig_alias_mirror.png', 'fig_alias_vs_time.png', 'fig_decoder_reachability.png', 'fig_gap_decomposition.png', 'fig_heldout_aliases.png', 'fig_label_budget.png', 'fig_label_noise.png', 'numbers.md']
+/home/tirthahaque/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+wrote fig_heldout_aliases.png
+wrote fig_alias_mirror.png
+wrote fig_gap_decomposition.png
+wrote fig_decoder_reachability.png

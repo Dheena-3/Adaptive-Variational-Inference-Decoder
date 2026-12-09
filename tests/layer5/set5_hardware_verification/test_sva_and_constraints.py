@@ -511,7 +511,7 @@ def main() -> int:
                 (repo / "tests" / "layer5" / "acceptance" / "expected_invariants.yaml").read_text(encoding="utf-8")
             )
             disc = inv.get("fidelity_disclaimers", {})
-            trace_md_path = repo / "LAYER5_IMPLEMENTATION_TO_TEST_TRACEABILITY.md"
+            trace_md_path = repo / "docs" / "traceability" / "LAYER5_IMPLEMENTATION_TO_TEST_TRACEABILITY.md"
             trace_txt = trace_md_path.read_text(encoding="utf-8") if trace_md_path.exists() else ""
             ok = (
                 "Verilator 5.048" in disc.get("rtl_simulation_scope", "")

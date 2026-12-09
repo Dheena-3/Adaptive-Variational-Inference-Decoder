@@ -1,5 +1,5 @@
 schema_version: 1.0.0
-source_document: LAYER3_IMPLEMENTATION_TO_TEST_TRACEABILITY.md
+source_document: docs/traceability/LAYER3_IMPLEMENTATION_TO_TEST_TRACEABILITY.md
 source_document_sha256: ead2fe2283bee579139df7fd92bfa0629dacaadbf971b5b565a2ca93f3d1b4c0
 total_ids: 243
 traceability:

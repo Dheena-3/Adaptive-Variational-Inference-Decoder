@@ -1,0 +1,148 @@
+version: 3
+experiments:
+  EXP-01:
+    name: stationary_control
+    purpose: detect_spurious_adaptation
+    noise_family: stationary
+    correlation_strength: 0.004
+    readout_flip_prob: 0.001
+    num_rounds: 2048
+    epoch_size: 256
+    num_trajectories: 24
+    seed_start: 101
+    calibration_shots_c2: 256
+    arms: [C0_static, C1_adaptive_v2, C2_calibrated_v2]
+    primary_metric: logical_error_rate
+
+  EXP-02:
+    name: gradual_hot_pair_drift
+    purpose: evaluate_adaptation_under_drift
+    noise_family: gradual_drift
+    correlation_strength: 0.16
+    readout_flip_prob: 0.002
+    num_rounds: 4096
+    epoch_size: 256
+    num_trajectories: 32
+    seed_start: 201
+    calibration_shots_c2: 256
+    arms: [C0_static, C1_adaptive_v2, C2_calibrated_v2]
+    primary_metric: logical_error_rate
+
+  EXP-03:
+    name: spatial_correlation
+    purpose: evaluate_correlated_noise
+    noise_family: hot_pair
+    correlation_strengths: [0.04, 0.08, 0.12, 0.16]
+    readout_flip_prob: 0.002
+    num_rounds: 2048
+    epoch_size: 256
+    num_trajectories: 24
+    seed_start: 301
+    calibration_shots_c2: 256
+    arms: [C0_static, C1_adaptive_v2, C2_calibrated_v2]
+    primary_metric: logical_error_rate
+
+  EXP-04:
+    name: noisy_readout
+    purpose: evaluate_readout_robustness
+    noise_family: noisy_readout
+    correlation_strength: 0.12
+    readout_flip_prob: 0.015
+    num_rounds: 2048
+    epoch_size: 256
+    num_trajectories: 24
+    seed_start: 401
+    calibration_shots_c2: 256
+    arms: [C0_static, C1_adaptive_v2, C2_calibrated_v2]
+    primary_metric: logical_error_rate
+
+  EXP-05:
+    name: calibration_budget
+    purpose: evaluate_budget_sensitivity
+    noise_family: hot_pair
+    correlation_strength: 0.14
+    readout_flip_prob: 0.002
+    budgets: [0, 64, 128, 256, 512, 1024]
+    num_rounds: 2048
+    epoch_size: 256
+    num_trajectories: 24
+    seed_start: 501
+    arms: [C0_static, C1_adaptive_v2, C2_calibrated_v2]
+    primary_metric: logical_error_rate
+
+  EXP-06:
+    name: component_ablation
+    purpose: measure_component_contribution
+    noise_family: hot_pair
+    correlation_strength: 0.14
+    readout_flip_prob: 0.002
+    num_rounds: 2048
+    epoch_size: 256
+    num_trajectories: 32
+    seed_start: 601
+    calibration_shots_c2: 256
+    arms: [C0_static, A1_v1_isotropic, C1_adaptive_v2, C2_calibrated_v2, A4_oracle]
+    primary_metric: logical_error_rate
+
+  EXP-07:
+    name: live_bridge_stress
+    purpose: verify_nonblocking_fast_path_and_commit_safety
+    num_rounds: 4096
+    calibration_shots: 256
+    metrics: [fast_path_latency, commit_latency, reconciliation, dropped_events]
+
+  EXP-08:
+    name: abrupt_switch_and_staleness
+    purpose: verify_rejection_of_invalid_or_stale_updates
+    noise_family: abrupt_switch
+    correlation_strength: 0.16
+    readout_flip_prob: 0.002
+    num_rounds: 2048
+    epoch_size: 256
+    num_trajectories: 24
+    seed_start: 801
+    calibration_shots_c2: 256
+    arms: [C0_static, C1_adaptive_v2, C2_calibrated_v2]
+    primary_metric: logical_error_rate
+
+  EXP-09:
+    name: hot_single_adverse_control
+    purpose: verify_no_false_pair_collapse_on_single_qubit_hotspot
+    noise_family: hot_single
+    correlation_strength: 0.08
+    readout_flip_prob: 0.002
+    num_rounds: 2048
+    epoch_size: 256
+    num_trajectories: 24
+    seed_start: 901
+    calibration_shots_c2: 256
+    arms: [C0_static, C1_adaptive_v2, C2_calibrated_v2]
+    primary_metric: logical_error_rate
+
+  EXP-10:
+    name: short_burst_detection_lag
+    purpose: measure_unavoidable_detection_delay_under_short_burst
+    noise_family: abrupt_switch
+    correlation_strength: 0.14
+    readout_flip_prob: 0.002
+    num_rounds: 512
+    epoch_size: 256
+    num_trajectories: 24
+    seed_start: 1101
+    calibration_shots_c2: 256
+    arms: [C0_static, C1_adaptive_v2, C2_calibrated_v2]
+    primary_metric: logical_error_rate
+
+  EXP-11:
+    name: long_duration_periodic_stability
+    purpose: verify_bounded_commits_and_no_drift_over_repeated_regime_changes
+    noise_family: periodic_drift
+    correlation_strength: 0.14
+    readout_flip_prob: 0.002
+    num_rounds: 16384
+    epoch_size: 256
+    num_trajectories: 24
+    seed_start: 1201
+    calibration_shots_c2: 256
+    arms: [C0_static, C1_adaptive_v2, C2_calibrated_v2]
+    primary_metric: logical_error_rate
