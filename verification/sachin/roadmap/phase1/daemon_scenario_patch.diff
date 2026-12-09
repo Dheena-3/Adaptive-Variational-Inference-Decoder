@@ -1,4 +1,4 @@
---- /home/claude/teraformer09/adaptive-variational-inference-decoder/software/src/inference/avid_daemon.cpp	2026-11-17 05:55:03.470978091 +0000
+--- sw_orig/software/src/inference/avid_daemon.cpp	2026-11-17 05:55:03.470978091 +0000
 +++ sw_patched/software/src/inference/avid_daemon.cpp	2026-11-17 07:25:18.499067472 +0000
 @@ -167,6 +167,11 @@
          true_theta_z(4) = 0.055;

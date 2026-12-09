@@ -1,6 +1,6 @@
-import json,gzip,collections,sys
-R="/Users/sachin/Downloads/QEC2/avid-3e75ef7/verification/sachin/roadmap/data"
-S="/private/tmp/claude-501/s/130036260143/scratchpad/rerun"
+import json,gzip,collections,sys,os
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","data")
+S=os.environ.get("RERUN_DIR","rerun")     # directory holding head.jsonl (output of run_matrix.py on the upstream head)
 def load(p,op):
     return [json.loads(l) for l in op(p,"rt") if l.strip()]
 old={}

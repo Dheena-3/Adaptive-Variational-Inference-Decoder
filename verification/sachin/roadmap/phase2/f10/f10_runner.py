@@ -31,8 +31,8 @@ import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
-# All workspace paths derive from AVID_LAYERS_ROOT (the directory holding layer1..layer5); the default is the original machine's workspace.
-VAL_ROOT = Path(os.environ.get("AVID_LAYERS_ROOT", "/home/claude/v2ws")).resolve()
+# All workspace paths derive from AVID_LAYERS_ROOT (the directory holding layer1..layer5); the default is ./v2ws.
+VAL_ROOT = Path(os.environ.get("AVID_LAYERS_ROOT", "./v2ws")).resolve()
 THIS_DIR = VAL_ROOT / "layer5" / "research_tests" / "suites"
 RESEARCH_ROOT = THIS_DIR.parent
 
