@@ -548,6 +548,7 @@ def run_f10(BASE, N, out_dir):
         circs_10 = []
         sch_s, sch_m, sch_a, sch_o = [], [], [], []
         obs_10_list: List[np.ndarray] = []
+        py_av_steps: List[Tuple[int, int, float, np.ndarray]] = []
 
         for ep, fam in enumerate(f10_regimes):
             phys = sample_physical_noise_trajectory(fam, ep_seed + ep * 31, num_epochs=3)
@@ -588,6 +589,14 @@ def run_f10(BASE, N, out_dir):
             h_a, c_a = st_av["h_next"], st_av["c_next"]
             act_av = int(st_av["action_id"])
             sp_av = ACTION_DEFINITIONS[act_av]
+            py_av_steps.append(
+                (
+                    act_av,
+                    int(sp_av["bp_iterations"]),
+                    float(sp_av["pair_weight_scale"]),
+                    np.asarray(st_av["qubit_gains"], dtype=np.float64),
+                )
+            )
             recal_a = bool(sp_av["recalibrate"])
             est_10.configure_from_action(float(sp_av["temporal_beta"]), recalibrate=recal_a)
             obs_b_10.record_action_update(config_changed=(prev_a != act_av))
@@ -635,9 +644,27 @@ def run_f10(BASE, N, out_dir):
                           "k_iter": k_orac, "osd_mode": 1, "wx": STATIC_W, "wz": list(w_orac),
                           "sx": circ_next["sx"], "sz": circ_next["sz"]})
 
-        if seed_i == 0:
-            cpp_chk = _run_cpp_r2d2_episode(l2_bin, ckpt_path, obs_10_list, work_dir)
-            assert len(cpp_chk) == 10
+        cpp_chk = _run_cpp_r2d2_episode(l2_bin, ckpt_path, obs_10_list, work_dir)
+        if len(cpp_chk) != len(py_av_steps):
+            raise AssertionError(
+                f"seed {seed_i}: C++ episode length {len(cpp_chk)} != Python {len(py_av_steps)}"
+            )
+        for ep_idx, (c_step, py_step) in enumerate(zip(cpp_chk, py_av_steps)):
+            py_act, py_bp, py_ps, py_gains = py_step
+            if int(c_step["action_id"]) != py_act or int(c_step["bp_iterations"]) != py_bp:
+                raise AssertionError(
+                    f"seed {seed_i} ep {ep_idx}: C++ (act={c_step['action_id']}, bp={c_step['bp_iterations']}) "
+                    f"!= Python (act={py_act}, bp={py_bp})"
+                )
+            if abs(float(c_step["pair_weight_scale"]) - py_ps) >= 1e-12:
+                raise AssertionError(
+                    f"seed {seed_i} ep {ep_idx}: C++ pair_weight_scale {c_step['pair_weight_scale']} != {py_ps}"
+                )
+            gain_diff = float(np.max(np.abs(c_step["qubit_gains"] - py_gains)))
+            if gain_diff >= 1e-12:
+                raise AssertionError(
+                    f"seed {seed_i} ep {ep_idx}: C++ vs Python qubit_gains max diff {gain_diff}"
+                )
 
         tr_s = _run_verilator_schedule(rtl_bin, sch_s, work_dir, f"f10_s_{seed_i}")
         tr_m = _run_verilator_schedule(rtl_bin, sch_m, work_dir, f"f10_m_{seed_i}")

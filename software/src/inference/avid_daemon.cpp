@@ -708,6 +708,7 @@ int main(int argc, char *argv[]) {
     int         calibration_shots    = 0;
     int         calibration_labels   = 0;   /* ADDED (Sachin) */
     long long   calibration_seed     = -1;  /* ADDED (Sachin) */
+    double      calibration_label_flip = 0.0; /* ADDED (Sachin): label readout error rate, analysis only */
     uint32_t    osd_mode            = 1u;
     uint64_t    seed                = 42ULL;
     int         total_rounds        = 1024;
@@ -948,6 +949,13 @@ int main(int argc, char *argv[]) {
                 return 2;
             }
             calibration_seed = static_cast<decltype(calibration_seed)>(v);
+        } else if (std::strcmp(argv[i], "--calibration-label-flip") == 0) {
+            double v = 0.0;
+            if (i + 1 >= argc || !parse_strict_f64(argv[++i], &v) || v < 0.0 || v > 0.5) {
+                std::fprintf(stderr, "[avid_daemon] Invalid --calibration-label-flip value (0..0.5)\n");
+                return 2;
+            }
+            calibration_label_flip = v;
         } else if (std::strcmp(argv[i], "--burst-start") == 0) {
             if (i + 1 >= argc) {
                 std::fprintf(stderr, "[avid_daemon] Missing value for --burst-start\n");
@@ -1136,6 +1144,7 @@ int main(int argc, char *argv[]) {
         avid_profiler_begin(&lab_prof);
         const uint64_t lab_seed_base = (calibration_seed >= 0) ? static_cast<uint64_t>(calibration_seed) : (seed + 0x1000000ULL);
         uint64_t lab_rng = ((lab_seed_base * 0x9E3779B97F4A7C15ULL) ^ 0xC2B2AE3D27D4EB4FULL) | 1ULL;
+        uint64_t lab_flip_rng = ((lab_seed_base * 0xD1B54A32D192ED03ULL) ^ 0x8CB92BA72F3D8DD7ULL) | 1ULL;
         NoiseModel::ParamVec lab_tz;
         NoiseModel::ParamVec lab_tx;
         bool lab_b = false;
@@ -1161,7 +1170,10 @@ int main(int argc, char *argv[]) {
                 }
             }
             lab_n[ls & 0xFu]++;
-            if (is_logical_z_error_d3(ez, decode_static_b0_z_d3(ls))) lab_k[ls & 0xFu]++;
+            bool lab_fail = is_logical_z_error_d3(ez, decode_static_b0_z_d3(ls));
+            /* ADDED: label readout error on its own stream, so flip = 0 leaves every other draw unchanged */
+            if (calibration_label_flip > 0.0 && rand_uniform01(&lab_flip_rng) < calibration_label_flip) lab_fail = !lab_fail;
+            if (lab_fail) lab_k[ls & 0xFu]++;
         }
         for (int g = 1; g < 16; ++g) {
             if (lab_n[g] <= 0) continue;
@@ -1170,6 +1182,7 @@ int main(int argc, char *argv[]) {
             if (hi < 0.5) lab_veto |= (1u << g);
             lab_nk += std::to_string(g) + ":" + std::to_string(lab_n[g]) + ":" + std::to_string(lab_k[g]) + ";";
         }
+        if (calibration_label_flip > 0.0) lab_nk = "flip=" + std::to_string(calibration_label_flip) + ";" + lab_nk;
         g_model_z.pair_rule_veto_mask_ = static_cast<uint16_t>(lab_veto);
         avid_profiler_end(&lab_prof);
         lab_elapsed_us = lab_prof.last_elapsed_us;
@@ -1270,6 +1283,7 @@ int main(int argc, char *argv[]) {
     uint32_t initial_boot_commits = 1u;
     uint32_t adaptive_epoch_commits = 0u;
     uint32_t reset_cleared_commits = 0u;
+    uint32_t commit_sched_epochs = 0u;   /* ADDED (Sachin): epochs for which a commit was scheduled (health metric, additive) */
     uint32_t commit_request_count = 1u;
     uint32_t commit_ack_count = 0u;
     const uint32_t active_bank_checksum_boot_before = checksum_q78_pair(last_committed_q78_x, last_committed_q78_z);
@@ -1814,6 +1828,7 @@ int main(int argc, char *argv[]) {
             uint64_t commit_cyc_delta = 0ULL;
             if (should_commit || g_fallback.state == AVID_FSM_SAFE_STATIC_PRIOR) {
                 std::memcpy(g_pending_q78_x, sel_q78_x, sizeof(g_pending_q78_x));
+                commit_sched_epochs++;
                 sachin_sched_schedule(&g_scheduler, static_cast<uint64_t>(rounds_attempted), sel_q78_z);
                 int16_t ready_now_z[9] = {0};
                 if (sachin_sched_poll(&g_scheduler, static_cast<uint64_t>(rounds_attempted), ready_now_z)) {
@@ -1932,6 +1947,10 @@ int main(int argc, char *argv[]) {
 
             uint32_t expected_final_epoch = boot_base_epoch + initial_boot_commits + adaptive_epoch_commits - reset_cleared_commits;
             bool epoch_reconciled = (hw_epoch == expected_final_epoch) && (commit_request_count == commit_ack_count);
+            /* ADDED (Sachin): silent-failure health check. epoch_commit_reconciled stays true when a scheduler never commits (requests == acks == 0).
+             * commit_starved is true when at least ceil(delay/window)+3 epochs were scheduled and no adaptive commit ever landed. */
+            const uint32_t starve_epochs = static_cast<uint32_t>((commit_delay_rounds + window_rounds - 1) / window_rounds) + 3u;
+            const bool commit_starved = (commit_sched_epochs >= starve_epochs) && (adaptive_epoch_commits == 0u);
 
             AvidR2D2MemoryAudit mem = AvidR2D2LSTMController::get_memory_audit(g_r2d2.used_v2_controller());
             double post_var_mean = 0.0;
@@ -2023,6 +2042,9 @@ int main(int argc, char *argv[]) {
                 "  \"reset_cleared_commits\": %u,\n"
                 "  \"weight_bank_commits\": %u,\n"
                 "  \"epoch_commit_reconciled\": %s,\n"
+                "  \"commit_scheduled_epochs\": %u,\n"
+                "  \"commit_landed\": %u,\n"
+                "  \"commit_starved\": %s,\n"
                 "  \"fallback_events\": %d,\n"
                 "  \"final_nll\": %.6f,\n"
                 "  \"legacy_marginal_nll\": %.6f,\n"
@@ -2136,6 +2158,9 @@ int main(int argc, char *argv[]) {
                 reset_cleared_commits,
                 (unsigned)hw_epoch,
                 epoch_reconciled ? "true" : "false",
+                commit_sched_epochs,
+                adaptive_epoch_commits,
+                commit_starved ? "true" : "false",
                 fallback_events,
                 last_nll,
                 last_marginal_nll,
