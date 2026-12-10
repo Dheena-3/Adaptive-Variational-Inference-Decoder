@@ -1,6 +1,6 @@
 {
  "test": "T5",
- "overall": "FAIL",
+ "overall": "PASS",
  "checks": [
   [
    "I1 hw_epoch monotone, +1 max",
@@ -19,8 +19,8 @@
   ],
   [
    "I4 silent failure flagged",
-   "FAIL",
-   "10 of 10 runs that never committed after boot did not raise health_flag"
+   "PASS",
+   "0 of 10 runs that never committed after boot did not raise health_flag"
   ],
   [
    "I5 RTL equals reference",

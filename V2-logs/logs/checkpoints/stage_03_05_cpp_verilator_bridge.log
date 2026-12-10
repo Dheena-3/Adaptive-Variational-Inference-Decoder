@@ -14,7 +14,7 @@
 -- System Eigen3 not found — using built-in zero-allocation Eigen/Dense header
 -- Configuring done (0.5s)
 -- Generating done (0.0s)
--- Build files have been written to: /home/tirthahaque/avid_s1_s8_clean/software/build_native
+-- Build files have been written to: /home/tirthahaque/avid_run/software/build_native
 [  2%] Building C object CMakeFiles/avid_daemon.dir/src/driver/weight_reg_driver.c.o
 [  4%] Building C object CMakeFiles/avid_daemon.dir/src/driver/weight_bank_driver.c.o
 [  6%] Building C object CMakeFiles/avid_daemon.dir/src/driver/dma_manager.c.o
@@ -31,9 +31,9 @@
 [ 28%] Building CXX object CMakeFiles/avid_daemon.dir/src/control/stage_profiler.cpp.o
 [ 30%] Building CXX object CMakeFiles/avid_daemon.dir/src/control/fallback_fsm.cpp.o
 [ 32%] Building CXX object CMakeFiles/avid_daemon.dir/src/custom_engine/cycle_accurate_bp_engine.cpp.o
-[ 34%] Building CXX object CMakeFiles/avid_daemon.dir/home/tirthahaque/avid_s1_s8_clean/deployment/cpp/model_loader.cpp.o
-[ 36%] Building CXX object CMakeFiles/avid_daemon.dir/home/tirthahaque/avid_s1_s8_clean/deployment/cpp/r2d2_runtime.cpp.o
-[ 38%] Building CXX object CMakeFiles/avid_daemon.dir/home/tirthahaque/avid_s1_s8_clean/deployment/cpp/observation_adapter.cpp.o
+[ 34%] Building CXX object CMakeFiles/avid_daemon.dir/home/tirthahaque/avid_run/deployment/cpp/model_loader.cpp.o
+[ 36%] Building CXX object CMakeFiles/avid_daemon.dir/home/tirthahaque/avid_run/deployment/cpp/r2d2_runtime.cpp.o
+[ 38%] Building CXX object CMakeFiles/avid_daemon.dir/home/tirthahaque/avid_run/deployment/cpp/observation_adapter.cpp.o
 [ 40%] Building CXX object CMakeFiles/avid_daemon.dir/src/inference/avid_daemon.cpp.o
 [ 42%] Linking CXX executable avid_daemon
 [ 42%] Built target avid_daemon
@@ -53,9 +53,9 @@
 [ 71%] Building CXX object CMakeFiles/test_baseline_suite.dir/src/control/stage_profiler.cpp.o
 [ 73%] Building CXX object CMakeFiles/test_baseline_suite.dir/src/control/fallback_fsm.cpp.o
 [ 75%] Building CXX object CMakeFiles/test_baseline_suite.dir/src/custom_engine/cycle_accurate_bp_engine.cpp.o
-[ 77%] Building CXX object CMakeFiles/test_baseline_suite.dir/home/tirthahaque/avid_s1_s8_clean/deployment/cpp/model_loader.cpp.o
-[ 79%] Building CXX object CMakeFiles/test_baseline_suite.dir/home/tirthahaque/avid_s1_s8_clean/deployment/cpp/r2d2_runtime.cpp.o
-[ 81%] Building CXX object CMakeFiles/test_baseline_suite.dir/home/tirthahaque/avid_s1_s8_clean/deployment/cpp/observation_adapter.cpp.o
+[ 77%] Building CXX object CMakeFiles/test_baseline_suite.dir/home/tirthahaque/avid_run/deployment/cpp/model_loader.cpp.o
+[ 79%] Building CXX object CMakeFiles/test_baseline_suite.dir/home/tirthahaque/avid_run/deployment/cpp/r2d2_runtime.cpp.o
+[ 81%] Building CXX object CMakeFiles/test_baseline_suite.dir/home/tirthahaque/avid_run/deployment/cpp/observation_adapter.cpp.o
 [ 83%] Building CXX object CMakeFiles/test_baseline_suite.dir/tests/test_baseline_suite.cpp.o
 [ 85%] Linking CXX executable test_baseline_suite
 [ 85%] Built target test_baseline_suite
@@ -75,6 +75,6 @@
 [ALL C++ BASELINE TESTS PASSED]
 [Stage 5/13] Building Verilator RTL / bridge & running bridge transaction tests...
 [Verilator Build] Compiling SystemVerilog RTL (aa_qec_top) with Verilator (--assert enabled)...
-[Verilator Build] Built Native Verilated binaries in /home/tirthahaque/avid_s1_s8_clean/emulator/verilator/models (Verilator 5.020 2024-01-01 rev (Debian 5.020-1))
+[Verilator Build] Built Native Verilated binaries in /home/tirthahaque/avid_run/emulator/verilator/models (Verilator 5.020 2024-01-01 rev (Debian 5.020-1))
 [Verilator M1] Standalone RTL test passed (verilator_c++_rtl): K=1..5 core={7,12,17,22,27} axis={12,17,22,27,32} (K=3 -> 17 core / 22 AXI cycles, ref_mismatches=0)
 [Bridge M3] HAL <-> Bridge <-> RTL positive, chunked-I/O, negative & reconnect tests passed (bp_cycles=17, axis_cycles=22, final_cycle=94)

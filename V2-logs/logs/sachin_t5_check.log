@@ -1,14 +1,14 @@
-$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/pipeline_tests/t5_commit_invariants_rtl.py check --results /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_t5/t5.results.jsonl --json /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/sachin_t5_verdict.json
-[exit=1]
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/t5_commit_invariants_rtl.py check --results /home/tirthahaque/avid_run/V2-logs/logs/work_t5/t5.results.jsonl --json /home/tirthahaque/avid_run/V2-logs/logs/sachin_t5_verdict.json
+[exit=0]
 --- STDOUT ---
 T5: commit invariants, health check, RTL equivalence
   [PASS        ] I1 hw_epoch monotone, +1 max: 0 of 24 traced runs violate it
   [PASS        ] I2 checksum chain: 0 unaccounted weight changes (checksum changed with no epoch advance); 228 changes are explained by a commit landing between epochs, which the trace does not record
   [PASS        ] I3 landed commits counted: 0 of 24 traced runs: weight_bank_commits differs from the final hw_epoch by more than the commits that can land after the last trace entry
-  [FAIL        ] I4 silent failure flagged: 10 of 10 runs that never committed after boot did not raise health_flag
+  [PASS        ] I4 silent failure flagged: 0 of 10 runs that never committed after boot did not raise health_flag
   [PASS        ] I5 RTL equals reference: 0 of 12 paired runs differ
   [PASS        ] I6 core cycles K=3: values [17.0]
-  => FAIL
+  => PASS
 
 --- STDERR ---
 

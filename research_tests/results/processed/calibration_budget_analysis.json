@@ -17,7 +17,7 @@
         "ci95_low": 0.0750651689693202,
         "ci95_high": 0.07981072757061365
       },
-      "mean_calibration_elapsed_ms": 0.02691554201798378,
+      "mean_calibration_elapsed_ms": 0.025430708348039843,
       "mean_estimator_rmse": 0.018726274111473235
     },
     {
@@ -36,7 +36,7 @@
         "ci95_low": 0.06532229870737839,
         "ci95_high": 0.06977939711263483
       },
-      "mean_calibration_elapsed_ms": 3.1733656668772405,
+      "mean_calibration_elapsed_ms": 3.180228333339604,
       "mean_estimator_rmse": 0.016036397284525352
     },
     {
@@ -55,7 +55,7 @@
         "ci95_low": 0.054093211232525126,
         "ci95_high": 0.05818271703244843
       },
-      "mean_calibration_elapsed_ms": 5.821427416625132,
+      "mean_calibration_elapsed_ms": 5.655367999992222,
       "mean_estimator_rmse": 0.013912949885424623
     },
     {
@@ -74,7 +74,7 @@
         "ci95_low": 0.050315175961151155,
         "ci95_high": 0.05427079028763993
       },
-      "mean_calibration_elapsed_ms": 11.048844458628082,
+      "mean_calibration_elapsed_ms": 10.62958083328643,
       "mean_estimator_rmse": 0.012238534265721558
     },
     {
@@ -93,7 +93,7 @@
         "ci95_low": 0.046799668584821125,
         "ci95_high": 0.05062527629267789
       },
-      "mean_calibration_elapsed_ms": 19.53807820844607,
+      "mean_calibration_elapsed_ms": 19.827668708330748,
       "mean_estimator_rmse": 0.011156523753482299
     },
     {
@@ -112,7 +112,7 @@
         "ci95_low": 0.04691947023202615,
         "ci95_high": 0.050749600348046715
       },
-      "mean_calibration_elapsed_ms": 39.55038245817377,
+      "mean_calibration_elapsed_ms": 38.50826445832922,
       "mean_estimator_rmse": 0.011254930268222607
     }
   ]

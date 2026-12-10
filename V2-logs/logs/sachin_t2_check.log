@@ -1,4 +1,4 @@
-$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/pipeline_tests/t2_commit_delay_edge.py check --results /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_t2/t2.results.jsonl --json /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/sachin_t2_verdict.json --expect stock
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/t2_commit_delay_edge.py check --results /home/tirthahaque/avid_run/V2-logs/logs/work_t2/t2.results.jsonl --json /home/tirthahaque/avid_run/V2-logs/logs/sachin_t2_verdict.json --expect stock
 [exit=0]
 --- STDOUT ---
 T2: commit delay vs window (expect stock)

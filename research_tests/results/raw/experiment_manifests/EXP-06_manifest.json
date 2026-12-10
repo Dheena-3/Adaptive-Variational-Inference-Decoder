@@ -1,7 +1,7 @@
 {
   "experiment_id": "EXP-06",
-  "run_id": "avid_campaign_20261209T204639Z_28de0edf",
-  "git_commit": "28de0edfb07542a23637f40cc0284988b07c925a",
+  "run_id": "avid_campaign_20261210T104111Z_d79a3e90",
+  "git_commit": "d79a3e90774d63bc5aa344ee53c479fcda93774f",
   "git_branch": "HEAD",
   "working_tree_clean": true,
   "dirty_diff_sha256": null,
@@ -15,7 +15,7 @@
   "scipy_version": "1.17.1",
   "hostname": "cs-198042033213-default",
   "random_seed": 601,
-  "created_at_utc": "2026-12-09T20:47:18.574730+00:00",
+  "created_at_utc": "2026-12-10T10:41:50.507830+00:00",
   "experiment_parameters": {
     "name": "component_ablation",
     "purpose": "measure_component_contribution",

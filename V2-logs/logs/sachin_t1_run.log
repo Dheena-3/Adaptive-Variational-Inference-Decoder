@@ -1,7 +1,7 @@
-$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/pipeline_tests/adapter_daemon.py /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_t1/t1.jobs.json /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_t1/t1.results.jsonl --repo /home/tirthahaque/avid_clean_28de0ed --workers 4
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/adapter_daemon.py /home/tirthahaque/avid_run/V2-logs/logs/work_t1/t1.jobs.json /home/tirthahaque/avid_run/V2-logs/logs/work_t1/t1.results.jsonl --repo /home/tirthahaque/avid_run --workers 4
 [exit=0]
 --- STDOUT ---
-150 records written, 0 failed, pipeline_commit 28de0ed
+150 records written, 0 failed, pipeline_commit d79a3e9
 
 --- STDERR ---
 

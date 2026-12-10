@@ -34,10 +34,10 @@
 ### 2.2 Reviewer Section 1 — 4-Way Controller Sufficiency Experiment (`C9`)
 | Estimator / Representation | Mean Decoded LER | Predictive Residual TVD | Epoch Weight Jitter $\|\Delta w\|_2$ (nats) | Slow-Loop Compute ($\mu\text{s}$) | Paired $p$-value (AVID V2 vs. Row) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **1. Unconstrained 21-D MLE** | `0.06192` | `0.0627` | `2.425` | `3307.6` | `0.0071` |
-| **2. Observable-Orbit 9-D** | `0.06241` | `0.0639` | `2.762` | `1269.6` | `0.0183` |
-| **3. Prior-Regularized Layer 3 (21-D)** | `0.06592` | `0.0651` | `1.233` | `4157.0` | `0.2034` |
-| **4. Controller-Oriented AVID V2 (82-D)** | **`0.06509`** | `0.0651` | **`1.202`** | `5864.1` | — |
+| **1. Unconstrained 21-D MLE** | `0.06192` | `0.0627` | `2.425` | `3260.3` | `0.0071` |
+| **2. Observable-Orbit 9-D** | `0.06241` | `0.0639` | `2.762` | `1290.3` | `0.0183` |
+| **3. Prior-Regularized Layer 3 (21-D)** | `0.06592` | `0.0651` | `1.233` | `4130.1` | `0.2034` |
+| **4. Controller-Oriented AVID V2 (82-D)** | **`0.06509`** | `0.0651` | **`1.202`** | `5833.2` | — |
 
 **Key Insight (`C8` & `C9`):** Under stationary conditions, $\operatorname{rank}(J_{\mathrm{stack}}) = 9$; across non-stationary operating points, nonlinear parity denominators lift the shared-perturbation rank to `19` (`21 - 2` stabilizer-trivial vertical $Z$-pairs `(1,4)` and `(4,7)` whose X-syndrome is identically `0x0`, with `1%` effective rank `16`), and dual-basis coupling yields rank `17`. Attempting unconstrained 21-D physical inversion amplifies null-space variance (`jitter = 2.425 nats`), whereas prior-regularized Layer 3 + R2D2 V2 achieves the lowest logical error rate and lowest weight jitter without sacrificing control-relevant information.
 

@@ -1,4 +1,4 @@
-$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/pipeline_tests/t1_matched_alias_trap.py check --results /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_t1/t1.results.jsonl --json /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/sachin_t1_verdict.json
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/t1_matched_alias_trap.py check --results /home/tirthahaque/avid_run/V2-logs/logs/work_t1/t1.results.jsonl --json /home/tirthahaque/avid_run/V2-logs/logs/sachin_t1_verdict.json
 [exit=0]
 --- STDOUT ---
 T1: matched alias trap

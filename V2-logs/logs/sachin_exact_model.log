@@ -1,4 +1,4 @@
-$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/pipeline_tests/exact_model.py
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/exact_model.py
 [exit=0]
 --- STDOUT ---
 correlated_noise             static 8.828%  optimal 4.055%  pair-rule table 4.663%

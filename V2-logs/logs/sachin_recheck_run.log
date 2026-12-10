@@ -1,4 +1,4 @@
-$ python3 -I /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/scripts/run_matrix.py /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_recheck/recheck_jobs.json /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_recheck/head.jsonl 4
+$ python3 -I /home/tirthahaque/avid_run/verification/sachin/roadmap/scripts/run_matrix.py /home/tirthahaque/avid_run/V2-logs/logs/work_recheck/recheck_jobs.json /home/tirthahaque/avid_run/V2-logs/logs/work_recheck/head.jsonl 4
 [exit=0]
 --- STDOUT ---
 48 jobs, 0 already done, 48 to run

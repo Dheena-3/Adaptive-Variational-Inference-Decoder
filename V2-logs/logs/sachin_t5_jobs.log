@@ -1,4 +1,4 @@
-$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/pipeline_tests/t5_commit_invariants_rtl.py jobs --seed-base 7000 --n-seeds 3 --out /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_t5/t5.jobs.json
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/t5_commit_invariants_rtl.py jobs --seed-base 7000 --n-seeds 3 --out /home/tirthahaque/avid_run/V2-logs/logs/work_t5/t5.jobs.json
 [exit=0]
 --- STDOUT ---
 

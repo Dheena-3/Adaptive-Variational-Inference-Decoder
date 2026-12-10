@@ -233,25 +233,25 @@
           "mean_ler": 0.06191948784722223,
           "ppc_tvd": 0.06267742011510728,
           "weight_jitter_l2_nats": 2.424814464190531,
-          "compute_time_us": 3307.6155423611235
+          "compute_time_us": 3260.3057916666457
         },
         "2_Observable_Orbit_9D": {
           "mean_ler": 0.06241319444444445,
           "ppc_tvd": 0.06393146715754167,
           "weight_jitter_l2_nats": 2.7624679215331405,
-          "compute_time_us": 1269.6014041666624
+          "compute_time_us": 1290.3354625000004
         },
         "3_Regularized_Layer3_21D": {
           "mean_ler": 0.06592339409722223,
           "ppc_tvd": 0.06506436166536399,
           "weight_jitter_l2_nats": 1.2331944694643198,
-          "compute_time_us": 4156.966631250029
+          "compute_time_us": 4130.0986256944025
         },
         "4_Controller_Oriented_AVID_V2": {
           "mean_ler": 0.0650906032986111,
           "ppc_tvd": 0.06506436166536399,
           "weight_jitter_l2_nats": 1.2023895466699939,
-          "compute_time_us": 5864.104113888964
+          "compute_time_us": 5833.1879249999865
         },
         "0_Static_B0_Reference": {
           "mean_ler": 0.07013888888888889

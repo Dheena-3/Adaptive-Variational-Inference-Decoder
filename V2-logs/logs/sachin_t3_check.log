@@ -1,4 +1,4 @@
-$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/pipeline_tests/t3_label_veto_heldout.py check --results /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_t3/t3.results.jsonl --json /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/sachin_t3_verdict.json
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/t3_label_veto_heldout.py check --results /home/tirthahaque/avid_run/V2-logs/logs/work_t3/t3.results.jsonl --json /home/tirthahaque/avid_run/V2-logs/logs/sachin_t3_verdict.json
 [exit=0]
 --- STDOUT ---
 T3: label veto on held-out aliases (G3)

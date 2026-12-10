@@ -1,4 +1,4 @@
-$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/phase2/task25_calibration/run_cal_batch.py correlated_noise,heldout_alias_single_08 2026-2029 4096 256 /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/task25_v2_runs.json
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/phase2/task25_calibration/run_cal_batch.py correlated_noise,heldout_alias_single_08 2026-2029 4096 256 /home/tirthahaque/avid_run/V2-logs/logs/task25_v2_runs.json
 [exit=0]
 --- STDOUT ---
 done correlated_noise 2026

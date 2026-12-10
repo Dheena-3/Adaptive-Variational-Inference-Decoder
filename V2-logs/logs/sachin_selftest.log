@@ -1,4 +1,4 @@
-$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/pipeline_tests/selftest.py
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/selftest.py
 [exit=0]
 --- STDOUT ---
 ok  T1 healthy pipeline: PASS (wanted PASS)
