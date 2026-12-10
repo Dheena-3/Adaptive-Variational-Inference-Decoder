@@ -1,0 +1,61 @@
+"""Fresh-seed matrix runner and scorecard generator.
+  python matrix.py --repo REPO --frozen-commit HASH --out OUTDIR --dry-run                       (public seeds 7000.., debugging only)
+  python matrix.py --repo REPO --frozen-commit HASH --out OUTDIR --seed-file SEALED.json --manifest manifest.json   (evaluation)
+Steps: (1) verify the manifest against the repository (evaluation only), (2) verify the sealed seed block against the published commitment,
+(3) for T1..T5 write the jobs list, run the pipeline adapter, check the results, (4) write verdicts, scorecard.md and acceptance_report.md.
+The adapter is any command that takes `jobs.json results.jsonl` (default: adapter_daemon.py, the reference adapter).  Nothing here edits a verdict.
+Each test needs at least the seed counts below; the sealed block has 100 consecutive seeds."""
+import argparse, hashlib, json, os, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+COMMITMENT = "ad1ee87b32897b2bd7308f8907f85db1fe8fd3f7069141a0990cbbc4a94428e4"
+TESTS = [("T1", "t1_matched_alias_trap.py", 30), ("T2", "t2_commit_delay_edge.py", 5), ("T3", "t3_label_veto_heldout.py", 50),
+         ("T4", "t4_truth_scoring.py", 30), ("T5", "t5_commit_invariants_rtl.py", 5)]
+
+
+def sh(cmd, **kw): return subprocess.run(cmd, capture_output=True, text=True, **kw)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--repo", required=True); ap.add_argument("--frozen-commit", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--seed-file"); ap.add_argument("--manifest")
+    ap.add_argument("--adapter", default=os.path.join(HERE, "adapter_daemon.py")); ap.add_argument("--adapter-extra", default="", help="extra adapter arguments")
+    ap.add_argument("--expect", choices=["stock", "fixed"], default="fixed"); ap.add_argument("--only", default=None, help="comma list, e.g. T1,T3")
+    a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+    log = []; head = sh(["git", "-C", a.repo, "rev-parse", "HEAD"]).stdout.strip()
+    if not head.startswith(a.frozen_commit): sys.exit(f"REFUSED: repo HEAD {head[:12]} is not the frozen commit {a.frozen_commit}")
+    if a.dry_run:
+        seed_base, mode = 7000, "dry-run (public seeds, not an evaluation)"
+    else:
+        if not (a.seed_file and a.manifest): sys.exit("evaluation needs --seed-file and --manifest (or use --dry-run)")
+        v = sh([sys.executable, os.path.join(HERE, "manifest.py"), "verify", "--repo", a.repo, "--manifest", a.manifest]); log.append(("manifest verify", v.stdout.strip()))
+        if v.returncode: sys.exit("REFUSED: repository differs from the frozen manifest\n" + v.stdout)
+        r = sh([sys.executable, os.path.join(HERE, "manifest.py"), "reveal", "--seed-file", a.seed_file, "--commitment", COMMITMENT]); log.append(("seed commitment", r.stdout.strip()))
+        if r.returncode: sys.exit("REFUSED: sealed seeds do not match the published commitment\n" + r.stdout)
+        seed_base, mode = json.load(open(a.seed_file))["seed_base"], f"evaluation (sealed block {json.load(open(a.seed_file))['seed_base']}..+99)"
+    wanted = set(a.only.split(",")) if a.only else None
+    rows = []
+    for tid, script, n in TESTS:
+        if wanted and tid not in wanted: continue
+        d = os.path.join(a.out, tid.lower()); os.makedirs(d, exist_ok=True); jobs, res, ver = (os.path.join(d, f) for f in ("jobs.json", "results.jsonl", "verdict.json"))
+        t0 = time.time()
+        jcmd = [sys.executable, os.path.join(HERE, script), "jobs", "--seed-base", str(seed_base), "--n-seeds", str(n), "--out", jobs]
+        if tid == "T4": jcmd += ["--stim-dir", os.path.join(a.out, "stimulus")]
+        sh(jcmd, check=True)
+        ad = sh([sys.executable, a.adapter, jobs, res, "--repo", a.repo] + a.adapter_extra.split())
+        log.append((f"{tid} adapter", ad.stdout.strip().splitlines()[-1] if ad.stdout.strip() else ad.stderr[-200:]))
+        if not os.path.exists(res): rows.append((tid, "INCONCLUSIVE", "adapter produced no results", 2, 0)); continue
+        ck = sh([sys.executable, os.path.join(HERE, script), "check", "--results", res, "--json", ver] + ([ "--expect", a.expect] if tid == "T2" else []))
+        open(os.path.join(d, "verdict.txt"), "w").write(ck.stdout)
+        rows.append((tid, {0: "PASS", 1: "FAIL", 2: "INCONCLUSIVE"}.get(ck.returncode, "ERROR"), ck.stdout.strip(), ck.returncode, round(time.time() - t0)))
+    sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
+    sc = [f"# Scorecard\n", f"- pipeline commit: `{head}`", f"- mode: {mode}", f"- date: {time.strftime('%Y-%m-%d %H:%M')}", f"- expectation for T2: {a.expect}", "",
+          "| test | verdict | seconds |", "|---|---|---|"] + [f"| {t} | {s} | {sec} |" for t, s, _, _, sec in rows]
+    acc = ["# Acceptance report", ""] + sc[1:5] + ["", "## Checks performed"] + [f"- {k}: {v}" for k, v in log] + ["", "## Verdicts (unedited checker output)"]
+    for t, s, txt, *_ in rows: acc += [f"### {t}: {s}", "```", txt, "```"]
+    acc += ["", "## File hashes"] + [f"- {t.lower()}/results.jsonl sha256 {sha(os.path.join(a.out, t.lower(), 'results.jsonl'))}" for t, *_ in rows if os.path.exists(os.path.join(a.out, t.lower(), 'results.jsonl'))]
+    open(os.path.join(a.out, "scorecard.md"), "w").write("\n".join(sc) + "\n"); open(os.path.join(a.out, "acceptance_report.md"), "w").write("\n".join(acc) + "\n")
+    print("\n".join(sc)); sys.exit(0 if all(r[3] == 0 for r in rows) else 1)
+
+
+main()
