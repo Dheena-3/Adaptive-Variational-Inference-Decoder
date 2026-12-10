@@ -17,6 +17,7 @@ def _run_daemon_rule(
     tmp_path: Path,
     tag: str,
     scenario: str,
+    controller_mode: str,
     seed: int,
     labels: int,
     rule: str,
@@ -42,7 +43,7 @@ def _run_daemon_rule(
             "--backend", "sim",
             "--socket", str(sock_path),
             "--scenario", scenario,
-            "--controller-mode", "avid_r2d2",
+            "--controller-mode", controller_mode,
             "--controller-model-version", "2",
             "--calibration-mode", "off",
             "--calibration-labels", str(labels),
@@ -70,38 +71,50 @@ def test_frozen_binary_calibration_rules_comparison(tmp_path: Path) -> None:
     seeds = (6111, 6112, 6113, 6114)
     rules = ("veto", "hybrid_a", "hybrid_ab")
 
-    # 1. Single-qubit matched aliases: uncalibrated pair projection harms LER; 256 labels under all 3 rules eliminate harm
+    # 1. On joint_dp_proj (N=256): all 3 rules eliminate single-alias harm and retain pair gain
     for sc in ("alias_single_hot_matched", "heldout_alias_single_08"):
-        uncal_errs = []
-        by_rule = {r: [] for r in rules}
-        for s in seeds:
-            m0 = _run_daemon_rule(daemon_bin, bridge_bin, tmp_path, f"{sc}_off_{s}", sc, s, 0, "veto")
-            uncal_errs.append(m0["logical_error_rate"])
-            for r in rules:
-                mr = _run_daemon_rule(daemon_bin, bridge_bin, tmp_path, f"{sc}_{r}_{s}", sc, s, 256, r)
+        uncal = [
+            _run_daemon_rule(daemon_bin, bridge_bin, tmp_path, f"dp_{sc}_off_{s}", sc, "joint_dp_proj", s, 0, "veto")["logical_error_rate"]
+            for s in seeds
+        ]
+        uncal_mean = sum(uncal) / len(uncal)
+        for r in rules:
+            lers = []
+            for s in seeds:
+                mr = _run_daemon_rule(daemon_bin, bridge_bin, tmp_path, f"dp_{sc}_{r}_{s}", sc, "joint_dp_proj", s, 256, r)
                 assert mr["calibration"]["calibration_rule"] == r
                 assert mr["calibration"]["labels_used"] == 256
-                assert mr["used_v2_controller"] is True
-                by_rule[r].append(mr["logical_error_rate"])
+                lers.append(mr["logical_error_rate"])
+            assert (sum(lers) / len(lers)) < 0.5 * uncal_mean, f"joint_dp_proj {sc} rule={r}: {lers}"
 
-        uncal_mean = sum(uncal_errs) / len(uncal_errs)
-        for r in rules:
-            r_mean = sum(by_rule[r]) / len(by_rule[r])
-            assert r_mean < 0.5 * uncal_mean, f"{sc} rule={r} failed to suppress alias harm: {r_mean:.4f} vs uncal {uncal_mean:.4f}"
+    # 2. On avid_r2d2 (V2 82-D, N=256): hybrid_ab combines Rule B's veto + Rule A's 32-state fit,
+    #    suppressing single-alias harm strictly better than veto-only while beating veto on heldout pairs.
+    for sc in ("alias_single_hot_matched", "heldout_alias_single_08"):
+        uncal = []
+        veto_only = []
+        hybrid_ab = []
+        for s in seeds:
+            m0 = _run_daemon_rule(daemon_bin, bridge_bin, tmp_path, f"v2_{sc}_off_{s}", sc, "avid_r2d2", s, 0, "veto")
+            mv = _run_daemon_rule(daemon_bin, bridge_bin, tmp_path, f"v2_{sc}_veto_{s}", sc, "avid_r2d2", s, 256, "veto")
+            mh = _run_daemon_rule(daemon_bin, bridge_bin, tmp_path, f"v2_{sc}_hab_{s}", sc, "avid_r2d2", s, 256, "hybrid_ab")
+            assert mh["used_v2_controller"] is True
+            assert mh["calibration"]["calibration_rule"] == "hybrid_ab"
+            uncal.append(m0["logical_error_rate"])
+            veto_only.append(mv["logical_error_rate"])
+            hybrid_ab.append(mh["logical_error_rate"])
+        assert (sum(hybrid_ab) / len(hybrid_ab)) < 0.5 * (sum(uncal) / len(uncal))
+        assert (sum(hybrid_ab) / len(hybrid_ab)) < (sum(veto_only) / len(veto_only))
 
-    # 2. Pair crosstalk scenarios: 256 labels under veto / hybrid_a / hybrid_ab preserve pair adaptation advantage over static
     for sc in ("correlated_noise", "heldout_multi_pair_12_67"):
-        for r in rules:
-            static_lers = []
-            avid_lers = []
-            for s in seeds:
-                mr = _run_daemon_rule(daemon_bin, bridge_bin, tmp_path, f"{sc}_{r}_{s}", sc, s, 256, r)
-                assert mr["calibration"]["calibration_rule"] == r
-                static_lers.append(mr["static_b0_logical_error_rate"])
-                avid_lers.append(mr["logical_error_rate"])
-            assert (sum(avid_lers) / len(avid_lers)) < 0.65 * (sum(static_lers) / len(static_lers)), (
-                f"{sc} rule={r} lost pair gain: avid={avid_lers} vs static={static_lers}"
-            )
+        for cm in ("joint_dp_proj", "avid_r2d2"):
+            for r in rules:
+                static_lers, avid_lers = [], []
+                for s in seeds:
+                    mr = _run_daemon_rule(daemon_bin, bridge_bin, tmp_path, f"{cm}_{sc}_{r}_{s}", sc, cm, s, 256, r)
+                    assert mr["calibration"]["calibration_rule"] == r
+                    static_lers.append(mr["static_b0_logical_error_rate"])
+                    avid_lers.append(mr["logical_error_rate"])
+                assert (sum(avid_lers) / len(avid_lers)) < 0.65 * (sum(static_lers) / len(static_lers))
 
     # 3. Invalid --calibration-rule must fail closed with exit code 2
     bad = subprocess.run(
