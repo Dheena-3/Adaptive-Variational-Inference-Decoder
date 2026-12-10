@@ -24,7 +24,7 @@ from tests.unit.test_sachin_crosscheck import theta as sachin_theta  # his four 
 RUN = os.environ.get("AVID_RULES") == "1"
 REPEATS = int(os.environ.get("AVID_RULES_REPEATS", 10))
 N_LIST = [0, 64, 128, 256, 512]
-SEED_LABELS, SEED_WINDOW = 7111, 7222          # fresh, disjoint from earlier runs and Sachin's ranges
+SEED_LABELS, SEED_WINDOW = 6111, 6222          # fresh, disjoint from earlier runs and Sachin's ranges
 W = TLB.W
 HARM_PP = 0.10                                  # pre-registered limit, percentage points
 ART = pathlib.Path(__file__).parent / "artifacts"
