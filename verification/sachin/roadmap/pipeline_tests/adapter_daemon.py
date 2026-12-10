@@ -12,13 +12,13 @@ import argparse, json, os, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 ap = argparse.ArgumentParser(); ap.add_argument("jobs"); ap.add_argument("out")
-ap.add_argument("--repo", default=subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip())
+ap.add_argument("--repo", default=None)
 ap.add_argument("--workers", type=int, default=8); ap.add_argument("--bridge", default=None); ap.add_argument("--daemon", default=None)
 ap.add_argument("--daemon-extra", default="", help="extra daemon arguments, e.g. \"--scheduler-fifo\"")
 ap.add_argument("--rtl-bridge", default=None, help="native Verilator bridge; enables backend verilator_rtl for jobs that list it")
 ap.add_argument("--layer1-stim", action="store_true", help="generate one shared Layer-1 sidecar .bin + .truth.u16 per (scenario, seed, rounds, window) and replay it byte-identically across all modes/backends")
 a = ap.parse_args()
-REPO = a.repo; DM = a.daemon or f"{REPO}/software/build_native/avid_daemon"; BR = a.bridge or f"{REPO}/emulator/bridge/build/avid_cosim_bridge"
+REPO = a.repo or subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip(); DM = a.daemon or f"{REPO}/software/build_native/avid_daemon"; BR = a.bridge or f"{REPO}/emulator/bridge/build/avid_cosim_bridge"
 COMMIT = subprocess.check_output(["git", "-C", REPO, "rev-parse", "--short", "HEAD"], text=True).strip()
 WORK = f"{REPO}/run"; os.makedirs(WORK, exist_ok=True)
 
