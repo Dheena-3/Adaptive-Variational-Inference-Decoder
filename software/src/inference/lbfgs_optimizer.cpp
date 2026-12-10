@@ -136,12 +136,14 @@ double LBFGSOptimizer::step(NoiseModel &model, const ring_buffer_t &rb) {
     return f;
 }
 
-int LBFGSOptimizer::step_histogram(NoiseModel &model,
-                                   const uint32_t hist[NM_N_STATES],
-                                   int max_iters,
-                                   double *nll_io,
-                                   double *grad_inf_out) {
-    if (!hist || max_iters <= 0 ||
+template <typename EvalNllFn, typename EvalGradFn>
+int LBFGSOptimizer::step_histogram_impl(NoiseModel &model,
+                                        int max_iters,
+                                        double *nll_io,
+                                        double *grad_inf_out,
+                                        EvalNllFn eval_nll,
+                                        EvalGradFn eval_grad) {
+    if (max_iters <= 0 ||
         !NoiseModel::validate_parameter_bounds(model.theta_) ||
         !model.has_valid_hyperparameters()) {
         if (grad_inf_out) *grad_inf_out = 0.0;
@@ -149,13 +151,13 @@ int LBFGSOptimizer::step_histogram(NoiseModel &model,
     }
 
     const int capped_iters = std::min(max_iters, LBFGS_MAX_ITER);
-    double nll = model.compute_nll_from_histogram(hist);
+    double nll = eval_nll();
     int iters_done = 0;
     double g_inf = 0.0;
     Vec direction;
 
     for (int it = 0; it < capped_iters; it++) {
-        model.compute_gradient_from_histogram(hist);
+        eval_grad();
         const Vec g_raw = model.grad();
         Vec g_proj;
         g_inf = compute_projected_grad(model, &g_proj);
@@ -215,7 +217,7 @@ int LBFGSOptimizer::step_histogram(NoiseModel &model,
             for (int i = 0; i < NM_N_PARAMS; i++) {
                 dir_deriv += g_raw(i) * (model.theta_(i) - x0(i));
             }
-            double cand = model.compute_nll_from_histogram(hist);
+            double cand = eval_nll();
             if (std::isfinite(cand) && cand <= nll + LBFGS_C1 * dir_deriv) {
                 nll = cand;
                 accepted = true;
@@ -230,8 +232,45 @@ int LBFGSOptimizer::step_histogram(NoiseModel &model,
         }
     }
 
-    model.compute_gradient_from_histogram(hist);
+    eval_grad();
     if (grad_inf_out) *grad_inf_out = compute_projected_grad(model, nullptr);
     if (nll_io) *nll_io = nll;
     return iters_done;
+}
+
+int LBFGSOptimizer::step_histogram(NoiseModel &model,
+                                   const uint32_t hist[NM_N_STATES],
+                                   int max_iters,
+                                   double *nll_io,
+                                   double *grad_inf_out) {
+    if (!hist) {
+        if (grad_inf_out) *grad_inf_out = 0.0;
+        return 0;
+    }
+    return step_histogram_impl(
+        model,
+        max_iters,
+        nll_io,
+        grad_inf_out,
+        [&]() { return model.compute_nll_from_histogram(hist); },
+        [&]() { model.compute_gradient_from_histogram(hist); });
+}
+
+int LBFGSOptimizer::step_hybrid_histogram(NoiseModel &model,
+                                          const uint32_t labeled32[NM_N_STATES][2],
+                                          const uint32_t window16[NM_N_STATES],
+                                          int max_iters,
+                                          double *nll_io,
+                                          double *grad_inf_out) {
+    if (!labeled32 && !window16) {
+        if (grad_inf_out) *grad_inf_out = 0.0;
+        return 0;
+    }
+    return step_histogram_impl(
+        model,
+        max_iters,
+        nll_io,
+        grad_inf_out,
+        [&]() { return model.compute_hybrid_nll(labeled32, window16); },
+        [&]() { model.compute_hybrid_gradient(labeled32, window16); });
 }

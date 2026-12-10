@@ -245,6 +245,64 @@ static void test_trained_r2d2_checkpoint_and_actions() {
            actions_seen.size());
 }
 
+static void test_hybrid_32state_gradient_and_alias_separation() {
+    auto require = [](bool cond, const char* msg) {
+        if (!cond) {
+            std::fprintf(stderr, "[FAIL] %s\n", msg);
+            std::abort();
+        }
+    };
+
+    NoiseModel nm;
+    nm.init(0.025, 0.015);
+    double p32[32] = {0};
+    nm.compute_joint_distribution_32(p32);
+    double sum32 = 0.0;
+    for (int i = 0; i < 32; ++i) sum32 += p32[i];
+    require(std::abs(sum32 - 1.0) < 1e-12, "32-state distribution must sum to 1");
+
+    const uint32_t win16[16] = {160, 12, 10, 8, 25, 4, 12, 3, 9, 2, 3, 2, 4, 1, 1, 0};
+    uint32_t lab_single[16][2] = {{0}};
+    lab_single[4][0] = 4;
+    lab_single[4][1] = 28; /* logical parity = 1 -> Z3 single-qubit burst */
+    lab_single[0][0] = 180;
+    nm.compute_hybrid_gradient(lab_single, win16);
+    const NoiseModel::GradVec g_ana = nm.grad();
+    const double eps = 1e-6;
+    double max_err = 0.0;
+    for (int e = 0; e < NM_N_PARAMS; ++e) {
+        const double orig = nm.theta_(e);
+        nm.theta_(e) = orig + eps;
+        const double f_p = nm.compute_hybrid_nll(lab_single, win16);
+        nm.theta_(e) = orig - eps;
+        const double f_m = nm.compute_hybrid_nll(lab_single, win16);
+        nm.theta_(e) = orig;
+        const double g_fd = (f_p - f_m) / (2.0 * eps);
+        max_err = std::max(max_err, std::abs(g_ana(e) - g_fd));
+    }
+    require(max_err < 1e-7, "32-state hybrid gradient finite-diff mismatch");
+
+    HistogramLBFGSSolver solver;
+    NoiseModel m_single;
+    m_single.init(0.012, 0.008);
+    LBFGSFitDiagnostics ds = {0};
+    solver.fit_hybrid_histogram(m_single, lab_single, win16, 20, &ds);
+    require(m_single.theta_(3) > m_single.theta_(NM_N_QUBIT + 3), "hybrid_a must favor Z3 on single-heavy labels");
+
+    uint32_t lab_pair[16][2] = {{0}};
+    lab_pair[4][0] = 28; /* logical parity = 0 -> Z4Z5 pair burst */
+    lab_pair[4][1] = 4;
+    lab_pair[0][0] = 180;
+    NoiseModel m_pair;
+    m_pair.init(0.012, 0.008);
+    LBFGSFitDiagnostics dp = {0};
+    solver.fit_hybrid_histogram(m_pair, lab_pair, win16, 20, &dp);
+    require(m_pair.theta_(NM_N_QUBIT + 3) > m_pair.theta_(3), "hybrid_a must favor Z4Z5 on pair-heavy labels");
+
+    printf("[PASS] C++ 32-State Hybrid Calibration Fit & Gradient (max_err=%.2e, single Z3=%.4f vs pair Z4Z5=%.4f)\n",
+           max_err, m_single.theta_(3), m_pair.theta_(NM_N_QUBIT + 3));
+}
+
 static void test_causal_scheduler_commit_queue() {
     auto require = [](bool cond, const char* msg) {
         if (!cond) {
@@ -332,6 +390,7 @@ int main(int argc, char* argv[]) {
     test_fast_burst_detector_16round();
     test_trained_r2d2_checkpoint_and_actions();
     test_causal_scheduler_commit_queue();
+    test_hybrid_32state_gradient_and_alias_separation();
     printf("[ALL C++ BASELINE TESTS PASSED]\n");
     return 0;
 }

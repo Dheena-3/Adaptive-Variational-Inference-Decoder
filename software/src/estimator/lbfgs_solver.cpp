@@ -156,6 +156,78 @@ double HistogramLBFGSSolver::fit_histogram(NoiseModel &model,
     return nll;
 }
 
+double HistogramLBFGSSolver::fit_hybrid_histogram(NoiseModel &model,
+                                                  const uint32_t labeled32[NM_N_STATES][2],
+                                                  const uint32_t hist[NM_N_STATES],
+                                                  int max_iters,
+                                                  LBFGSFitDiagnostics *diag_out) {
+    uint64_t lab_total = 0;
+    for (int s = 0; s < NM_N_STATES; s++) {
+        if (labeled32) {
+            lab_total += static_cast<uint64_t>(labeled32[s][0]) + static_cast<uint64_t>(labeled32[s][1]);
+        }
+    }
+    if (lab_total == 0) {
+        return fit_histogram(model, hist, max_iters, diag_out);
+    }
+    if (!NoiseModel::validate_parameter_bounds(model.theta_) ||
+        !model.has_valid_hyperparameters()) {
+        if (diag_out) {
+            diag_out->initial_nll = std::numeric_limits<double>::infinity();
+            diag_out->final_joint_dp_nll = std::numeric_limits<double>::infinity();
+            diag_out->legacy_marginal_nll = std::numeric_limits<double>::infinity();
+            diag_out->final_grad_inf_norm = 0.0;
+            diag_out->iterations_executed = 0;
+            diag_out->converged = false;
+        }
+        return std::numeric_limits<double>::infinity();
+    }
+
+    uint64_t total = lab_total;
+    for (int s = 0; s < NM_N_STATES; s++) {
+        if (hist) total += hist[s];
+    }
+    const double init_nll = model.compute_hybrid_nll(labeled32, hist);
+    if (total < AVID_SOLVER_MIN_WINDOW_SAMPLES || max_iters <= 0) {
+        if (diag_out) {
+            diag_out->initial_nll = init_nll;
+            diag_out->final_joint_dp_nll = init_nll;
+            diag_out->legacy_marginal_nll = hist ? model.compute_legacy_marginal_nll_from_histogram(hist) : init_nll;
+            diag_out->final_grad_inf_norm = 0.0;
+            diag_out->iterations_executed = 0;
+            diag_out->converged = false;
+        }
+        return init_nll;
+    }
+
+    model.clamp_params();
+    const double saved_caller_lambda = model.prior_lambda_;
+    const double p0 = model.is_basis_z() ? 0.005 : 0.012;
+    const double p_pair0 = model.is_basis_z() ? 0.002 : 0.008;
+    for (int i = 0; i < NM_N_QUBIT; i++) {
+        model.prior_theta_(i) = p0;
+    }
+    for (int k = 0; k < NM_N_CROSSTALK; k++) {
+        model.prior_theta_(NM_N_QUBIT + k) = p_pair0;
+    }
+
+    double nll = init_nll;
+    double g_inf = 0.0;
+    opt_.reset();
+    int iters = opt_.step_hybrid_histogram(model, labeled32, hist, max_iters, &nll, &g_inf);
+    model.prior_lambda_ = saved_caller_lambda;
+
+    if (diag_out) {
+        diag_out->initial_nll         = init_nll;
+        diag_out->final_joint_dp_nll  = nll;
+        diag_out->legacy_marginal_nll = hist ? model.compute_legacy_marginal_nll_from_histogram(hist) : nll;
+        diag_out->final_grad_inf_norm = g_inf;
+        diag_out->iterations_executed = iters;
+        diag_out->converged           = (std::isfinite(nll) && nll > 0.0 && g_inf < 0.25);
+    }
+    return nll;
+}
+
 double HistogramLBFGSSolver::fit_legacy_marginal_histogram(NoiseModel &model,
                                                            const uint32_t hist[NM_N_STATES],
                                                            int max_iters) {

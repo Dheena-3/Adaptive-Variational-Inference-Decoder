@@ -35,3 +35,10 @@ may be proposed only after both are scored on the criteria below.
 
 ## Not covered
 Simulated labels only, d = 3, code-capacity noise. Neither rule is validated until it runs on the frozen binary.
+
+## C++ Frozen-Binary Integration (`G3`)
+- Exposed via `avid_daemon --calibration-rule veto|hybrid_a|hybrid_ab` (default `veto`, preserving Rule B backward compatibility):
+  - `veto` (Rule B): per-syndrome Wilson 95% upper-bound veto (`pair_rule_veto_mask_`) over 16-bin `fit_histogram`.
+  - `hybrid_a` (Rule A): exact 32-state $(s, \ell)$ joint-DP likelihood (`HistogramLBFGSSolver::fit_hybrid_histogram`) combining labeled `(16x2)` calibration counts and unlabeled `16`-bin window counts with no heuristic veto.
+  - `hybrid_ab` (Preregistered Hybrid): Rule A's 32-state hybrid fit for $\theta$ plus Rule B's per-syndrome Wilson veto for projection safety.
+- Validated end-to-end on the compiled C++ `avid_daemon` + native Verilator `avid_cosim_bridge` in `tests/test_frozen_binary_calibration_rules.py`.

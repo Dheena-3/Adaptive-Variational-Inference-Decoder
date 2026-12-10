@@ -45,11 +45,18 @@ public:
         return basis_z_ ? NM_EVENT_SIGNATURES_Z_BASIS[e] : NM_EVENT_SIGNATURES[e];
     }
 
+    uint8_t event_logical_parity(int e) const;
+
     void compute_joint_distribution();
+
+    void compute_joint_distribution_32(double out_p32[32]) const;
 
     double compute_nll(const ring_buffer_t &rb);
 
     double compute_nll_from_histogram(const uint32_t hist[NM_N_STATES]);
+
+    double compute_hybrid_nll(const uint32_t labeled32[NM_N_STATES][2],
+                              const uint32_t window16[NM_N_STATES]) const;
 
     /** Checked 16-bin histogram NLL entrypoint rejecting nullptr or n_bins != 16 */
     bool compute_nll_from_histogram_checked(const uint32_t *hist,
@@ -71,6 +78,9 @@ public:
     void compute_gradient(const ring_buffer_t &rb);
 
     void compute_gradient_from_histogram(const uint32_t hist[NM_N_STATES]);
+
+    void compute_hybrid_gradient(const uint32_t labeled32[NM_N_STATES][2],
+                                 const uint32_t window16[NM_N_STATES]);
 
     /** Compute local diagonal Laplace/Fisher posterior variance in theta space for V2 82-D uncertainty. */
     void compute_posterior_variance_diag(uint32_t effective_rounds,

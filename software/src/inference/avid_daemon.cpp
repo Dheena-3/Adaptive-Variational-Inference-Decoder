@@ -705,6 +705,7 @@ int main(int argc, char *argv[]) {
     std::string state_out_str;
     std::string trace_out_str;
     std::string calibration_mode_str = "auto";
+    std::string calibration_rule_str = "veto";
     int         controller_model_ver = 2;
     int         calibration_shots    = 0;
     int         calibration_labels   = 0;   /* ADDED (Sachin) */
@@ -963,6 +964,18 @@ int main(int argc, char *argv[]) {
                 return 2;
             }
             calibration_label_flip = v;
+        } else if (std::strcmp(argv[i], "--calibration-rule") == 0) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "[avid_daemon] Missing value for --calibration-rule\n");
+                return 2;
+            }
+            calibration_rule_str = argv[++i];
+            if (calibration_rule_str != "veto" &&
+                calibration_rule_str != "hybrid_a" &&
+                calibration_rule_str != "hybrid_ab") {
+                std::fprintf(stderr, "[avid_daemon] Invalid --calibration-rule (expected veto|hybrid_a|hybrid_ab)\n");
+                return 2;
+            }
         } else if (std::strcmp(argv[i], "--burst-start") == 0) {
             if (i + 1 >= argc) {
                 std::fprintf(stderr, "[avid_daemon] Missing value for --burst-start\n");
@@ -1188,6 +1201,7 @@ int main(int argc, char *argv[]) {
      * upper bound of that failure rate is below 0.5. Labels are never used during evaluation rounds. */
     int lab_n[16] = {0};
     int lab_k[16] = {0};
+    uint32_t lab_sl[16][2] = {{0}};
     unsigned lab_veto = 0u;
     int lab_used = 0;
     double lab_elapsed_us = 0.0;
@@ -1224,9 +1238,14 @@ int main(int argc, char *argv[]) {
                 }
             }
             lab_n[ls & 0xFu]++;
+            uint8_t l_true = static_cast<uint8_t>(((ez >> 0) ^ (ez >> 3) ^ (ez >> 6)) & 1u);
             bool lab_fail = is_logical_z_error_d3(ez, decode_static_b0_z_d3(ls));
             /* ADDED: label readout error on its own stream, so flip = 0 leaves every other draw unchanged */
-            if (calibration_label_flip > 0.0 && rand_uniform01(&lab_flip_rng) < calibration_label_flip) lab_fail = !lab_fail;
+            if (calibration_label_flip > 0.0 && rand_uniform01(&lab_flip_rng) < calibration_label_flip) {
+                lab_fail = !lab_fail;
+                l_true ^= 1u;
+            }
+            lab_sl[ls & 0xFu][l_true & 1u]++;
             if (lab_fail) lab_k[ls & 0xFu]++;
         }
         for (int g = 1; g < 16; ++g) {
@@ -1237,11 +1256,13 @@ int main(int argc, char *argv[]) {
             lab_nk += std::to_string(g) + ":" + std::to_string(lab_n[g]) + ":" + std::to_string(lab_k[g]) + ";";
         }
         if (calibration_label_flip > 0.0) lab_nk = "flip=" + std::to_string(calibration_label_flip) + ";" + lab_nk;
-        g_model_z.pair_rule_veto_mask_ = static_cast<uint16_t>(lab_veto);
+        g_model_z.pair_rule_veto_mask_ = (calibration_rule_str == "hybrid_a") ? 0u : static_cast<uint16_t>(lab_veto);
         avid_profiler_end(&lab_prof);
         lab_elapsed_us = lab_prof.last_elapsed_us;
         lab_used = calibration_labels;
     }
+    const bool use_hybrid_fit = (calibration_labels > 0) &&
+                                (calibration_rule_str == "hybrid_a" || calibration_rule_str == "hybrid_ab");
 
     /* Isolated Bridge 4 pre-evaluation calibration pass (never touches evaluation RNG or held-out stream) */
     const bool cal_enabled = (calibration_mode_str == "on") ||
@@ -1284,7 +1305,11 @@ int main(int argc, char *argv[]) {
             cal_hx[csx & 0xFu]++;
             cal_hz[csz & 0xFu]++;
         }
-        g_solver.fit_histogram(g_model_z, cal_hx, lbfgs_max_iters, nullptr);
+        if (use_hybrid_fit) {
+            g_solver.fit_hybrid_histogram(g_model_z, lab_sl, cal_hx, lbfgs_max_iters, nullptr);
+        } else {
+            g_solver.fit_histogram(g_model_z, cal_hx, lbfgs_max_iters, nullptr);
+        }
         g_solver.fit_histogram(g_model_x, cal_hz, std::min(12, lbfgs_max_iters), nullptr);
         g_model_z.prior_theta_ = g_model_z.theta_;
         g_model_x.prior_theta_ = g_model_x.theta_;
@@ -1697,8 +1722,10 @@ int main(int argc, char *argv[]) {
                 last_nll = g_model_z.compute_nll_from_histogram(hist_x);
                 last_marginal_nll = g_model_z.compute_legacy_marginal_nll_from_histogram(hist_x);
             } else {
-                /* Dual-basis Exact 16-State Joint-DP L-BFGS on BOTH hist_x and hist_z */
-                last_nll = g_solver.fit_histogram(g_model_z, hist_x, lbfgs_max_iters, &diag_z);
+                /* Dual-basis Exact Joint-DP L-BFGS (16-state window or 32-state hybrid labeled+window for G3) */
+                last_nll = use_hybrid_fit
+                               ? g_solver.fit_hybrid_histogram(g_model_z, lab_sl, hist_x, lbfgs_max_iters, &diag_z)
+                               : g_solver.fit_histogram(g_model_z, hist_x, lbfgs_max_iters, &diag_z);
                 g_solver.fit_histogram(g_model_x, hist_z, std::min(12, lbfgs_max_iters), &diag_x);
                 last_marginal_nll = diag_z.legacy_marginal_nll;
                 last_grad_inf     = diag_z.final_grad_inf_norm;
@@ -2086,6 +2113,7 @@ int main(int argc, char *argv[]) {
                 "  \"last_posterior_var_21_mean\": %.6e,\n"
                 "  \"calibration\": {\n"
                 "    \"calibration_id\": \"%s\",\n"
+                "    \"calibration_rule\": \"%s\",\n"
                 "    \"status\": \"%s\",\n"
                 "    \"shot_count\": %d,\n"
                 "    \"elapsed_us\": %.2f,\n"
@@ -2201,6 +2229,7 @@ int main(int argc, char *argv[]) {
                 last_res_tvd,
                 post_var_mean,
                 cal_id.c_str(),
+                calibration_rule_str.c_str(),
                 cal_status.c_str(),
                 cal_shots_used,
                 cal_elapsed_us,

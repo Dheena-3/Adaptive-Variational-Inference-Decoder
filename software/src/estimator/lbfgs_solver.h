@@ -23,6 +23,12 @@ public:
                          int max_iters = 20,
                          LBFGSFitDiagnostics *diag_out = nullptr);
 
+    double fit_hybrid_histogram(NoiseModel &model,
+                                const uint32_t labeled32[NM_N_STATES][2],
+                                const uint32_t hist[NM_N_STATES],
+                                int max_iters = 20,
+                                LBFGSFitDiagnostics *diag_out = nullptr);
+
     double fit_legacy_marginal_histogram(NoiseModel &model,
                                          const uint32_t hist[NM_N_STATES],
                                          int max_iters = 20);

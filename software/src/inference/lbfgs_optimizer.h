@@ -40,7 +40,22 @@ public:
                        double *nll_io = nullptr,
                        double *grad_inf_out = nullptr);
 
+    /** Projected two-loop L-BFGS over joint (labeled32 + window16) 32-state hybrid NLL (Dhaya Rule A / Hybrid AB). */
+    int step_hybrid_histogram(NoiseModel &model,
+                              const uint32_t labeled32[NM_N_STATES][2],
+                              const uint32_t window16[NM_N_STATES],
+                              int max_iters,
+                              double *nll_io = nullptr,
+                              double *grad_inf_out = nullptr);
+
 private:
+    template <typename EvalNllFn, typename EvalGradFn>
+    int step_histogram_impl(NoiseModel &model,
+                            int max_iters,
+                            double *nll_io,
+                            double *grad_inf_out,
+                            EvalNllFn eval_nll,
+                            EvalGradFn eval_grad);
     Vec s_hist_[LBFGS_M];   /* Parameter differences: s_k = θ_{k+1} - θ_k */
     Vec y_hist_[LBFGS_M];   /* Gradient differences:  y_k = g_{k+1} - g_k  */
     double rho_[LBFGS_M];   /* ρ_k = 1 / (y_k^T s_k) */

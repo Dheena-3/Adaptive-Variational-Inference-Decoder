@@ -127,6 +127,45 @@ void NoiseModel::compute_joint_distribution() {
     }
 }
 
+uint8_t NoiseModel::event_logical_parity(int e) const {
+    static const uint8_t kLogicalZ[NM_N_QUBIT] = {1u, 0u, 0u, 1u, 0u, 0u, 1u, 0u, 0u}; /* X_L = X0 X3 X6 */
+    static const uint8_t kLogicalX[NM_N_QUBIT] = {1u, 1u, 1u, 0u, 0u, 0u, 0u, 0u, 0u}; /* Z_L = Z0 Z1 Z2 */
+    const uint8_t *l_q = basis_z_ ? kLogicalX : kLogicalZ;
+    if (e >= 0 && e < NM_N_QUBIT) {
+        return l_q[e];
+    }
+    if (e >= NM_N_QUBIT && e < NM_N_PARAMS) {
+        const auto &pr = NM_CROSSTALK_PAIRS[e - NM_N_QUBIT];
+        return static_cast<uint8_t>(l_q[pr.i] ^ l_q[pr.j]);
+    }
+    return 0u;
+}
+
+void NoiseModel::compute_joint_distribution_32(double out_p32[32]) const {
+    if (!out_p32) {
+        return;
+    }
+    std::memset(out_p32, 0, sizeof(double) * 32u);
+    out_p32[0] = 1.0;
+
+    double next_dist[32];
+    for (int e = 0; e < NM_N_PARAMS; e++) {
+        const uint8_t g = event_signature(e);
+        const uint8_t l = event_logical_parity(e);
+        const double pe = sanitize_prob(theta_(e), (e < NM_N_QUBIT) ? 0.012 : 0.008);
+        if ((g == 0u && l == 0u) || pe == 0.0) {
+            continue;
+        }
+        for (int idx = 0; idx < 32; idx++) {
+            const int s = idx >> 1;
+            const int b = idx & 1;
+            const int flip_idx = ((s ^ g) << 1) | (b ^ l);
+            next_dist[idx] = (1.0 - pe) * out_p32[idx] + pe * out_p32[flip_idx];
+        }
+        std::memcpy(out_p32, next_dist, sizeof(next_dist));
+    }
+}
+
 void NoiseModel::compute_p_eff() {
     for (int v = 0; v < NM_N_QUBIT; v++) {
         double p_acc = sanitize_prob(theta_(v), 0.012);
@@ -184,6 +223,43 @@ double NoiseModel::compute_nll_from_histogram(const uint32_t hist[NM_N_STATES]) 
         const double emp_p = (double)hist[s] * inv_total;
         const double mod_p = std::max(p_joint_(s), 1e-15);
         nll -= emp_p * std::log(mod_p);
+    }
+    if (prior_lambda_ > 0.0) {
+        ParamVec diff = theta_ - prior_theta_;
+        nll += 0.5 * prior_lambda_ * diff.squaredNorm();
+    }
+    return nll;
+}
+
+double NoiseModel::compute_hybrid_nll(const uint32_t labeled32[NM_N_STATES][2],
+                                      const uint32_t window16[NM_N_STATES]) const {
+    if (!validate_parameter_bounds(theta_) || !has_valid_hyperparameters()) {
+        return std::numeric_limits<double>::infinity();
+    }
+    uint64_t total = 0;
+    for (int s = 0; s < NM_N_STATES; s++) {
+        if (window16) total += window16[s];
+        if (labeled32) total += static_cast<uint64_t>(labeled32[s][0]) + static_cast<uint64_t>(labeled32[s][1]);
+    }
+    if (total == 0) {
+        return 0.0;
+    }
+
+    double p32[32];
+    compute_joint_distribution_32(p32);
+    const double inv_total = 1.0 / static_cast<double>(total);
+    double nll = 0.0;
+    for (int s = 0; s < NM_N_STATES; s++) {
+        const double p0 = std::max(p32[s << 1], 1e-15);
+        const double p1 = std::max(p32[(s << 1) | 1], 1e-15);
+        const double pm = std::max(p32[s << 1] + p32[(s << 1) | 1], 1e-15);
+        if (labeled32) {
+            if (labeled32[s][0] > 0u) nll -= (static_cast<double>(labeled32[s][0]) * inv_total) * std::log(p0);
+            if (labeled32[s][1] > 0u) nll -= (static_cast<double>(labeled32[s][1]) * inv_total) * std::log(p1);
+        }
+        if (window16 && window16[s] > 0u) {
+            nll -= (static_cast<double>(window16[s]) * inv_total) * std::log(pm);
+        }
     }
     if (prior_lambda_ > 0.0) {
         ParamVec diff = theta_ - prior_theta_;
@@ -333,6 +409,61 @@ void NoiseModel::compute_gradient_from_histogram(const uint32_t hist[NM_N_STATES
         for (int s = 0; s < NM_N_STATES; s++) {
             const double dp_s = (p_joint_(s ^ g) - p_joint_(s)) / denom;
             ge_acc += weights[s] * dp_s;
+        }
+        grad_(e) = ge_acc;
+    }
+
+    if (prior_lambda_ > 0.0) {
+        grad_ += prior_lambda_ * (theta_ - prior_theta_);
+    }
+}
+
+void NoiseModel::compute_hybrid_gradient(const uint32_t labeled32[NM_N_STATES][2],
+                                         const uint32_t window16[NM_N_STATES]) {
+    grad_.setZero();
+    if (!validate_parameter_bounds(theta_) || !has_valid_hyperparameters()) {
+        return;
+    }
+
+    uint64_t total = 0;
+    for (int s = 0; s < NM_N_STATES; s++) {
+        if (window16) total += window16[s];
+        if (labeled32) total += static_cast<uint64_t>(labeled32[s][0]) + static_cast<uint64_t>(labeled32[s][1]);
+    }
+    if (total == 0) {
+        return;
+    }
+
+    double p32[32];
+    compute_joint_distribution_32(p32);
+    const double inv_total = 1.0 / static_cast<double>(total);
+
+    double weights[32];
+    for (int s = 0; s < NM_N_STATES; s++) {
+        const double p0 = std::max(p32[s << 1], 1e-15);
+        const double p1 = std::max(p32[(s << 1) | 1], 1e-15);
+        const double pm = std::max(p32[s << 1] + p32[(s << 1) | 1], 1e-15);
+        const double w_win = (window16 && window16[s] > 0u) ? -(static_cast<double>(window16[s]) * inv_total) / pm : 0.0;
+        const double l0 = (labeled32 && labeled32[s][0] > 0u) ? -(static_cast<double>(labeled32[s][0]) * inv_total) / p0 : 0.0;
+        const double l1 = (labeled32 && labeled32[s][1] > 0u) ? -(static_cast<double>(labeled32[s][1]) * inv_total) / p1 : 0.0;
+        weights[s << 1]       = l0 + w_win;
+        weights[(s << 1) | 1] = l1 + w_win;
+    }
+
+    for (int e = 0; e < NM_N_PARAMS; e++) {
+        const uint8_t g = event_signature(e);
+        const uint8_t l = event_logical_parity(e);
+        if (g == 0u && l == 0u) {
+            grad_(e) = 0.0;
+            continue;
+        }
+        const double pe = sanitize_prob(theta_(e), (e < NM_N_QUBIT) ? 0.012 : 0.008);
+        const double denom = 1.0 - 2.0 * pe;
+        double ge_acc = 0.0;
+        for (int idx = 0; idx < 32; idx++) {
+            const int flip_idx = (((idx >> 1) ^ g) << 1) | ((idx & 1) ^ l);
+            const double dp = (p32[flip_idx] - p32[idx]) / denom;
+            ge_acc += weights[idx] * dp;
         }
         grad_(e) = ge_acc;
     }
