@@ -30,12 +30,16 @@ def tool(cmd):
 def build(repo, rtl_bridge, extra):
     tracked = git(repo, "ls-files", "-z").split("\0")  # every tracked file, not a hand-picked list
     files = {p: sha(os.path.join(repo, p)) for p in tracked if p and os.path.isfile(os.path.join(repo, p))}
-    bins = {p: sha(os.path.join(repo, p)) for p in BINARIES + ([rtl_bridge] if rtl_bridge else []) if os.path.exists(os.path.join(repo, p) if not os.path.isabs(p) else p)}
-    if rtl_bridge and os.path.isabs(rtl_bridge) and os.path.exists(rtl_bridge): bins[rtl_bridge] = sha(rtl_bridge)
+    bins = {p: sha(os.path.join(repo, p)) for p in BINARIES if os.path.exists(os.path.join(repo, p))}
+    ck = os.environ.get("AVID_CHECKPOINT_PATH")   # the daemon loads this before the tracked default checkpoint
     return dict(
         git_commit=git(repo, "rev-parse", "HEAD"), git_tree=git(repo, "rev-parse", "HEAD^{tree}"),
         tracked_file_count=len(files), tracked_files=files, binaries=bins,
-        extra={p: sha(p) for p in extra},
+        inputs=dict(rtl_bridge=os.path.abspath(rtl_bridge) if rtl_bridge else None, extra=[os.path.abspath(p) for p in extra],
+                    checkpoint_env=os.path.abspath(ck) if ck else None),
+        rtl_bridge={os.path.abspath(rtl_bridge): sha(rtl_bridge)} if rtl_bridge else {},
+        extra={os.path.abspath(p): sha(p) for p in extra},
+        checkpoint_env={os.path.abspath(ck): sha(ck)} if ck else {},
         challenger_files={f: sha(os.path.join(HERE, f)) for f in CHALLENGER_FILES},
         tools={"python": platform.python_version(), "platform": platform.platform(), "cmake": tool(["cmake", "--version"]),
                "cc": tool(["cc", "--version"]), "verilator": tool(["verilator", "--version"])})
@@ -55,11 +59,12 @@ def cmd_create(a):
 
 
 def cmd_verify(a):
-    old = json.load(open(a.manifest)); new = build(a.repo, a.rtl_bridge, a.extra)
+    old = json.load(open(a.manifest)); inp = old.get("inputs", {})   # the optional inputs are read back from the manifest
+    new = build(a.repo, a.rtl_bridge or inp.get("rtl_bridge"), a.extra or inp.get("extra", []))
     bad = []
     for k in ("git_commit", "git_tree"):
         if old[k] != new[k]: bad.append(f"{k}: {old[k][:12]} != {new[k][:12]}")
-    for sec in ("tracked_files", "binaries", "extra", "challenger_files"):
+    for sec in ("tracked_files", "binaries", "rtl_bridge", "extra", "checkpoint_env", "challenger_files"):
         for p in sorted(set(old[sec]) | set(new[sec])):
             if old[sec].get(p) != new[sec].get(p): bad.append(f"{sec}: {p} differs or is missing")
     print("IDENTICAL" if not bad else "DIFFERENT:\n  " + "\n  ".join(bad)); return 1 if bad else 0

@@ -18,7 +18,7 @@ def sh(cmd, **kw): return subprocess.run(cmd, capture_output=True, text=True, **
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--repo", required=True); ap.add_argument("--frozen-commit", required=True); ap.add_argument("--out", required=True)
-    ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--seed-file"); ap.add_argument("--manifest")
+    ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--seed-file"); ap.add_argument("--manifest"); ap.add_argument("--commitment", default=COMMITMENT, help="published sha256 commitment of the seed block (a rerun uses a new one)")
     ap.add_argument("--adapter", default=os.path.join(HERE, "adapter_daemon.py")); ap.add_argument("--adapter-extra", default="", help="extra adapter arguments")
     ap.add_argument("--expect", choices=["stock", "fixed"], default="fixed"); ap.add_argument("--only", default=None, help="comma list, e.g. T1,T3")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
@@ -28,9 +28,10 @@ def main():
         seed_base, mode = 7000, "dry-run (public seeds, not an evaluation)"
     else:
         if not (a.seed_file and a.manifest): sys.exit("evaluation needs --seed-file and --manifest (or use --dry-run)")
+        if os.listdir(a.out): sys.exit("REFUSED: evaluation needs a fresh, empty output directory (no earlier results may be present)")
         v = sh([sys.executable, os.path.join(HERE, "manifest.py"), "verify", "--repo", a.repo, "--manifest", a.manifest]); log.append(("manifest verify", v.stdout.strip()))
         if v.returncode: sys.exit("REFUSED: repository differs from the frozen manifest\n" + v.stdout)
-        r = sh([sys.executable, os.path.join(HERE, "manifest.py"), "reveal", "--seed-file", a.seed_file, "--commitment", COMMITMENT]); log.append(("seed commitment", r.stdout.strip()))
+        r = sh([sys.executable, os.path.join(HERE, "manifest.py"), "reveal", "--seed-file", a.seed_file, "--commitment", a.commitment]); log.append(("seed commitment", r.stdout.strip()))
         if r.returncode: sys.exit("REFUSED: sealed seeds do not match the published commitment\n" + r.stdout)
         seed_base, mode = json.load(open(a.seed_file))["seed_base"], f"evaluation (sealed block {json.load(open(a.seed_file))['seed_base']}..+99)"
     wanted = set(a.only.split(",")) if a.only else None
@@ -39,18 +40,28 @@ def main():
         if wanted and tid not in wanted: continue
         d = os.path.join(a.out, tid.lower()); os.makedirs(d, exist_ok=True); jobs, res, ver = (os.path.join(d, f) for f in ("jobs.json", "results.jsonl", "verdict.json"))
         t0 = time.time()
-        jcmd = [sys.executable, os.path.join(HERE, script), "jobs", "--seed-base", str(seed_base), "--n-seeds", str(n), "--out", jobs]
+        for f in (jobs, res, ver, os.path.join(d, "verdict.txt")):
+            if os.path.exists(f): os.remove(f)          # nothing from an earlier invocation may be scored
+        jn = n if not a.dry_run else min(n, 30)         # public dry-run seeds are 7000 to 7029
+        jcmd = [sys.executable, os.path.join(HERE, script), "jobs", "--seed-base", str(seed_base), "--n-seeds", str(jn), "--out", jobs]
         if tid == "T4": jcmd += ["--stim-dir", os.path.join(a.out, "stimulus")]
         sh(jcmd, check=True)
+        jl = json.load(open(jobs)); rtl_on = "--rtl-bridge" in a.adapter_extra
+        expected = sum(len([b for b in j.get("backends", ["reference"]) if b != "verilator_rtl" or rtl_on]) for j in jl)
         ad = sh([sys.executable, a.adapter, jobs, res, "--repo", a.repo] + a.adapter_extra.split())
         log.append((f"{tid} adapter", ad.stdout.strip().splitlines()[-1] if ad.stdout.strip() else ad.stderr[-200:]))
-        if not os.path.exists(res): rows.append((tid, "INCONCLUSIVE", "adapter produced no results", 2, 0)); continue
+        def rej(msg): rows.append((tid, "INCONCLUSIVE", msg, 2, round(time.time() - t0)))
+        if ad.returncode != 0 or not os.path.exists(res): rej(f"adapter failed (exit {ad.returncode}); no result is scored"); continue
         recs = [json.loads(l) for l in open(res) if l.strip()]
-        bad_c = sorted({r.get("pipeline_commit") for r in recs if not (head.startswith(str(r.get("pipeline_commit"))) or str(r.get("pipeline_commit")).startswith(head[:7]))})
+        if len(recs) != expected: rej(f"incomplete: {len(recs)} records for {expected} scheduled runs"); continue
+        isid = lambda c: isinstance(c, str) and len(c) >= 7 and all(ch in "0123456789abcdef" for ch in c) and head.startswith(c)
+        bad_c = sorted({str(r.get("pipeline_commit")) for r in recs if not isid(r.get("pipeline_commit"))})
         bad_s = sorted({r["seed"] for r in recs if not (seed_base <= r["seed"] < seed_base + 100)})
-        if bad_c or bad_s:
-            msg = f"results rejected: pipeline_commit values {bad_c} not the frozen commit; seeds {bad_s[:5]} outside the block"
-            rows.append((tid, "INCONCLUSIVE", msg, 2, round(time.time() - t0))); continue
+        if bad_c or bad_s: rej(f"results rejected: pipeline_commit values {bad_c} not the frozen commit; seeds {bad_s[:5]} outside the block"); continue
+        if tid == "T4":
+            want = {(j["seed"], j["mode"], j.get("kind")): j.get("stimulus_sha256") for j in jl}
+            bad_h = [r for r in recs if want.get((r["seed"], r["mode"], r.get("kind"))) != r.get("stimulus_sha256")]
+            if bad_h: rej(f"{len(bad_h)} T4 records carry a stimulus_sha256 different from their job's file"); continue
         ck = sh([sys.executable, os.path.join(HERE, script), "check", "--results", res, "--json", ver] + ([ "--expect", a.expect] if tid == "T2" else []))
         open(os.path.join(d, "verdict.txt"), "w").write(ck.stdout)
         rows.append((tid, {0: "PASS", 1: "FAIL", 2: "INCONCLUSIVE"}.get(ck.returncode, "ERROR"), ck.stdout.strip(), ck.returncode, round(time.time() - t0)))
