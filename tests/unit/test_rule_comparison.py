@@ -128,9 +128,10 @@ def test_rule_comparison(rtl):
                                  wrong_alias=kw / REPEATS, wrong_hi=wilson(kw, REPEATS)[1]))
                 print(f"{name:28s} {rule:9s} N={n:4d} ler={v.mean():6.2f} floor={floor:5.2f} "
                       f"wrong={kw}/{REPEATS} worse-than-static={worse}/{REPEATS}")
-    ART.mkdir(exist_ok=True)
-    with open(ART / "rule_comparison_AB.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+    if RUN:
+        ART.mkdir(exist_ok=True)
+        with open(ART / "rule_comparison_full.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     print("\nSmallest N with wrong-alias Wilson upper bound <= 10%:")
     for rule in rules:
         for name, _, _ in FIXTURES:
