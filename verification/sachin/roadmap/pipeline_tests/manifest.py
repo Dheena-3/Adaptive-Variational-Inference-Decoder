@@ -7,7 +7,6 @@ every tracked file in the pipeline directories (listed below), sha256 of the bui
 test and pre-registration files used by the challenger.  Standard library only."""
 import argparse, hashlib, json, os, platform, subprocess, sys
 
-PIPE_DIRS = ["software/src", "emulator", "rtl", "checkpoints", "models", "layer1", "layer2", "layer3", "layer4", "layer5"]
 BINARIES = ["software/build_native/avid_daemon", "emulator/bridge/build/avid_cosim_bridge"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHALLENGER_FILES = sorted(f for f in os.listdir(HERE) if f.endswith((".py", ".md")))
@@ -29,7 +28,7 @@ def tool(cmd):
 
 
 def build(repo, rtl_bridge, extra):
-    tracked = git(repo, "ls-files", "-z", "--", *PIPE_DIRS).split("\0")
+    tracked = git(repo, "ls-files", "-z").split("\0")  # every tracked file, not a hand-picked list
     files = {p: sha(os.path.join(repo, p)) for p in tracked if p and os.path.isfile(os.path.join(repo, p))}
     bins = {p: sha(os.path.join(repo, p)) for p in BINARIES + ([rtl_bridge] if rtl_bridge else []) if os.path.exists(os.path.join(repo, p) if not os.path.isabs(p) else p)}
     if rtl_bridge and os.path.isabs(rtl_bridge) and os.path.exists(rtl_bridge): bins[rtl_bridge] = sha(rtl_bridge)

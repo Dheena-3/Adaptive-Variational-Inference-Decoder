@@ -45,6 +45,12 @@ def main():
         ad = sh([sys.executable, a.adapter, jobs, res, "--repo", a.repo] + a.adapter_extra.split())
         log.append((f"{tid} adapter", ad.stdout.strip().splitlines()[-1] if ad.stdout.strip() else ad.stderr[-200:]))
         if not os.path.exists(res): rows.append((tid, "INCONCLUSIVE", "adapter produced no results", 2, 0)); continue
+        recs = [json.loads(l) for l in open(res) if l.strip()]
+        bad_c = sorted({r.get("pipeline_commit") for r in recs if not (head.startswith(str(r.get("pipeline_commit"))) or str(r.get("pipeline_commit")).startswith(head[:7]))})
+        bad_s = sorted({r["seed"] for r in recs if not (seed_base <= r["seed"] < seed_base + 100)})
+        if bad_c or bad_s:
+            msg = f"results rejected: pipeline_commit values {bad_c} not the frozen commit; seeds {bad_s[:5]} outside the block"
+            rows.append((tid, "INCONCLUSIVE", msg, 2, round(time.time() - t0))); continue
         ck = sh([sys.executable, os.path.join(HERE, script), "check", "--results", res, "--json", ver] + ([ "--expect", a.expect] if tid == "T2" else []))
         open(os.path.join(d, "verdict.txt"), "w").write(ck.stdout)
         rows.append((tid, {0: "PASS", 1: "FAIL", 2: "INCONCLUSIVE"}.get(ck.returncode, "ERROR"), ck.stdout.strip(), ck.returncode, round(time.time() - t0)))
