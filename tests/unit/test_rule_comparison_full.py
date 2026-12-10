@@ -18,7 +18,7 @@ except ImportError:
     from tests.unit.test_burst_sweeps import rtl  # noqa: F401
 
 RUN = os.environ.get("AVID_RULES_FULL") == "1"
-REPEATS = int(os.environ.get("AVID_RULES_REPEATS", 100))
+REPEATS = int(os.environ.get("AVID_RULES_REPEATS", 100 if RUN else 2))
 N_LIST = [0, 64, 128, 256, 512, 1024]
 MIN_PENALTY, WRONG_MAX = 1.0, 0.10
 ART = pathlib.Path(__file__).parent / "artifacts"
@@ -40,7 +40,6 @@ def build_fixtures():
     return fx
 
 
-@pytest.mark.skipif(not RUN, reason="slow; set AVID_RULES_FULL=1")
 def test_rule_comparison_full(rtl):
     sd = [int(TBS.LOG[c]) for c in rtl(TBS.llrs(TBS.BASE))]
     rules = dict(TRC.RULES)
@@ -70,10 +69,10 @@ def test_rule_comparison_full(rtl):
                                  wilson_lo=lo, wilson_hi=hi, worse_than_static=worse / REPEATS))
                 print(f"{name:28s} {rule:9s} N={n:4d} ler={v.mean():6.2f} floor={floor:5.2f} "
                       f"wrong={kw}/{REPEATS} [{lo:.2f},{hi:.2f}] worse-than-static={worse}/{REPEATS}")
-    ART.mkdir(exist_ok=True)
-    with open(ART / "rule_comparison_full.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-
+    if RUN:
+        ART.mkdir(exist_ok=True)
+        with open(ART / "rule_comparison_full.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     pick = lambda **kw: [r for r in rows if all(r[k] == v for k, v in kw.items())]
     print(f"\n=== Wrong-alias at N=512 (k/n, Wilson 95%), {REPEATS} repeats; '-' = no alias penalty ===")
     for fx in dict.fromkeys(r["fixture"] for r in rows):

@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "verification" / "sachin" / "roadmap" / "scripts")
 from tests.unit.test_sachin_crosscheck import theta as sachin_theta  # his four rate vectors
 
 RUN = os.environ.get("AVID_RULES") == "1"
-REPEATS = int(os.environ.get("AVID_RULES_REPEATS", 100))
+REPEATS = int(os.environ.get("AVID_RULES_REPEATS", 100 if RUN else 2))
 N_LIST = [0, 64, 128, 256, 512]
 SEED_LABELS, SEED_WINDOW = 6111, 6222          # fresh, disjoint from earlier runs and Sachin's ranges
 W = TLB.W
@@ -103,7 +103,6 @@ PARTNER = {"Z4Z5 burst": "Z3 burst", "Z3 burst": "Z4Z5 burst",
            "sachin_heldout_multi_pair": "sachin_heldout_alias_single",
            "sachin_heldout_alias_single": "sachin_heldout_multi_pair"}
 
-@pytest.mark.skipif(not RUN, reason="slow; set AVID_RULES=1")
 def test_rule_comparison(rtl):
     sd = [int(TBS.LOG[c]) for c in rtl(TBS.llrs(TBS.BASE))]
     rules = dict(RULES); rules["B_veto"] = make_rule_B(sd)
