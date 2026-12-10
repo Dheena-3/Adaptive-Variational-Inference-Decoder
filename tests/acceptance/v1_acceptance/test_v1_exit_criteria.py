@@ -3,6 +3,7 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import time
@@ -10,7 +11,7 @@ import time
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_v1_canonical_report_and_live_rtl_bridge() -> None:
+def test_v1_canonical_report_and_live_rtl_bridge(tmp_path: Path) -> None:
     rep = json.loads(
         (REPO_ROOT / "reports/v1/integration/cloudshell_v1_integration_10scenarios_report.json").read_text(
             encoding="utf-8"
@@ -33,26 +34,29 @@ def test_v1_canonical_report_and_live_rtl_bridge() -> None:
     )
     assert "ref_mismatches=0" in proc_rtl.stdout
 
-    sock_path = "/tmp/avid_cosim_pytest.sock"
+    sock_path = Path(f"/tmp/avid_v1_exit_{os.getpid()}.sock")
+    sock_path.unlink(missing_ok=True)
     srv_proc = subprocess.Popen(
-        [str(bridge_srv), "--socket", sock_path, "--allow-negative-tests", "--max-clients", "2"],
+        [str(bridge_srv), "--socket", str(sock_path), "--allow-negative-tests", "--max-clients", "4"],
         cwd=str(REPO_ROOT),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
     )
     try:
-        for _ in range(50):
-            if Path(sock_path).exists():
+        for _ in range(100):
+            if sock_path.exists():
                 break
             time.sleep(0.02)
+        assert sock_path.exists()
         proc_br = subprocess.run(
-            [str(bridge_tb), sock_path], cwd=str(REPO_ROOT), capture_output=True, text=True, check=True
+            [str(bridge_tb), str(sock_path)], cwd=str(REPO_ROOT), capture_output=True, text=True, check=True
         )
         assert proc_br.returncode == 0
     finally:
         srv_proc.terminate()
         srv_proc.wait(timeout=5)
+        sock_path.unlink(missing_ok=True)
 
     # Verify trained R2D2 checkpoint SHA-256 provenance
     ckpt_bin = REPO_ROOT / "checkpoints/r2d2_v1_trained.bin"

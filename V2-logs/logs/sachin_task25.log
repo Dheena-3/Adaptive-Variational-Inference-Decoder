@@ -1,0 +1,15 @@
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/phase2/task25_calibration/run_cal_batch.py correlated_noise,heldout_alias_single_08 2026-2029 4096 256 /home/tirthahaque/avid_run/V2-logs/logs/task25_v2_runs.json
+[exit=0]
+--- STDOUT ---
+done correlated_noise 2026
+done correlated_noise 2027
+done correlated_noise 2028
+done correlated_noise 2029
+done heldout_alias_single_08 2026
+done heldout_alias_single_08 2027
+done heldout_alias_single_08 2028
+done heldout_alias_single_08 2029
+ALL DONE 40 failed 0
+
+--- STDERR ---
+

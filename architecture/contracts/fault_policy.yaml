@@ -1,37 +1,38 @@
 # A09 / Q18–Q19 — Deterministic Fault Containment & Fallback Policy Contract
-schema_version: "1.0.0"
+schema_version: "1.1.0"
 contract_id: "fault_policy_v1"
 
 states:
   - "NOMINAL_ADAPTIVE"                  # Normal operation: ARM commits validated LLR updates
   - "HOLD_LAST_GOOD_EPOCH"              # Transient fault: retain last committed active LLR bank, skip commit
-  - "STATIC_DEFAULT_FALLBACK"           # Persistent fault (>=3 consecutive failures): revert shadow/active to calibrated p0=0.01 LLRs
+  - "STATIC_DEFAULT_FALLBACK"           # Persistent fault (>=3 consecutive failures): revert shadow/active to calibrated static prior LLRs
+  - "DEGRADED_BYPASS"                   # Hardware bus / MMIO write failure: latch bypass protection
 
 triggers:
-  - trigger_id: "F01_PACKET_MAGIC_OR_CRC_INVALID"
-    condition: "packet header magic != 0xAAEC0002/0xAAEC0001 or reserved bits non-zero"
+  - trigger_id: "F01_PACKET_FRAMING_OR_FLAGS_INVALID"
+    condition: "stream byte_len == 0 or (byte_len % 8) != 0, VALID flag == 0, PARITY_ERR flag != 0, or reserved flag bits [7:4] != 0"
     transition: "NOMINAL_ADAPTIVE -> HOLD_LAST_GOOD_EPOCH"
-    action: "Discard corrupted packet batch, mark current window invalid, do not run L-BFGS."
+    action: "Reject packet/stream without mutating caller output struct (*out) or accepted stream state (has_seen_first, last_seq_id, last_epoch_id, valid_count); increment diagnostic counter invalid_flag_count, and for clean monotonic VALID=0 readout-dropout packets (PARITY_ERR==0, reserved==0, epoch_id >= last_epoch_id, seq_id == (last_seq_id + 1 + pending_dropout_span) mod 2^32) increment pending_dropout_span."
 
-  - trigger_id: "F02_SEQUENCE_GAP_OR_DUPLICATE"
-    condition: "seq_id[t] != (seq_id[t-1] + 1) mod 65536"
+  - trigger_id: "F02_SEQUENCE_GAP_DUPLICATE_OR_EPOCH_REGRESS"
+    condition: "epoch_id[t] < last_epoch_id, or seq_id[t] matches neither (last_seq_id + 1) mod 2^32 nor (when pending_dropout_span > 0) (last_seq_id + 1 + pending_dropout_span) mod 2^32"
     transition: "NOMINAL_ADAPTIVE -> HOLD_LAST_GOOD_EPOCH"
-    action: "Increment gap_counter, flush partial window, require W_min contiguous rounds before resuming."
+    action: "Reject unaccounted sequence gaps, duplicates, and epoch regressions without mutating caller output struct or advancing last_seq_id/last_epoch_id; increment seq_gap_count / seq_dup_count / epoch_regress_count and require W_min >= 64 valid samples before estimator fit."
 
   - trigger_id: "F03_RING_BUFFER_OVERWRITE_STALE_WINDOW"
-    condition: "DMA ingress overwrites unread ring buffer tail before estimator snapshot"
+    condition: "DMA ingress slot full or oversized burst (> 64 packets)"
     transition: "NOMINAL_ADAPTIVE -> HOLD_LAST_GOOD_EPOCH"
-    action: "Reject stale window; take fresh contiguous snapshot."
+    action: "Reject burst and record exact dropped packet count in overflow_drops."
 
   - trigger_id: "F04_ESTIMATOR_NON_CONVERGENCE_OR_NAN"
-    condition: "L-BFGS NLL increases, gradient contains NaN/Inf, or parameters hit hard boundary"
+    condition: "Total samples < 64, non-finite/out-of-bounds theta or prior, or L-BFGS non-convergence"
     transition: "NOMINAL_ADAPTIVE -> HOLD_LAST_GOOD_EPOCH"
-    action: "Reset L-BFGS history, discard proposed theta, do NOT write shadow bank or assert COMMIT."
+    action: "Abort solver fit with converged=false, preserve model parameters, do NOT write shadow bank or assert COMMIT."
 
   - trigger_id: "F05_LLR_OUT_OF_RANGE"
-    condition: "Any proposed q78 LLR <= 0 or NaN"
-    transition: "NOMINAL_ADAPTIVE -> HOLD_LAST_GOOD_EPOCH"
-    action: "Clamp or reject update; retain active bank."
+    condition: "Any proposed q78 LLR outside [64, 12288] (0x0040..0x3000) or non-finite / out-of-(0, 0.5) probability"
+    transition: "NOMINAL_ADAPTIVE / HOLD_LAST_GOOD_EPOCH -> STATIC_DEFAULT_FALLBACK"
+    action: "Reject corrupted candidate quantization bank; select calibrated static prior LLRs (0x0468, p0=0.012) and assert COMMIT (out_should_commit=true) to restore safe static weights."
 
   - trigger_id: "F06_ARM_DEADLINE_OVERRUN"
     condition: "Adaptation cycle wall time > target_period_us (10,000 us)"
@@ -39,11 +40,11 @@ triggers:
     action: "Coalesce/drop stale pending window; never stall FPGA fast-path decoder."
 
   - trigger_id: "F07_PERSISTENT_ADAPTATION_FAILURE"
-    condition: "consecutive_fault_windows >= 3"
+    condition: "consecutive_holds >= 3"
     transition: "HOLD_LAST_GOOD_EPOCH -> STATIC_DEFAULT_FALLBACK"
-    action: "Inject calibrated static p0=0.01 weights into shadow bank, commit once, raise adaptation_unavailable flag."
+    action: "Inject calibrated static p0=0.012 weights into shadow bank and commit safe static prior."
 
 recovery_policy:
   from_hold_to_nominal: "1 valid contiguous window with finite convergent L-BFGS fit within deadline"
-  from_static_fallback_to_nominal: "3 consecutive valid windows with convergent L-BFGS fits"
+  from_static_fallback_to_nominal: "1 valid contiguous window with convergent L-BFGS fit within deadline and bus_ok"
   safety_disclaimer: "Retaining the last-known-good or static calibrated LLR epoch guarantees deterministic decoder execution without mid-decode corruption; it does NOT claim a universal mathematical bound that LER is never worse than static BP under arbitrary adversarial drift."

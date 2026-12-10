@@ -21,10 +21,17 @@ def test_v0_closure_report_and_live_cpp_suite() -> None:
     proc = subprocess.run([str(cpp_test)], cwd=str(REPO_ROOT), capture_output=True, text=True, check=True)
     assert "[ALL C++ BASELINE TESTS PASSED]" in proc.stdout
 
-    # Execute compiled daemon self-test
+    # Execute compiled controller daemon and L4 HAL guest twin self-tests
+    ctrl_bin = REPO_ROOT / "software/build_native/avid_daemon"
+    assert ctrl_bin.exists()
+    proc_c = subprocess.run(
+        [str(ctrl_bin), "--self-test"], cwd=str(REPO_ROOT), capture_output=True, text=True, check=True
+    )
+    assert "Self-test passed" in proc_c.stdout
+
     daemon_bin = REPO_ROOT / "emulator/qemu/images/avid_daemon_x86_64"
     assert daemon_bin.exists()
     proc_d = subprocess.run(
         [str(daemon_bin), "--self-test"], cwd=str(REPO_ROOT), capture_output=True, text=True, check=True
     )
-    assert "Self-test passed" in proc_d.stdout
+    assert ("self-test PASS" in proc_d.stdout) or ("Self-test passed" in proc_d.stdout)

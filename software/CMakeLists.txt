@@ -25,6 +25,7 @@ set(AVID_CORE_SOURCES
     src/custom_engine/cycle_accurate_bp_engine.cpp
     ${CMAKE_SOURCE_DIR}/../deployment/cpp/model_loader.cpp
     ${CMAKE_SOURCE_DIR}/../deployment/cpp/r2d2_runtime.cpp
+    ${CMAKE_SOURCE_DIR}/../deployment/cpp/observation_adapter.cpp
 )
 
 add_executable(avid_daemon
@@ -55,3 +56,22 @@ target_compile_options(test_baseline_suite PRIVATE -O2 -Wall)
 target_compile_definitions(test_baseline_suite PRIVATE EIGEN_DONT_PARALLELIZE)
 
 install(TARGETS avid_daemon DESTINATION bin)
+
+set(AVID_L4_HAL_SOURCES
+    src/driver/weight_reg_driver.c
+    src/driver/weight_bank_driver.c
+    src/hal/physical_backend.cpp
+    src/hal/simulation_backend.cpp
+    src/custom_engine/cycle_accurate_bp_engine.cpp
+)
+
+add_executable(avid_hal_guest_daemon
+    ${AVID_L4_HAL_SOURCES}
+    src/guest/avid_hal_guest_daemon.cpp
+)
+
+target_include_directories(avid_hal_guest_daemon PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_compile_options(avid_hal_guest_daemon PRIVATE -O2 -Wall -Wextra)

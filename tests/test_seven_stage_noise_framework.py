@@ -76,10 +76,11 @@ def test_stage7_exact_joint_syndrome_logical_distribution_and_oracle() -> None:
     assert np.allclose(np.sum(post, axis=1), 1.0)
     assert 0.0 < ler_oracle < 0.25
 
-    # Verify syndrome-aliased pair has close marginal P(s) but distinct P(l | s)
+    # Verify syndrome-aliased pair has identical marginal P(s) but distinct P(l | s) and optimal LER
     _, _, alias = engine.construct_syndrome_aliased_pair(theta, delta=0.02)
-    assert alias["tvd_marginal_syndrome"] < 0.025
+    assert alias["tvd_marginal_syndrome"] < 1e-12
     assert alias["max_logical_posterior_diff"] > 0.05
+    assert abs(alias["ler_oracle_a"] - alias["ler_oracle_b"]) > 1e-3
 
 
 def test_stage7_statistical_validation_and_shared_trajectory_decoders() -> None:

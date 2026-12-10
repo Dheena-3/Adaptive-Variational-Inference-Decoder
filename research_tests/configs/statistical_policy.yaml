@@ -1,0 +1,24 @@
+statistical_policy:
+  independent_unit: trajectory_id
+  bootstrap:
+    method: paired_trajectory_bca_bootstrap
+    secondary_comparison_method: paired_trajectory_percentile_bootstrap
+    n_resamples: 10000
+    seed: 2026
+    confidence_level: 0.95
+  hypothesis_testing:
+    primary_paired_test: wilcoxon_signed_rank
+    allow_silent_ttest_substitution: false
+    zero_difference_policy: explicit_status_all_zero_differences
+  multiple_testing:
+    method: holm_bonferroni
+    enforce_declared_families: true
+    separate_exploratory_family: true
+  pooled_binomial_ci:
+    method: clopper_pearson
+    role: descriptive_only_under_independence_assumption
+  matched_stimulus_verification:
+    require_identical_stimulus_sha256: true
+    require_identical_event_ids: true
+    require_identical_record_count: true
+    seed_only_pairing_allowed: false

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CorrectionRecord",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "trial_id", "round_idx", "s_x", "s_z", "corr_x_mask", "corr_z_mask",
+    "bp_cycles", "hw_epoch", "logical_error_z", "logical_error_x", "valid"
+  ],
+  "properties": {
+    "trial_id": {"type": "string", "minLength": 1},
+    "round_idx": {"type": "integer", "minimum": 0},
+    "s_x": {"type": "integer", "minimum": 0, "maximum": 15},
+    "s_z": {"type": "integer", "minimum": 0, "maximum": 15},
+    "corr_x_mask": {"type": "integer", "minimum": 0, "maximum": 511},
+    "corr_z_mask": {"type": "integer", "minimum": 0, "maximum": 511},
+    "bp_cycles": {"type": "integer", "minimum": 1},
+    "hw_epoch": {"type": "integer", "minimum": 0},
+    "logical_error_z": {"type": "boolean"},
+    "logical_error_x": {"type": "boolean"},
+    "valid": {"type": "boolean"}
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "research_tests/logs/checkpoints/soak_checkpoint_05m.jsonl": {
+    "bytes": 17683,
+    "sha256": "b26cfc46df471d0b2a6b857b9c29de56d5638f7a47e1a6f74727a97b925f7452"
+  },
+  "research_tests/logs/checkpoints/soak_checkpoint_10m.jsonl": {
+    "bytes": 35437,
+    "sha256": "a0ef56807ba1d3bd80ad2a2876b4a839e7e960936c09a0487ca9c89b7c66076a"
+  },
+  "research_tests/logs/checkpoints/soak_checkpoint_15m.jsonl": {
+    "bytes": 53805,
+    "sha256": "1bf3152288a3ac0279b75c3191c06cc668a55c3de3745ee5684143e1a3686608"
+  },
+  "research_tests/logs/checkpoints/soak_checkpoint_20m.jsonl": {
+    "bytes": 72192,
+    "sha256": "9b376083222f53cb67357afedaf04a63a82a5a968e0746c742d36ce3eb78ff60"
+  },
+  "research_tests/logs/checkpoints/soak_checkpoint_25m.jsonl": {
+    "bytes": 90032,
+    "sha256": "414079af99e9996a208ea7d3cec63fa3570dd11cd6578ec4fa880199b5fa8259"
+  },
+  "research_tests/logs/checkpoints/soak_checkpoint_30m.jsonl": {
+    "bytes": 108523,
+    "sha256": "c68bcc578594052c6f6a767545009e3357cb1b72bde8406a9a23d0ca1a1198de"
+  },
+  "research_tests/logs/checkpoints/stage_01_02_validators_provenance.log": {
+    "bytes": 1921,
+    "sha256": "14b111fd75afa582d9c76cd6a322903a55efbc1b987a17723e7200e0a44f9fa2"
+  },
+  "research_tests/logs/checkpoints/stage_03_05_cpp_verilator_bridge.log": {
+    "bytes": 6568,
+    "sha256": "b0ec308ae1384ca5a4ed0d401d4a6e841df6ee2434f3ff35d469a636dd168f39"
+  },
+  "research_tests/logs/checkpoints/stage_06_qemu_pytest_baseline.log": {
+    "bytes": 19926,
+    "sha256": "dc11bb49dd5dd104355fb1b42c18c9b8f19c80aa87d317fbce264df78c2fff89"
+  },
+  "research_tests/logs/checkpoints/stage_07_09_scientific_campaign.log": {
+    "bytes": 254,
+    "sha256": "01cec70e043e1350510e8fb66c1d02549698eea04ebdbedfcaa00ad09d19d08e"
+  },
+  "research_tests/logs/checkpoints/stage_10_11_analysis_and_groups.log": {
+    "bytes": 7108,
+    "sha256": "5119b180483d83cf51cba3dc30651d7e3bce54558113905930cea8d4dd836e01"
+  },
+  "research_tests/logs/checkpoints/stage_12_13_modular_pytest.log": {
+    "bytes": 410,
+    "sha256": "97f90b7c3ea02898274ae08853c241c8e75705a403d09511d1b222a733dc1d39"
+  },
+  "research_tests/logs/checkpoints/stage_post_soak_pytest_00_15.log": {
+    "bytes": 180,
+    "sha256": "b1aa4c4251ac884e0c65d1cf6be2a0f5d7055050b539589577de4df7c60ce4f3"
+  }
+}

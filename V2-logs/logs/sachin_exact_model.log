@@ -1,0 +1,11 @@
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/exact_model.py
+[exit=0]
+--- STDOUT ---
+correlated_noise             static 8.828%  optimal 4.055%  pair-rule table 4.663%
+alias_single_hot_matched     static 3.273%  optimal 3.250%  pair-rule table 11.010%
+heldout_multi_pair_12_67     static 15.455%  optimal 5.165%  pair-rule table 14.133%
+heldout_alias_single_08      static 4.527%  optimal 4.527%  pair-rule table 13.182%
+histogram identity: matched single vs pair max |dP(s)| = 2.2e-16; held-out single vs pair = 2.2e-16
+
+--- STDERR ---
+

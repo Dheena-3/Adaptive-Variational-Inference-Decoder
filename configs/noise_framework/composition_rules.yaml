@@ -1,6 +1,6 @@
 # Physical Noise Composition Rules
 # Distinguishes binary Pauli error mask composition (bitwise XOR modulo 2)
-# from continuous independent Bernoulli mechanism probability composition (XOR parity convolution).
+# from continuous independent Bernoulli mechanism probability composition (independent union).
 
 schema_version: "1.0"
 
@@ -15,8 +15,8 @@ binary_pauli_composition:
 
 continuous_probability_composition:
   representation: "float64_21_mechanism_bernoulli_vector"
-  operator: "bernoulli_xor_parity_convolution"
-  formula: "p_k_composite(t_n) = 0.5 * (1.0 - prod_{j=1..G} (1.0 - 2.0 * p_{j,k}(t_n)))"
+  operator: "independent_bernoulli_union"
+  formula: "p_k_composite(t_n) = 1.0 - prod_{j=1..G} (1.0 - p_{j,k}(t_n))"
   clip_min: 1.0e-6
   clip_max: 0.48
 

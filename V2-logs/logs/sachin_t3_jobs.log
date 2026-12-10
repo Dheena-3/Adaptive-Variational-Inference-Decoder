@@ -1,0 +1,6 @@
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/t3_label_veto_heldout.py jobs --seed-base 7000 --n-seeds 20 --out /home/tirthahaque/avid_run/V2-logs/logs/work_t3/t3.jobs.json
+[exit=0]
+--- STDOUT ---
+
+--- STDERR ---
+

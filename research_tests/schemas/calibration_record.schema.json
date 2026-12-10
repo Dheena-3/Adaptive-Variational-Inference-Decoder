@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CalibrationRecord",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "calibration_id", "source_trial_ids", "shot_count", "elapsed_time",
+    "posterior", "uncertainty", "model_version", "input_hash", "status"
+  ],
+  "properties": {
+    "calibration_id": {"type": "string", "minLength": 1},
+    "source_trial_ids": {"type": "array", "items": {"type": "string"}},
+    "shot_count": {"type": "integer", "minimum": 0},
+    "elapsed_time": {"type": "number", "minimum": 0},
+    "posterior": {
+      "type": "object",
+      "required": ["mean_21", "var_21"],
+      "properties": {
+        "mean_21": {"type": "array", "minItems": 21, "maxItems": 21, "items": {"type": "number"}},
+        "var_21": {"type": "array", "minItems": 21, "maxItems": 21, "items": {"type": "number", "minimum": 0}}
+      }
+    },
+    "uncertainty": {"type": "object"},
+    "model_version": {"type": "string", "minLength": 1},
+    "input_hash": {"type": "string", "minLength": 8},
+    "status": {"type": "string", "enum": ["success", "rejected", "incomplete", "failed"]}
+  }
+}

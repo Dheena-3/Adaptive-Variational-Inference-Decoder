@@ -1,0 +1,16 @@
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/t3_label_veto_heldout.py check --results /home/tirthahaque/avid_run/V2-logs/logs/work_t3/t3.results.jsonl --json /home/tirthahaque/avid_run/V2-logs/logs/sachin_t3_verdict.json
+[exit=0]
+--- STDOUT ---
+T3: label veto on held-out aliases (G3)
+  [PASS        ] C1 truth scoring: scoring sources ['generator_truth']
+  [PASS        ] C2 calibration seeds disjoint: recorded and different from every evaluation seed
+  [PASS        ] C3 static LER heldout_alias_single_08: measured 4.418% vs exact 4.527% (z = -1.5, limit 4)
+  [PASS        ] C3 static LER heldout_multi_pair_12_67: measured 15.547% vs exact 15.455% (z = +0.7, limit 4)
+  [PASS        ] C4 heldout_alias_single_08 joint_dp_proj: -63.9% [-69.2, -56.1] (98.75% interval), rule upper < 0, n = 20
+  [PASS        ] C4 heldout_alias_single_08 avid_r2d2: -40.2% [-44.3, -35.6] (98.75% interval), rule upper < 0, n = 20
+  [PASS        ] C4 heldout_multi_pair_12_67 joint_dp_proj: -5.8% [-9.4, -2.3] (98.75% interval), rule upper < +2%, n = 20
+  [PASS        ] C4 heldout_multi_pair_12_67 avid_r2d2: -5.2% [-8.8, -1.8] (98.75% interval), rule upper < +2%, n = 20
+  => PASS
+
+--- STDERR ---
+

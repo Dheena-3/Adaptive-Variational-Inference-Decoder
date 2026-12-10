@@ -1,0 +1,7 @@
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/adapter_daemon.py /home/tirthahaque/avid_run/V2-logs/logs/work_t5/t5.jobs.json /home/tirthahaque/avid_run/V2-logs/logs/work_t5/t5.results.jsonl --repo /home/tirthahaque/avid_run --workers 4 --rtl-bridge /home/tirthahaque/avid_run/emulator/verilator/models/avid_cosim_bridge
+[exit=0]
+--- STDOUT ---
+24 records written, 0 failed, pipeline_commit d79a3e9
+
+--- STDERR ---
+

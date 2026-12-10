@@ -1,0 +1,46 @@
+{
+ "test": "T1",
+ "overall": "PASS",
+ "checks": [
+  [
+   "C1 same histogram",
+   "PASS",
+   "exact model: max |dP(s)| = 2.2e-16 (limit 1e-9)"
+  ],
+  [
+   "C2 truth scoring",
+   "PASS",
+   "scoring sources ['generator_truth']"
+  ],
+  [
+   "C3 static LER correlated_noise",
+   "PASS",
+   "measured 8.795% vs exact 8.828% (z = -0.4, limit 4)"
+  ],
+  [
+   "C3 static LER alias_single_hot_matched",
+   "PASS",
+   "measured 3.180% vs exact 3.273% (z = -1.7, limit 4)"
+  ],
+  [
+   "C4 pair gain joint_dp_proj",
+   "PASS",
+   "-49.4% [-51.2, -47.5], rule: upper CI < -30%, n = 25"
+  ],
+  [
+   "C4 pair gain avid_r2d2",
+   "PASS",
+   "-49.9% [-51.4, -48.3], rule: upper CI < -30%, n = 25"
+  ],
+  [
+   "C5 single harm joint_dp_proj",
+   "PASS",
+   "+205.5% [+196.0, +214.3], rule: lower CI > +100%, n = 25"
+  ],
+  [
+   "C5 single harm avid_r2d2",
+   "PASS",
+   "+209.7% [+199.6, +219.8], rule: lower CI > +100%, n = 25"
+  ]
+ ]
+}

@@ -1,0 +1,16 @@
+$ python3 /home/tirthahaque/avid_run/verification/sachin/roadmap/pipeline_tests/t1_matched_alias_trap.py check --results /home/tirthahaque/avid_run/V2-logs/logs/work_t1/t1.results.jsonl --json /home/tirthahaque/avid_run/V2-logs/logs/sachin_t1_verdict.json
+[exit=0]
+--- STDOUT ---
+T1: matched alias trap
+  [PASS        ] C1 same histogram: exact model: max |dP(s)| = 2.2e-16 (limit 1e-9)
+  [PASS        ] C2 truth scoring: scoring sources ['generator_truth']
+  [PASS        ] C3 static LER correlated_noise: measured 8.795% vs exact 8.828% (z = -0.4, limit 4)
+  [PASS        ] C3 static LER alias_single_hot_matched: measured 3.180% vs exact 3.273% (z = -1.7, limit 4)
+  [PASS        ] C4 pair gain joint_dp_proj: -49.4% [-51.2, -47.5], rule: upper CI < -30%, n = 25
+  [PASS        ] C4 pair gain avid_r2d2: -49.9% [-51.4, -48.3], rule: upper CI < -30%, n = 25
+  [PASS        ] C5 single harm joint_dp_proj: +205.5% [+196.0, +214.3], rule: lower CI > +100%, n = 25
+  [PASS        ] C5 single harm avid_r2d2: +209.7% [+199.6, +219.8], rule: lower CI > +100%, n = 25
+  => PASS
+
+--- STDERR ---
+
