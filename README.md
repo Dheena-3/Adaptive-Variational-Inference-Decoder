@@ -2,11 +2,13 @@
 
 **Adaptive Variational Inference Decoder (AVID)** is an uncertainty-aware, dual-timescale adaptive decoding architecture for the rotated $[[9,1,3]]$ Calderbank–Shor–Steane (CSS) surface code under non-stationary and spatially correlated ($ZZ$ crosstalk, telegraph TLS, burst, and readout-dropout) noise.
 
-This branch (`AVID_EPJ_Patches`) hosts the complete **synthesizable `250 MHz` SystemVerilog RTL decoder (`aa_qec_top`)**, the **closed-loop full-system zero-skip publication-gate suite, VCD waveforms, tables & 300-DPI figures (`research_tests/results/`)**, the **canonical test suites (`simulation/tests/`, `tests/`, `research_tests/`)**, and the **unified end-to-end pipeline runners (`run_publication_gate.sh`, `run_end_to_end.sh`)**.
+This branch (`AVID_EPJ_Patches`) hosts the complete **synthesizable `250 MHz` SystemVerilog RTL decoder (`aa_qec_top`)**, the **closed-loop full-system zero-skip 13-stage publication-gate suite, VCD waveforms, tables & 300-DPI figures (`research_tests/results/`, `V2-logs/`)**, the **canonical test suites (`simulation/tests/`, `tests/`, `research_tests/`, `verification/sachin/roadmap/`)**, and the **unified end-to-end runners (`run_publication_gate.sh`, `run_end_to_end.sh`, `run_scripts/`)**.
 
+- **Current Frozen Tag / Verified Clean Gate (`C_code` -> `C_results`):** `avid-v2-s1-s8-sachin-pr20-2026-12-10` (`d79a3e9` -> `cab84bf`, merged cleanly on `AVID_EPJ_Patches`)
 - **Frozen R2D2 V2 Checkpoint (`310,720 B`) SHA-256:** `4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da`
 - **Publication Gate Report:** [`research_tests/results/AVID_Publication_Gate_Report.md`](research_tests/results/AVID_Publication_Gate_Report.md)
-- **Statistical Analysis Report & Tables:** [`research_tests/results/reports/AVID_Statistical_Report.md`](research_tests/results/reports/AVID_Statistical_Report.md), [`research_tests/results/tables/campaign_statistical_table.csv`](research_tests/results/tables/campaign_statistical_table.csv)
+- **Statistical & Confirmatory S1–S8 Reports:** [`research_tests/results/reports/AVID_Statistical_Report.md`](research_tests/results/reports/AVID_Statistical_Report.md), [`research_tests/results/reports/AVID_Statistical_Acceptance_Report.md`](research_tests/results/reports/AVID_Statistical_Acceptance_Report.md), [`research_tests/results/tables/campaign_statistical_table.csv`](research_tests/results/tables/campaign_statistical_table.csv)
+- **End-to-End Runner & V2 Archive Index:** [`run_scripts/README.md`](run_scripts/README.md), [`V2-logs/v2_logs_manifest.json`](V2-logs/v2_logs_manifest.json)
 - **Dedicated Layer 5 RTL Architecture Doc:** [`docs/traceability/LAYER5_RTL_README.md`](docs/traceability/LAYER5_RTL_README.md)
 - **Consolidated Traceability Reports:** [`docs/traceability/report.md`](docs/traceability/report.md)
 
@@ -64,18 +66,18 @@ export PATH="$HOME/.local/bin:$HOME/.local/verilator/bin:$HOME/.local/avid-toolc
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 ```
 
-### 2.2 Multi-Branch Provenance & Checkpoint Integrity
+### 2.2 Multi-Branch & Unified Provenance Integrity
 
-`run_end_to_end.sh`, `scripts/run_all_5_layers.sh`, and `research_tests/run_research_tests.sh` automatically clone any missing checkouts at the recorded commits below (keeping standalone driver checkouts separate from pinned checkouts under `~/avid-e2e/`) and verify all target checkouts match the pinned commits, failing fast on any mismatch:
+`AVID_EPJ_Patches` integrates all 5 layers plus `research_tests/`, `run_scripts/`, `V2-logs/`, and the V2 `verification/sachin/roadmap/` suite under strict `C_code -> C_results` provenance separation (`research_tests/common/provenance.py`). Historical layer branches remain recorded below alongside the unified Dec 10 gate:
 
-| Layer / Suite | Git Branch | Verified Commit | Key Provenance Artifact |
+| Layer / Suite | Git Branch / Location | Verified Commit | Key Provenance Artifact |
 | :--- | :--- | :---: | :--- |
 | **Layer 1** | `layer1-noise-stimulus` | `809c359` | `configs/noise_framework/framework_v1.yaml` (`95/95` pytest) |
 | **Layer 2** | `layer2-r2d2-training-deploy` | `f1cf5d5` | `checkpoints/v2/r2d2_v2_trained.bin` (`SHA-256: 4ac02356...da8da`) |
 | **Layer 3** | `layer3-slow-loop-software` | `b49d0ea` | `validation/layer3/runs/full_layer3_v1/acceptance/gate_evaluation.json` |
 | **Layer 4** | `layer4-cosim-bridge-emu` | `190b206` | `validation/layer4/runs/remediated_full_layer4_v1/acceptance/gate_evaluation.json` |
 | **Layer 5** | `layer5-fpga-rtl-decoder` | `d3159f3` | `validation/layer5/runs/remediated_full_layer5_v1/manifests/rtl_build_provenance.json` |
-| **Publication Gate** | `research-publication-tests` *(also in `./research_tests/`)* | `a6f930b` | `research_tests/results/json/publication_gate_master_summary.json` |
+| **Unified Publication Gate & Soak** | `AVID_EPJ_Patches` (`./research_tests/`, `./V2-logs/`) | `d79a3e9` (`C_results`: `cab84bf`) | `research_tests/results/json/publication_gate_master_summary.json` |
 
 ```bash
 # Quick clone of this unified branch on a clean machine:
@@ -87,40 +89,43 @@ cd avid
 
 ## 3. Proper Run Commands
 
-### 3.1 One-Command Unified End-to-End Pipeline (`run_end_to_end.sh`)
+### 3.1 Canonical 13-Stage Publication Gate (`run_publication_gate.sh` / `run_end_to_end.sh`)
+
+[`run_end_to_end.sh`](run_end_to_end.sh) delegates directly to [`run_publication_gate.sh`](run_publication_gate.sh) (zero-skip enforced via JUnit XML):
 
 ```bash
-# Default E2E run: L1->L5 suites (auto-bootstraps missing branches) + Closed-Loop RTL Pub Gate + 300-DPI Plots
-bash run_end_to_end.sh
+# Canonical clean 13-stage publication gate (--soak-seconds 0; includes Stage 11c Sachin V2 suite + V2-logs)
+bash run_publication_gate.sh --clean --require-clean-git --soak-seconds 0
+# (or via convenience wrappers:)
+bash run_end_to_end.sh --clean --require-clean-git
+bash run_scripts/run_all_tests.sh
 
-# Full clean rebuild from scratch (forces fresh L1->L5 execution & clean Verilator RTL rebuild)
-bash run_end_to_end.sh --clean --rebuild-rtl
+# Full clean 13-stage gate INCLUDING the 31-minute (1860s) continuous Verilator RTL + daemon soak
+bash run_publication_gate.sh --clean --require-clean-git --long-horizon
 
-# Include offline Layer 2 R2D2 V2 training & C++17 checkpoint export first
-bash run_end_to_end.sh --retrain-l2 --clean --rebuild-rtl
-
-# Run ONLY the closed-loop full-system RTL publication gate & 6 300-DPI figures
-bash run_end_to_end.sh --only-publication-gate --rebuild-rtl
+# Standalone 31-minute Verilator RTL soak + post-soak verification (from run_scripts/)
+bash run_scripts/run_long_soak_31m.sh
 ```
 
-### 3.2 Stage-by-Stage Individual Commands
+### 3.2 Modular & Benchmark Suite Wrappers (`run_scripts/`, `research_tests/`, `verification/sachin/`)
+
+See [`run_scripts/README.md`](run_scripts/README.md) for the complete 16-script one-line index:
 
 ```bash
-# ── Option A: 5-Layer Master Bundler (clones L1->L5 into ~/avid-e2e & builds ~/avid_all_5_layers_results.tar.gz) ──
-bash scripts/run_all_5_layers.sh --clean
+# ── Stage-by-stage publication & statistical runners ──
+bash run_scripts/run_unit_and_qemu_tests.sh        # C++ baseline, ARM Cortex-A9 + AArch64 QEMU, 411/411 zero-skip pytest
+bash run_scripts/run_rtl_tests.sh                  # Native Verilator RTL + co-sim bridge transactions
+bash run_scripts/run_scientific_campaign.sh        # EXP-01..EXP-11 (1,408 trials) + campaign statistical analyzer
+bash run_scripts/run_s1_s8_protocol.sh             # S1-S8 confirmatory statistical protocol (N_conf=48, P1-P7)
+bash run_scripts/run_groups_and_modular_suites.sh  # Group A/B/C/E/F/BM3/BM4 RTL suites + fig01-fig06 + 79/79 00..15 pytest
 
-# ── Option B: Closed-Loop Full-System RTL Publication Gate + 6 300-DPI Figures (Groups A,B,C,E,F + BM3/BM4) ──
+# ── Sachin V2 pipeline verification & manifest/matrix harness ──
+bash run_scripts/run_sachin_v2_all.sh              # exact_model, selftest, T1, T2 stock, T3, T5 RTL (I1-I6), F10, Task25, recheck
+python3 verification/sachin/roadmap/pipeline_tests/matrix.py --repo . --frozen-commit <HASH> --out /tmp/pt_out --dry-run
+
+# ── Closed-loop publication gate & 5-layer master bundler ──
 bash research_tests/run_research_tests.sh --rebuild-rtl
-
-# ── Option C: Per-Layer Individual Validation Suites (from sibling workspace or ~/avid-e2e) ──
-(cd ../layer1 && bash scripts/run_layer1.sh)          # Layer 1: 95/95 pytest + 10-min 5-noise & ZZ plots
-(cd ../layer2 && \
-  PYTHONPATH=. python3 scripts/train_layer2_v2.py && \
-  PYTHONPATH=. python3 scripts/evaluate_layer2_v2.py && \
-  bash scripts/run_layer2.sh)                         # Layer 2: R2D2 V2 train/eval + C++17 parity (32/32)
-(cd ../layer3 && bash scripts/run_layer3.sh)          # Layer 3: C11/C++17 + ASan/UBSan 257/257, G1-G10
-(cd ../layer4 && bash scripts/run_layer4.sh)          # Layer 4: QEMU ARM/ARM64 + Verilator 223/223, G1-G8
-bash scripts/run_layer5.sh                            # Layer 5: 250 MHz SystemVerilog + SVA 200/200, G1-G8
+bash scripts/run_all_5_layers.sh --clean
 ```
 
 ---
@@ -137,20 +142,27 @@ bash scripts/run_layer5.sh                            # Layer 5: 250 MHz SystemV
 | **Layer 4 — Co-Sim Bridge & QEMU** | `layer4-cosim-bridge-emu` | `223 / 223` IDs | `G1–G8` PASS \| `1,556,693` Verilator RTL cycles \| ARM Cortex-A9 & ARM64 Cortex-A53 lockstep | **PASS** |
 | **Layer 5 — FPGA RTL Decoder** | `layer5-fpga-rtl-decoder` | `200 / 200` IDs | `G1–G8` PASS \| `617,521` Verilator RTL cycles \| `0 / 3,840` Q7.8 mismatches \| `0` commit stalls | **PASS** |
 
-### 4.2 Minimum Publication Gate & Paired Closed-Loop RTL Results (`research_tests/`)
+### 4.2 Minimum Publication Gate & Paired Closed-Loop RTL Results (`research_tests/`, verified at `d79a3e9`)
 
-- **Acceptance Pytest Suite:** `6 / 6` PASS (`research_tests/tests/test_publication_gate_suite.py`)
-- **Total Native Verilator RTL Clock Cycles Simulated:** `11,262,138` cycles (`aa_qec_top.sv` + bound `sva_weight_commit_assertions.sv` @ nominal `250 MHz`)
+- **Zero-Skip Gate Pytest Totals:** `411 / 411` core unit/simulation tests (`Stage 6b`, `0` skipped), `79 / 79` modular `00..15` tests (`Stage 12–13` & post-soak, `0` skipped), and `6 / 6` acceptance gate tests (`research_tests/tests/test_publication_gate_suite.py`).
+- **Total Native Verilator RTL Clock Cycles Simulated in Publication Gate:** `11,262,138` cycles (`aa_qec_top.sv` + bound `sva_weight_commit_assertions.sv` @ nominal `250 MHz`, Verilator `5.020-1`).
 
 | Benchmark ID & Paired Comparison | Paired Seeds ($N$) | Mean $\Delta\text{LER}$ | Relative LER Change | 95% Bootstrap CI (%) | Paired-$t$ $p$-value | Wilcoxon $p$-value |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`A5` Unseen OOD Noise Families (4 families): AVID vs. Static `B0`** | `96` | `0.01561` | **`-9.76%`** | `[-11.65%, -7.94%]` | `4.41e-19` | `2.21e-15` |
-| **`B5` Held-Out Evaluation (`655,360` shots): AVID V2 vs. Static `B0`** | `32` | `0.00397` | **`-5.95%`** | `[-8.91%, -2.97%]` | `6.00e-04` | `1.40e-03` |
-| **`B5` Held-Out Evaluation (`655,360` shots): AVID V2 vs. Memoryless DP** | `32` | `0.00348` | **`-5.25%`** | `[-8.17%, -2.15%]` | `1.60e-03` | `2.90e-03` |
-| **`F10` Full-System Verilator RTL (`L1→L3→L2→L5`): AVID V2 vs. Static `B0`** | `24` | `0.01154` | **`-17.19%`** | `[-20.99%, -13.21%]` | `3.44e-08` | `2.34e-05` |
-| **`F10` Full-System Verilator RTL (`L1→L3→L2→L5`): AVID V2 vs. Memoryless** | `24` | `0.01092` | **`-16.42%`** | `[-20.75%, -11.97%]` | `6.93e-07` | `3.20e-05` |
+| **`A5` Unseen OOD Noise Families (4 families): AVID vs. Static `B0`** | `96` | `0.01561` | **`-9.76%`** | `[-11.63%, -7.97%]` | `4.41e-19` | `2.21e-15` |
+| **`B5` Held-Out Evaluation (`655,360` shots): AVID V2 vs. Static `B0`** | `32` | `0.00397` | **`-5.95%`** | `[-8.92%, -2.96%]` | `6.00e-04` | `1.40e-03` |
+| **`B5` Held-Out Evaluation (`655,360` shots): AVID V2 vs. Memoryless DP** | `32` | `0.00348` | **`-5.25%`** | `[-8.15%, -2.24%]` | `1.60e-03` | `2.90e-03` |
+| **`F10` Full-System Verilator RTL (`L1→L3→L2→L5`): AVID V2 vs. Static `B0`** | `24` | `0.01154` | **`-17.19%`** | `[-21.10%, -13.23%]` | `3.44e-08` | `2.34e-05` |
+| **`F10` Full-System Verilator RTL (`L1→L3→L2→L5`): AVID V2 vs. Memoryless** | `24` | `0.01092` | **`-16.42%`** | `[-20.72%, -11.93%]` | `6.93e-07` | `3.20e-05` |
 
 ![Full-System Closed-Loop RTL & Dual-Timescale Response](research_tests/results/plots/fig05_groupF_full_system_closedloop_and_timescales.png)
+
+### 4.2b Controlled Scientific Campaign (`EXP-01..EXP-11`), `S1–S8` Confirmatory Protocol & 31-Min RTL Soak
+
+- **Scientific Campaign ([`AVID_Statistical_Report.md`](research_tests/results/reports/AVID_Statistical_Report.md)):** `1,408` paired trial rows across `26` comparisons (`Holm-Bonferroni` FWER control over `primary_adaptation` `m=6` & `calibration_budget` `m=5`, trajectory-level BCa 95% CIs, two-sided Wilcoxon signed-rank): `EXP-02` (`+45.84%`, `p=0.000005`), `EXP-03_corr_12` (`+59.75%`, `p=0.000072`), `EXP-04` (`+21.10%`, `p=0.000072`), `EXP-06` (`+65.13%`, `p=0.000005`), `EXP-08` (`+17.67%`, `p=0.000072`), and `EXP-11` (`+42.36%`, `p=0.000072`). `EXP-01` (stationary), `EXP-09` (`hot_single`, `-1.86%`), and `EXP-10` (short burst) are reported candidly under secondary checks.
+- **Confirmatory `S1–S8` Acceptance Protocol ([`AVID_Statistical_Acceptance_Report.md`](research_tests/results/reports/AVID_Statistical_Acceptance_Report.md)):** Prospective `S1` power justification (`min N=24` for 90% SESOI power `delta=0.008`), evaluated on disjoint confirmatory trajectories **`N_conf = 48`** (`seeds >= 50001`). **`7 / 7` scientific propositions (`P1..P7`) PASS** across drift (`+27.75%`), correlated crosstalk (`+60.85%`), noisy readout (`+19.19%`), abrupt switch (`+16.89%`), periodic drift (`+28.30%`), held-out pairs (`+40.82%`), all `5` TOST equivalence controls (`|Δ|` inside `±0.0040..±0.0150`, `p=0.0000`), and `S4` identifiable parameters (`12/21` `RMSE=0.00493`, 95% CI coverage `0.958`, `Slope=1.016`, `Brier=0.05270`).
+- **31.14-Min Continuous Verilator RTL Soak ([`long_horizon_soak_summary.json`](research_tests/results/json/long_horizon_soak_summary.json)):** `1868.18s`, `178 / 178` segments (`2` bridge rotations), `2,916,352` rounds, **`83,369,740` RTL cycles**, `3,152,860` bridge transactions (`0` rejects), `11,209 / 11,209` reconciled commits, bounded bridge memory (`4064 -> 4000 KB` RSS), and `79 / 79` (`0` skipped) post-soak tests.
+- **V2 Collaborator Verification (`verification/sachin/roadmap/` & `V2-logs/`):** Sachin V2 suite passes `exact_model`, `selftest`, `T1`, `T2 stock`, `T3`, **`T5` (`I1..I6` all PASS**, `0/10` unflagged starving runs, `12/12` Verilator==C++, `17.0` cyc), `F10` (`N=24`, **all 24 seeds C++17 parity `< 1e-12`**, `0.06712 -> 0.05558`), `Task25`, and `recheck`, with logs and `24` 300-DPI plots archived in [`V2-logs/`](V2-logs/v2_logs_manifest.json).
 
 ### 4.3 Controller Sufficiency (`C8`, `C9`) & Dual-Timescale Hardware Integrity (`E11`, `E12`, `F4`, `F5`, `F7`)
 
