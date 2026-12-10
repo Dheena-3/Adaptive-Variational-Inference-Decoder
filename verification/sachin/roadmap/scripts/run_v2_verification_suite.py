@@ -9,6 +9,7 @@ runtime (`AVID_EPJ_Patches` @ `c0f4bc5`/`7899c4e`) without modifying C++ runtime
   - t1          : matched alias trap (correlated_noise vs alias_single_hot_matched)
   - t2          : commit delay vs window (--expect fixed)
   - t3          : held-out calibration label veto (G3)
+  - t4          : sidecar truth scoring and fail-closed replay refusal (G2)
   - t5          : RTL invariants I1, I2, I3, I4 (commit_starved), I5 (RTL == C++ mirror), I6 (17.0 cyc)
   - f10         : paired N-seed Verilator RTL closed-loop V2 82-D check
   - task25      : labeled calibration on vs off V2 batch + analysis
@@ -242,6 +243,40 @@ def _plot_t3(rows_path: Path, out_png: Path) -> None:
     plt.close(fig)
 
 
+def _plot_t4(rows_path: Path, out_png: Path) -> None:
+    rows = [json.loads(line) for line in rows_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    kinds = ("sidecar", "zeros", "seqno")
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.0), dpi=300)
+    side_modes = ("static", "joint_dp_proj")
+    vals = [
+        100.0 * sum(r["static_failures"] for r in rows if r.get("kind") == "sidecar" and r.get("mode") == m)
+        / max(1, sum(r["decoded_rounds"] for r in rows if r.get("kind") == "sidecar" and r.get("mode") == m))
+        for m in side_modes
+    ]
+    axes[0].bar(range(len(side_modes)), vals, width=0.45, color=["#6c757d", "#2a9d8f"])
+    axes[0].set_xticks(range(len(side_modes)))
+    axes[0].set_xticklabels(side_modes)
+    axes[0].set_ylabel("Static Reference LER (%)")
+    axes[0].set_title("Sidecar Truth Scoring")
+    axes[0].grid(axis="y", alpha=0.3)
+
+    refused = [sum(1 for r in rows if r.get("kind") == k and r.get("scoring_source") == "none") for k in kinds]
+    scored = [sum(1 for r in rows if r.get("kind") == k and r.get("scoring_source") == "sidecar") for k in kinds]
+    x = np.arange(len(kinds))
+    axes[1].bar(x - 0.18, scored, width=0.35, label="scoring_source=sidecar", color="#2a9d8f")
+    axes[1].bar(x + 0.18, refused, width=0.35, label="scoring_source=none", color="#e76f51")
+    axes[1].set_xticks(x)
+    axes[1].set_xticklabels(kinds)
+    axes[1].set_ylabel("Replay Run Count")
+    axes[1].set_title("Fail-Closed Replay Gate")
+    axes[1].legend(frameon=False)
+    axes[1].grid(axis="y", alpha=0.3)
+    fig.suptitle("Sachin T4: Sidecar Truth Scoring & Fail-Closed Replay (G2)", y=1.02)
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
 def _plot_t5(rows_path: Path, verdict: Dict[str, Any], out_png: Path) -> None:
     rows = [json.loads(line) for line in rows_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     rtl = {(r["seed"], r.get("commit_delay", 0)): r for r in rows if r["backend"] == "verilator_rtl"}
@@ -468,13 +503,14 @@ def main() -> int:
     ap.add_argument(
         "--case",
         default="all",
-        choices=["exact_model", "selftest", "t1", "t2", "t3", "t5", "f10", "task25", "recheck", "collect", "all"],
+        choices=["exact_model", "selftest", "t1", "t2", "t3", "t4", "t5", "f10", "task25", "recheck", "collect", "all"],
     )
     ap.add_argument("--out-dir", default="V2-logs")
     ap.add_argument("--seed-base", type=int, default=7000)
     ap.add_argument("--t1-seeds", type=int, default=25)
     ap.add_argument("--t2-seeds", type=int, default=3)
     ap.add_argument("--t3-seeds", type=int, default=20)
+    ap.add_argument("--t4-seeds", type=int, default=20)
     ap.add_argument("--t5-seeds", type=int, default=3)
     ap.add_argument("--f10-seeds", type=int, default=24)
     ap.add_argument("--task25-seeds", default="2026-2029")
@@ -519,6 +555,67 @@ def main() -> int:
             raise RuntimeError(f"T3 failed: {v3}")
         _plot_t3(Path(v3["results_path"]), plots_dir / "fig_sachin_t3_label_veto.png")
         summary["results"]["t3"] = {"overall": v3["overall"], "checks": v3["checks"]}
+
+    if args.case in ("t4", "all"):
+        work = logs_dir / "work_t4"
+        stim_dir = work / "stimulus"
+        if work.exists():
+            shutil.rmtree(work)
+        stim_dir.mkdir(parents=True, exist_ok=True)
+        jobs_path = work / "t4.jobs.json"
+        res_path = work / "t4.results.jsonl"
+        ver_path = logs_dir / "sachin_t4_verdict.json"
+        _run_cmd(
+            [
+                sys.executable,
+                str(PIPELINE_DIR / "t4_truth_scoring.py"),
+                "jobs",
+                "--seed-base",
+                str(args.seed_base),
+                "--n-seeds",
+                str(args.t4_seeds),
+                "--stim-dir",
+                str(stim_dir),
+                "--out",
+                str(jobs_path),
+            ],
+            PIPELINE_DIR,
+            env,
+            logs_dir / "sachin_t4_jobs.log",
+        )
+        _run_cmd(
+            [
+                sys.executable,
+                str(PIPELINE_DIR / "adapter_daemon.py"),
+                str(jobs_path),
+                str(res_path),
+                "--workers",
+                str(args.workers),
+            ],
+            REPO_ROOT,
+            env,
+            logs_dir / "sachin_t4_adapter.log",
+        )
+        _run_cmd(
+            [
+                sys.executable,
+                str(PIPELINE_DIR / "t4_truth_scoring.py"),
+                "check",
+                "--results",
+                str(res_path),
+                "--json",
+                str(ver_path),
+            ],
+            PIPELINE_DIR,
+            env,
+            logs_dir / "sachin_t4_check.log",
+            check=False,
+        )
+        v4 = json.loads(ver_path.read_text(encoding="utf-8"))
+        if v4["overall"] != "PASS":
+            raise RuntimeError(f"T4 failed: {v4}")
+        _plot_t4(res_path, plots_dir / "fig_sachin_t4_truth_scoring.png")
+        summary["results"]["t4"] = {"overall": v4["overall"], "checks": v4["checks"]}
 
     if args.case in ("t5", "all"):
         v5 = _run_pipeline_test("t5", "t5_commit_invariants_rtl.py", args.seed_base, args.t5_seeds, args.workers, logs_dir, env, use_rtl_bridge=True)

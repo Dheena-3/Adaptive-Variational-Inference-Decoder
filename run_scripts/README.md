@@ -5,10 +5,11 @@
 `bash run_scripts/run_s1_s8_protocol.sh` -> Runs the S1-S8 confirmatory statistical publication protocol (`N=48`, P1-P7) and plots `fig07`-`fig08`.
 `bash run_scripts/run_groups_and_modular_suites.sh` -> Runs Group A/B/C/E/F/BM3/BM4 RTL verification (`fig01`-`fig06`) and modular suites (`00..15`).
 `bash run_scripts/run_long_soak_31m.sh` -> Runs the 31-minute (`1860s`) closed-loop Verilator RTL + daemon soak and post-soak modular verification.
-`bash run_scripts/run_sachin_v2_all.sh` -> Runs all V2 Sachin verification tests (`exact_model`, `selftest`, T1, T2 fixed, T3, T5 RTL, F10, Task25, recheck) and generates plots.
+`bash run_scripts/run_sachin_v2_all.sh` -> Runs all V2 Sachin verification tests (`exact_model`, `selftest`, T1, T2 fixed, T3, T4, T5 RTL, F10, Task25, recheck) and generates plots.
 `bash run_scripts/run_sachin_t1_alias_trap.sh` -> Runs Sachin V2 `T1` matched alias trap benchmark and renders its plot in `V2-logs/plots/`.
 `bash run_scripts/run_sachin_t2_commit_delay.sh` -> Runs Sachin V2 `T2` commit delay vs window (`--expect fixed`) benchmark and renders its plot in `V2-logs/plots/`.
 `bash run_scripts/run_sachin_t3_label_veto.sh` -> Runs Sachin V2 `T3` held-out calibration label veto benchmark (`G3`) and renders its plot in `V2-logs/plots/`.
+`bash run_scripts/run_sachin_t4_truth_scoring.sh` -> Runs Sachin V2 `T4` sidecar truth scoring & fail-closed replay benchmark (`G2`) and renders its plot in `V2-logs/plots/`.
 `bash run_scripts/run_sachin_t5_rtl_invariants.sh` -> Runs Sachin V2 `T5` native Verilator RTL invariants (`I1,I2,I3,I5,I6`) and renders its plot in `V2-logs/plots/`.
 `bash run_scripts/run_sachin_f10_v2.sh` -> Runs Sachin V2 `F10` native Verilator closed-loop V2 82-D benchmark and renders its plot in `V2-logs/plots/`.
 `bash run_scripts/run_sachin_task25_calibration.sh` -> Runs Sachin V2 `Task25` labeled calibration on/off batch and renders its plot in `V2-logs/plots/`.

@@ -697,6 +697,7 @@ int main(int argc, char *argv[]) {
     std::string scenario_str        = "stationary_noise";
     std::string metrics_out_str;
     std::string stim_bin_str;
+    std::string truth_bin_str;
     std::string checkpoint_str;
     std::string controller_mode_str = "avid_r2d2";
     std::string config_yaml_str;
@@ -817,6 +818,12 @@ int main(int argc, char *argv[]) {
             }
             stim_bin_str = argv[++i];
             cli_has_stim = true;
+        } else if (std::strcmp(argv[i], "--truth-bin") == 0) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "[avid_daemon] Missing value for --truth-bin\n");
+                return 2;
+            }
+            truth_bin_str = argv[++i];
         } else if (std::strcmp(argv[i], "--checkpoint") == 0) {
             if (i + 1 >= argc) {
                 std::fprintf(stderr, "[avid_daemon] Missing value for --checkpoint\n");
@@ -1112,6 +1119,53 @@ int main(int argc, char *argv[]) {
         std::fseek(stim_fp, stim_payload_offset, SEEK_SET);
     }
 
+    FILE *truth_fp = nullptr;
+    const char *truth_bin_path = truth_bin_str.c_str();
+    if (truth_bin_path && truth_bin_path[0] != '\0') {
+        if (!stim_fp) {
+            std::fprintf(stderr, "[avid_daemon] --truth-bin requires --stim-bin.\n");
+            avid_hal_close(&g_hal);
+            return 2;
+        }
+        truth_fp = std::fopen(truth_bin_path, "rb");
+        if (!truth_fp) {
+            std::fprintf(stderr, "[avid_daemon] Failed to open --truth-bin file: %s\n", truth_bin_path);
+            std::fclose(stim_fp);
+            avid_hal_close(&g_hal);
+            return 2;
+        }
+        if (std::fseek(truth_fp, 0, SEEK_END) != 0) {
+            std::fclose(truth_fp);
+            std::fclose(stim_fp);
+            avid_hal_close(&g_hal);
+            return 2;
+        }
+        long truth_bytes = std::ftell(truth_fp);
+        std::fseek(truth_fp, 0, SEEK_SET);
+        if (truth_bytes <= 0 || (static_cast<size_t>(truth_bytes) % sizeof(uint16_t)) != 0u) {
+            std::fprintf(stderr,
+                         "[avid_daemon] Invalid --truth-bin size (%ld bytes; must be non-empty multiple of 2 bytes).\n",
+                         truth_bytes);
+            std::fclose(truth_fp);
+            std::fclose(stim_fp);
+            avid_hal_close(&g_hal);
+            return 2;
+        }
+        const uint64_t truth_entries = static_cast<uint64_t>(truth_bytes) / sizeof(uint16_t);
+        if (truth_entries != stim_pkts_in_file) {
+            std::fprintf(stderr,
+                         "[avid_daemon] --truth-bin entry count (%llu) does not match --stim-bin packet count (%llu).\n",
+                         (unsigned long long)truth_entries,
+                         (unsigned long long)stim_pkts_in_file);
+            std::fclose(truth_fp);
+            std::fclose(stim_fp);
+            avid_hal_close(&g_hal);
+            return 2;
+        }
+    }
+    const bool have_truth = (!stim_fp) || (truth_fp != nullptr);
+    const char *scoring_source = (!stim_fp) ? "generator_truth" : (truth_fp ? "sidecar" : "none");
+
     avid_dma_ring_init(&g_dma_ring);
     ring_init(&g_ring_buf);
     avid_scheduler_init(&g_scheduler, 16u, static_cast<uint64_t>(window_rounds),
@@ -1293,6 +1347,7 @@ int main(int argc, char *argv[]) {
 
     if (avid_hal_write_weights_and_commit(&g_hal, init_q78_x, init_q78_z, &hw_epoch, &last_cycle) != 0) {
         std::fprintf(stderr, "[avid_daemon] Initial weight bank commit failed\n");
+        if (truth_fp) std::fclose(truth_fp);
         if (stim_fp) std::fclose(stim_fp);
         avid_hal_close(&g_hal);
         return 1;
@@ -1391,15 +1446,29 @@ int main(int argc, char *argv[]) {
 
             if (stim_fp) {
                 uint64_t raw_pkt = 0;
+                uint16_t truth_z_sidecar = 0;
                 if (std::fread(&raw_pkt, sizeof(uint64_t), 1, stim_fp) != 1) {
                     std::fseek(stim_fp, stim_payload_offset, SEEK_SET);
+                    if (truth_fp) std::fseek(truth_fp, 0, SEEK_SET);
                     stim_wrap_idx++;
                     if (std::fread(&raw_pkt, sizeof(uint64_t), 1, stim_fp) != 1) {
                         std::fprintf(stderr, "[avid_daemon] Unexpected --stim-bin read failure.\n");
+                        if (truth_fp) std::fclose(truth_fp);
                         std::fclose(stim_fp);
                         avid_hal_close(&g_hal);
                         return 2;
                     }
+                }
+                if (truth_fp) {
+                    uint8_t tb[2] = {0, 0};
+                    if (std::fread(tb, 1, 2, truth_fp) != 2) {
+                        std::fprintf(stderr, "[avid_daemon] Unexpected --truth-bin read failure.\n");
+                        std::fclose(truth_fp);
+                        std::fclose(stim_fp);
+                        avid_hal_close(&g_hal);
+                        return 2;
+                    }
+                    truth_z_sidecar = static_cast<uint16_t>(tb[0]) | (static_cast<uint16_t>(tb[1]) << 8);
                 }
                 if (stim_wrap_idx > 0ULL) {
                     /* On multi-pass EOF wrap of a short valid fixture (e.g., 1-packet min_fields.bin),
@@ -1416,8 +1485,14 @@ int main(int argc, char *argv[]) {
                 if (avid_validate_packet(&fastpath_validator, raw_pkt, &vpkt)) {
                     sx = vpkt.s_x & 0xFu;
                     sz = vpkt.s_z & 0xFu;
-                    err_z = decode_static_b0_z_d3(sx);
-                    err_x = 0;
+                    if (truth_fp) {
+                        err_z = truth_z_sidecar & 0x1FFu;
+                        err_x = 0;
+                    } else {
+                        /* Fail closed: never fabricate truth from decode_static_b0_z_d3(sx) */
+                        err_z = 0;
+                        err_x = 0;
+                    }
                     pkt_valid_for_decode = true;
                 } else {
                     pkt_valid_for_decode = false;
@@ -1468,9 +1543,9 @@ int main(int argc, char *argv[]) {
                 }
                 ring_push(&g_ring_buf, &sr);
 
-                /* Evaluate Static B0 on identical validated stream */
+                /* Evaluate Static B0 on identical validated stream when ground truth is present */
                 uint16_t c_static_z = decode_static_b0_z_d3(sx);
-                bool static_fail = is_logical_z_error_d3(err_z, c_static_z);
+                bool static_fail = have_truth && is_logical_z_error_d3(err_z, c_static_z);
                 if (static_fail) static_b0_failures++;
                 if (in_burst_window) {
                     burst_rounds++;
@@ -1492,8 +1567,8 @@ int main(int argc, char *argv[]) {
                         sum_axis_cycles += g_hal.stats.last_axis_total_cycles;
                         if (bp_cyc < min_bp_cycles) min_bp_cycles = bp_cyc;
                         if (bp_cyc > max_bp_cycles) max_bp_cycles = bp_cyc;
-                        bool z_fail = is_logical_z_error_d3(err_z, cz);
-                        bool x_fail = is_logical_x_error_d3(err_x, cx);
+                        bool z_fail = have_truth && is_logical_z_error_d3(err_z, cz);
+                        bool x_fail = have_truth && is_logical_x_error_d3(err_x, cx);
                         if (z_fail) logical_z_failures++;
                         if (x_fail) logical_x_failures++;
                         if (in_burst_window && z_fail) burst_avid_failures++;
@@ -1901,6 +1976,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
+    if (truth_fp) std::fclose(truth_fp);
     if (stim_fp) std::fclose(stim_fp);
     if (trace_fp) std::fclose(trace_fp);
 
@@ -1989,6 +2065,7 @@ int main(int argc, char *argv[]) {
                 "  \"osd_mode\": %u,\n"
                 "  \"backend\": \"%s\",\n"
                 "  \"syndrome_source\": \"%s\",\n"
+                "  \"scoring_source\": \"%s\",\n"
                 "  \"stim_stream_header_detected\": %s,\n"
                 "  \"state_in_loaded\": %s,\n"
                 "  \"state_in_rejected\": %s,\n"
@@ -2105,6 +2182,7 @@ int main(int argc, char *argv[]) {
                 osd_mode,
                 (backend == AVID_HAL_BACKEND_SIMULATION) ? "simulation_backend" : "physical_backend",
                 (stim_bin_path && stim_bin_path[0] != '\0') ? "stim_binary_stream" : "deterministic_simulation_generator",
+                scoring_source,
                 stim_has_header ? "true" : "false",
                 state_in_loaded ? "true" : "false",
                 state_in_rejected ? "true" : "false",

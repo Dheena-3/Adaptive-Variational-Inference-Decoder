@@ -2,9 +2,10 @@
 It is an example of the interface a pipeline must provide (see common.py), and it measures the baseline of the current stack.
   python adapter_daemon.py jobs.json results.jsonl [--repo REPO] [--workers 8] [--bridge PATH] [--daemon PATH]
 Limits of this adapter (they are exactly what the tests are there to expose):
-  * syndromes come from the daemon's built-in scenario generator, scoring_source = generator_truth (it knows the true error);
-  * --stim-bin replay cannot read a truth sidecar: the sidecar and zeros files are scored against the static decoder's own
-    output (scoring_source static_output) and the seqno file against the sequence-number bits (scoring_source seqno_bits);
+  * syndromes come from the daemon's built-in scenario generator (scoring_source = generator_truth) unless
+    stimulus_file is set;
+  * --stim-bin replay passes --truth-bin when truth_file is present (scoring_source = sidecar) and refuses
+    to score syndrome-only replay files without truth_file (scoring_source = none);
   * backend is the C++ mirror unless --rtl-bridge is given (then T5 jobs also run on verilator_rtl);
   * health_flag is the daemon's commit_starved field when present, otherwise epoch_commit_reconciled turned around (the old, blind check)."""
 import argparse, json, os, subprocess, sys, time
@@ -36,6 +37,7 @@ def run_one(i, job, backend):
     if job["scenario"] == "burst_len": cmd += ["--burst-start", str(job.get("burst_start", 2048)), "--burst-rounds", str(job.get("burst_rounds", 5000))]
     if job.get("labels"): cmd += ["--calibration-mode", "off", "--calibration-labels", str(job["labels"]), "--calibration-seed", str(job["calibration_seed"])]
     if job.get("stimulus_file"): cmd += ["--stim-bin", job["stimulus_file"]]
+    if job.get("truth_file"): cmd += ["--truth-bin", job["truth_file"]]
     if a.daemon_extra: cmd += a.daemon_extra.split()
     if job.get("trace"): cmd += ["--trace-out", tf]
     try:
@@ -46,7 +48,7 @@ def run_one(i, job, backend):
         return dict(test=job["test"], failed=True, scenario=job["scenario"], mode=job["mode"], seed=job["seed"], stderr=r.stderr[-200:])
     d = json.load(open(f"{REPO}/{mf}")); os.remove(f"{REPO}/{mf}")
     kind = job.get("kind")
-    src = "generator_truth" if not job.get("stimulus_file") else ("seqno_bits" if kind == "seqno" else "static_output")
+    src = d.get("scoring_source", "none" if job.get("stimulus_file") else "generator_truth")
     rec = dict(test=job["test"], scenario=job["scenario"], mode=job["mode"], seed=job["seed"], rounds=job["rounds"], window=job["window"],
                commit_delay=job.get("commit_delay", 0), labels=job.get("labels", 0), decoded_rounds=d["decoded_rtl_transactions"],
                avid_failures=d["raw_avid_z_failures"], static_failures=d["raw_static_b0_failures"], scoring_source=src,
