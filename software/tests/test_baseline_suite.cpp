@@ -246,6 +246,13 @@ static void test_trained_r2d2_checkpoint_and_actions() {
 }
 
 static void test_causal_scheduler_commit_queue() {
+    auto require = [](bool cond, const char* msg) {
+        if (!cond) {
+            std::fprintf(stderr, "[FAIL] %s\n", msg);
+            std::abort();
+        }
+    };
+
     avid_causal_scheduler_t sched;
     avid_scheduler_init(&sched, 16u, 256u, 600u);
 
@@ -256,26 +263,26 @@ static void test_causal_scheduler_commit_queue() {
         }
         avid_scheduler_schedule_commit(&sched, static_cast<uint64_t>((e + 1) * 256), banks[e]);
     }
-    assert(sched.has_pending_commit);
-    assert(sched.queue_count == 4u);
-    assert(sched.pending_commit_round == 856u);
+    require(sched.has_pending_commit, "scheduler should have pending commits queued");
+    require(sched.queue_count == 4u, "scheduler should hold 4 queued commits");
+    require(sched.pending_commit_round == 856u, "head due round should mirror 256 + 600");
 
     int16_t out[9] = {0};
-    assert(!avid_scheduler_poll_commit_ready(&sched, 855u, out));
+    require(!avid_scheduler_poll_commit_ready(&sched, 855u, out), "commit must not fire before 856");
     for (int e = 0; e < 4; ++e) {
         const uint64_t due = static_cast<uint64_t>((e + 1) * 256) + 600u;
-        assert(avid_scheduler_poll_commit_ready(&sched, due, out));
-        assert(out[0] == banks[e][0]);
-        assert(sched.active_epoch_id == static_cast<uint16_t>(e + 1));
+        require(avid_scheduler_poll_commit_ready(&sched, due, out), "queued commit should fire at due");
+        require(out[0] == banks[e][0], "queued commit payload mismatch");
+        require(sched.active_epoch_id == static_cast<uint16_t>(e + 1), "epoch id should increment per landed commit");
     }
-    assert(!sched.has_pending_commit);
+    require(!sched.has_pending_commit, "queue should be empty after all 4 commits land");
 
     /* Multiple simultaneously due queued commits deliver newest due bank cleanly */
     avid_scheduler_schedule_commit(&sched, 2000u, banks[0]);
     avid_scheduler_schedule_commit(&sched, 2100u, banks[1]);
-    assert(avid_scheduler_poll_commit_ready(&sched, 2700u, out));
-    assert(out[0] == banks[1][0]);
-    assert(!sched.has_pending_commit);
+    require(avid_scheduler_poll_commit_ready(&sched, 2700u, out), "simultaneous due commits should land");
+    require(out[0] == banks[1][0], "newest due bank must win");
+    require(!sched.has_pending_commit, "queue should drain after delivering newest due bank");
 
     printf("[PASS] Causal Scheduler 64-Entry Commit Queue (D > W non-starving & newest-due arbitration)\n");
 }

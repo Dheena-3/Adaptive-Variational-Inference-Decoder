@@ -452,7 +452,10 @@ def write_manifest(out_dir: Path, summary: Dict[str, Any]) -> None:
     for p in sorted(out_dir.rglob("*")):
         if not p.is_file() or p.name == "v2_logs_manifest.json":
             continue
-        rel = str(p.relative_to(REPO_ROOT)).replace("\\", "/")
+        try:
+            rel = str(p.relative_to(REPO_ROOT)).replace("\\", "/")
+        except ValueError:
+            rel = str(p.relative_to(out_dir)).replace("\\", "/")
         if "/work_" in rel:
             continue
         entries[rel] = {"bytes": p.stat().st_size, "sha256": _sha256(p)}
