@@ -65,6 +65,7 @@ def collect_git_provenance(
     generated_prefixes = (
         "research_tests/results/",
         "research_tests/logs/",
+        "V2-logs/",
         "tests/unit/artifacts/",
     )
     source_dirty_paths = [p for p in dirty_paths if not p.startswith(generated_prefixes)]
