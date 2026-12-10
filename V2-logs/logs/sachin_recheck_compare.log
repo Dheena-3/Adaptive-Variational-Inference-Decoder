@@ -1,0 +1,14 @@
+$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/reverify/compare_head.py
+[exit=0]
+--- STDOUT ---
+new runs 48 failed 0
+family: compared / failures identical / commit counts identical / unmatched
+  R1: 12 / 12 / 12 / 0
+  R2: 12 / 12 / 12 / 0
+  R3: 12 / 11 / 11 / 0
+  R7: 12 / 12 / 12 / 0
+differences: 1
+   ('R3_N50000_d256', 'burst_len', 'joint_dp_proj', 2029, (2213, 4461, 195), (2178, 4461, 194))
+
+--- STDERR ---
+

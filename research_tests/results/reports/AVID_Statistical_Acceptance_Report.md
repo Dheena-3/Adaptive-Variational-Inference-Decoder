@@ -1,6 +1,6 @@
 # AVID S1-S8 Statistical Publication Acceptance Report
 
-- **Source Git SHA:** `c0f4bc5c9a32ea074ca80c9c782d2404c8c6a670`
+- **Source Git SHA:** `28de0edfb07542a23637f40cc0284988b07c925a`
 - **Confirmatory N per Condition:** `48` (post-freeze disjoint seeds `>= 50001`)
 - **Prospective Min N for 90% SESOI Power (delta=0.008):** `24`
 

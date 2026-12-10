@@ -1,6 +1,6 @@
 # AVID Statistical Analysis Report
 
-- **Source Git SHA:** `c0f4bc5c9a32ea074ca80c9c782d2404c8c6a670`
+- **Source Git SHA:** `28de0edfb07542a23637f40cc0284988b07c925a`
 - **Inferential Unit:** Independent simulated trajectories (`matched_units == independent_units`), never individual shots.
 - **Primary Inferential CI:** Trajectory-level BCa bootstrap (`10,000` resamples, `seed=2026`).
 - **Paired Hypothesis Test:** Two-sided Wilcoxon signed-rank test (no silent substitution by Student-t).

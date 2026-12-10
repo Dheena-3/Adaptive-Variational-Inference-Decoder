@@ -1,7 +1,7 @@
 {
   "protocol_version": "1.0.0",
   "provenance": {
-    "git_commit": "c0f4bc5c9a32ea074ca80c9c782d2404c8c6a670",
+    "git_commit": "28de0edfb07542a23637f40cc0284988b07c925a",
     "working_tree_clean": true,
     "v2_checkpoint_sha256": "4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da",
     "protocol_config_sha256": "3f8cab0ca3e023aa9e6191de9a0d91ae83c160a7e3eb9eac995f9962c79d3bc0",

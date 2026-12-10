@@ -31,12 +31,23 @@ import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
-# All workspace paths derive from AVID_LAYERS_ROOT (the directory holding layer1..layer5); the default is ./v2ws.
-VAL_ROOT = Path(os.environ.get("AVID_LAYERS_ROOT", "./v2ws")).resolve()
-THIS_DIR = VAL_ROOT / "layer5" / "research_tests" / "suites"
+# Resolve paths cleanly whether executed inside unified AVID_EPJ_Patches or split v2ws layout.
+_CANDIDATE_ROOT = Path(os.environ.get("AVID_LAYERS_ROOT", str(Path(__file__).resolve().parents[4]))).resolve()
+if (_CANDIDATE_ROOT / "layer5").is_dir():
+    VAL_ROOT = _CANDIDATE_ROOT
+    L2_ROOT = VAL_ROOT / "layer2"
+    L3_ROOT = VAL_ROOT / "layer3"
+    L5_ROOT = VAL_ROOT / "layer5"
+else:
+    VAL_ROOT = _CANDIDATE_ROOT
+    L2_ROOT = VAL_ROOT
+    L3_ROOT = VAL_ROOT
+    L5_ROOT = VAL_ROOT
+
+THIS_DIR = L5_ROOT / "research_tests" / "suites"
 RESEARCH_ROOT = THIS_DIR.parent
 
-for p in (VAL_ROOT / "layer3", VAL_ROOT / "layer2", RESEARCH_ROOT):
+for p in (L3_ROOT, L2_ROOT, RESEARCH_ROOT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
@@ -80,7 +91,7 @@ def ensure_native_binaries(build_dir: Path, force_rebuild: bool = False) -> Tupl
     env = _augmented_env()
 
     # 1) Layer 2 C++17 R2D2 V2 runtime binary
-    l2_root = VAL_ROOT / "layer2"
+    l2_root = L2_ROOT
     l2_bin = build_dir / "cpp_layer2_parity_runner"
     l2_srcs = [
         l2_root / "tests" / "parity" / "cpp_layer2_parity_runner.cpp",
@@ -100,7 +111,7 @@ def ensure_native_binaries(build_dir: Path, force_rebuild: bool = False) -> Tupl
         subprocess.run(cmd_l2, check=True, env=env)
 
     # 2) Layer 5 Native Verilator RTL runner (`aa_qec_top.sv` + bound SVA)
-    l5_root = VAL_ROOT / "layer5"
+    l5_root = L5_ROOT
     obj_dir = build_dir / "obj_group_e"
     rtl_bin = obj_dir / "group_e_rtl_runner"
     cpp_tb = THIS_DIR / "group_e_rtl_and_dualloop_cpp.cpp"
@@ -495,7 +506,7 @@ def run_f10(BASE, N, out_dir):
     group_e_json = json_dir / "group_e_rtl_correctness.json"
     group_e_vcd = vcd_dir / "e6_mid_decode_commit.vcd"
 
-    ckpt_path = VAL_ROOT / "layer2" / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
+    ckpt_path = L2_ROOT / "checkpoints" / "v2" / "r2d2_v2_trained.bin"
     net_v2, _ = load_r2d2_checkpoint_bin(ckpt_path, expected_version=2)
 
     STATIC_W = [0x0232] * 9

@@ -1,0 +1,26 @@
+$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/pipeline_tests/selftest.py
+[exit=0]
+--- STDOUT ---
+ok  T1 healthy pipeline: PASS (wanted PASS)
+ok  T1 no adaptation at all: FAIL (wanted FAIL)
+ok  T1 scored against static output: FAIL (wanted FAIL)
+ok  T2 repaired scheduler vs --expect fixed: PASS (wanted PASS)
+ok  T2 stock scheduler vs --expect fixed: FAIL (wanted FAIL)
+ok  T2 stock scheduler vs --expect stock: PASS (wanted PASS)
+ok  T2 repaired scheduler vs --expect stock: FAIL (wanted FAIL)
+ok  T3 labels help singles, harmless to pairs: PASS (wanted PASS)
+ok  T3 labels have no effect: FAIL (wanted FAIL)
+ok  T3 labels harm pairs: FAIL (wanted FAIL)
+ok  T3 calibration seed equals evaluation seed: FAIL (wanted FAIL)
+ok  T4 sidecar scored, unscorable files refused: PASS (wanted PASS)
+ok  T4 unscorable files reported as results: FAIL (wanted FAIL)
+ok  T4 sidecar ignored: FAIL (wanted FAIL)
+ok  T5 healthy (dead scheduler flagged): PASS (wanted PASS)
+ok  T5 dead scheduler silent: FAIL (wanted FAIL)
+ok  T5 RTL differs from reference: FAIL (wanted FAIL)
+ok  T5 unaccounted weight change: FAIL (wanted FAIL)
+
+self-test: ALL AS EXPECTED
+
+--- STDERR ---
+

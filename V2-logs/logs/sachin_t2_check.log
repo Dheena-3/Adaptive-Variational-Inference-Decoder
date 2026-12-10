@@ -1,0 +1,17 @@
+$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/pipeline_tests/t2_commit_delay_edge.py check --results /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/work_t2/t2.results.jsonl --json /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/sachin_t2_verdict.json --expect stock
+[exit=0]
+--- STDOUT ---
+T2: commit delay vs window (expect stock)
+  [PASS        ] W=256 D=0 commits normal: commits 38-41 of 43 epochs (need >= 22)
+  [PASS        ] W=256 D=256 commits normal: commits 37-40 of 43 epochs (need >= 22)
+  [PASS        ] W=256 D=769 boot-only (documents defect): commits 1-1, adaptive==static in all seeds: True
+  [PASS        ] W=256 D=1500 boot-only (documents defect): commits 1-1, adaptive==static in all seeds: True
+  [PASS        ] W=256 D=5000 boot-only (documents defect): commits 1-1, adaptive==static in all seeds: True
+  [PASS        ] W=1024 D=0 commits normal: commits 11-11 of 10 epochs (need >= 5)
+  [PASS        ] W=1024 D=1024 commits normal: commits 10-10 of 10 epochs (need >= 5)
+  [PASS        ] W=1024 D=3073 boot-only (documents defect): commits 1-1, adaptive==static in all seeds: True
+  [PASS        ] W=1024 D=5000 boot-only (documents defect): commits 1-1, adaptive==static in all seeds: True
+  => PASS
+
+--- STDERR ---
+

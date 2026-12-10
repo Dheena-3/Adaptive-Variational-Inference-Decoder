@@ -36,6 +36,9 @@ avid_lean.zip
 tests.zip
 AVID_Integrated_Project_Plan_*.pdf
 /results/
+/run/
+verification/**/run/
+*.trace
 .pytest_cache/
 research_tests/build_rtl/
 research_tests/results/bin/

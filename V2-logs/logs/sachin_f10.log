@@ -1,0 +1,7 @@
+$ python3 /home/tirthahaque/avid_clean_28de0ed/verification/sachin/roadmap/phase2/f10/f10_runner.py 2030 24 /home/tirthahaque/avid_clean_28de0ed/V2-logs/logs/f10_out
+[exit=0]
+--- STDOUT ---
+{"static": 0.06712239583333333, "memoryless": 0.06650390625000001, "avid_v2": 0.055582682291666664, "oracle": 0.042919921874999996} passed True
+
+--- STDERR ---
+
