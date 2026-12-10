@@ -161,9 +161,25 @@ def reference(name):
 FLAG_VALID = 0x01
 
 
-def sample_errors(name, rounds, seed):
+def sample_errors(name, rounds, seed, burst_start=2048, burst_rounds=0):
     """Independent Bernoulli sampler (numpy PCG64): returns the true Z-error pattern per round (uint16)."""
-    th = scenario_theta(name); rng = np.random.Generator(np.random.PCG64(seed))
+    rng = np.random.Generator(np.random.PCG64(seed))
+    if name == "burst_len":
+        th_bg = theta_base()
+        th_in = scenario_theta("burst_len_inside")
+        in_burst = np.zeros(rounds, dtype=bool)
+        s0 = max(0, int(burst_start))
+        s1 = min(rounds, int(burst_start) + max(0, int(burst_rounds)))
+        if s1 > s0:
+            in_burst[s0:s1] = True
+        err = np.zeros(rounds, dtype=np.uint16)
+        for k in range(M):
+            probs = np.where(in_burst, th_in[k], th_bg[k])
+            hit = rng.random(rounds) < probs
+            mask = (1 << k) if k < N_Q else ((1 << EDGES[k - N_Q][0]) | (1 << EDGES[k - N_Q][1]))
+            err ^= (hit * mask).astype(np.uint16)
+        return err
+    th = scenario_theta(name)
     err = np.zeros(rounds, dtype=np.uint16)
     for k in range(M):
         hit = rng.random(rounds) < th[k]
@@ -177,14 +193,14 @@ def pack_packet(s_x, s_z, seq_id, epoch_id, flags):
     return (s_x & 0xF) | ((s_z & 0xF) << 4) | ((flags & 0xFF) << 8) | ((epoch_id & 0xFFFF) << 16) | ((seq_id & 0xFFFFFFFF) << 32)
 
 
-def write_stimulus(name, rounds, seed, outdir, window=256, kinds=("sidecar", "zeros", "seqno")):
+def write_stimulus(name, rounds, seed, outdir, window=256, kinds=("sidecar", "zeros", "seqno"), burst_start=2048, burst_rounds=0):
     """Write replay files: <name>_<seed>_<kind>.bin (u64 little endian packets). kinds:
        sidecar: monotonic seq_id in upper 32 bits + a separate truth file <...>.truth.u16 (true Z-error per round, little endian)
        zeros:   upper 32 bits zero, no truth anywhere (unscorable)
        seqno:   sequence numbers in the upper bits, no truth sidecar (unscorable)."""
     import os
     os.makedirs(outdir, exist_ok=True)
-    err = sample_errors(name, rounds, seed); sx = np.array([syndrome_of(int(e)) for e in err])
+    err = sample_errors(name, rounds, seed, burst_start=burst_start, burst_rounds=burst_rounds); sx = np.array([syndrome_of(int(e)) for e in err])
     meta = {"scenario": name, "seed": seed, "rounds": rounds, "window": window, "files": {}}
     for kind in kinds:
         words = np.array([pack_packet(int(sx[i]), 0, i if kind in ("sidecar", "seqno") else 0, i // window, FLAG_VALID) for i in range(rounds)], dtype="<u8")

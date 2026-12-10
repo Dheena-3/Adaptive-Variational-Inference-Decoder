@@ -8,7 +8,7 @@ Limits of this adapter (they are exactly what the tests are there to expose):
     to score syndrome-only replay files without truth_file (scoring_source = none);
   * backend is the C++ mirror unless --rtl-bridge is given (then T5 jobs also run on verilator_rtl);
   * health_flag is the daemon's commit_starved field when present, otherwise epoch_commit_reconciled turned around (the old, blind check)."""
-import argparse, json, os, subprocess, sys, time
+import argparse, json, os, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 ap = argparse.ArgumentParser(); ap.add_argument("jobs"); ap.add_argument("out")
@@ -16,6 +16,7 @@ ap.add_argument("--repo", default=subprocess.check_output(["git", "rev-parse", "
 ap.add_argument("--workers", type=int, default=8); ap.add_argument("--bridge", default=None); ap.add_argument("--daemon", default=None)
 ap.add_argument("--daemon-extra", default="", help="extra daemon arguments, e.g. \"--scheduler-fifo\"")
 ap.add_argument("--rtl-bridge", default=None, help="native Verilator bridge; enables backend verilator_rtl for jobs that list it")
+ap.add_argument("--layer1-stim", action="store_true", help="generate one shared Layer-1 sidecar .bin + .truth.u16 per (scenario, seed, rounds, window) and replay it byte-identically across all modes/backends")
 a = ap.parse_args()
 REPO = a.repo; DM = a.daemon or f"{REPO}/software/build_native/avid_daemon"; BR = a.bridge or f"{REPO}/emulator/bridge/build/avid_cosim_bridge"
 COMMIT = subprocess.check_output(["git", "-C", REPO, "rev-parse", "--short", "HEAD"], text=True).strip()
@@ -35,7 +36,8 @@ def run_one(i, job, backend):
            "--rounds", str(job["rounds"]), "--window", str(job["window"]), "--seed", str(job["seed"]), "--metrics-out", mf]
     if job.get("commit_delay"): cmd += ["--commit-delay", str(job["commit_delay"])]
     if job["scenario"] == "burst_len": cmd += ["--burst-start", str(job.get("burst_start", 2048)), "--burst-rounds", str(job.get("burst_rounds", 5000))]
-    if job.get("labels"): cmd += ["--calibration-mode", "off", "--calibration-labels", str(job["labels"]), "--calibration-seed", str(job["calibration_seed"])]
+    if job.get("labels"): cmd += ["--calibration-mode", str(job.get("calibration_mode", "off")), "--calibration-labels", str(job["labels"]), "--calibration-seed", str(job["calibration_seed"])]
+    elif job.get("calibration_mode"): cmd += ["--calibration-mode", str(job["calibration_mode"]), "--calibration-shots", str(job.get("calibration_shots", 0))]
     if job.get("stimulus_file"): cmd += ["--stim-bin", job["stimulus_file"]]
     if job.get("truth_file"): cmd += ["--truth-bin", job["truth_file"]]
     if a.daemon_extra: cmd += a.daemon_extra.split()
@@ -65,14 +67,35 @@ def run_one(i, job, backend):
 
 
 jobs = json.load(open(a.jobs)); work = []
+if a.layer1_stim:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import exact_model as em
+    stim_root = os.path.join(WORK, f"l1_stim_{os.getpid()}")
+    stim_cache = {}
+    for j in jobs:
+        if j.get("stimulus_file"):
+            continue
+        key = (j["scenario"], j["seed"], j["rounds"], j["window"], j.get("burst_start", 2048), j.get("burst_rounds", 0))
+        if key not in stim_cache:
+            sub = os.path.join(stim_root, f"{key[0]}_s{key[1]}_r{key[2]}_w{key[3]}_b{key[4]}_{key[5]}")
+            meta = em.write_stimulus(key[0], key[2], key[1], sub, window=key[3], kinds=("sidecar",),
+                                     burst_start=key[4], burst_rounds=key[5])
+            info = meta["files"]["sidecar"]
+            stim_cache[key] = (os.path.join(sub, info["path"]), os.path.join(sub, info["truth"]["path"]), info["sha256"])
+        j["stimulus_file"], j["truth_file"], j["stimulus_sha256"] = stim_cache[key]
+        j["kind"] = j.get("kind") or "sidecar"
 for j in jobs:
     for b in j.get("backends", ["reference"]):
         if b == "verilator_rtl" and not a.rtl_bridge: continue
         work.append((j, b))
 n = 0; fails = 0
-with ThreadPoolExecutor(a.workers) as ex, open(a.out, "w") as fo:
-    for rec in ex.map(lambda it: run_one(it[0], *it[1]), enumerate(work)):
-        if rec.get("failed"): fails += 1; print("FAIL", rec); continue
-        fo.write(json.dumps(rec) + "\n"); n += 1
+try:
+    with ThreadPoolExecutor(a.workers) as ex, open(a.out, "w") as fo:
+        for rec in ex.map(lambda it: run_one(it[0], *it[1]), enumerate(work)):
+            if rec.get("failed"): fails += 1; print("FAIL", rec); continue
+            fo.write(json.dumps(rec) + "\n"); n += 1
+finally:
+    if a.layer1_stim and os.path.isdir(stim_root):
+        shutil.rmtree(stim_root, ignore_errors=True)
 print(f"{n} records written, {fails} failed, pipeline_commit {COMMIT}")
 sys.exit(1 if fails else 0)

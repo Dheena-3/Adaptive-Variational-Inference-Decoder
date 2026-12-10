@@ -39,6 +39,7 @@ def main():
     ap.add_argument("--adapter", default=os.path.join(HERE, "adapter_daemon.py")); ap.add_argument("--adapter-extra", default="", help="extra adapter arguments")
     ap.add_argument("--rtl-bridge", default=None, help="explicit Verilator RTL bridge binary passed to adapter and manifest verify")
     ap.add_argument("--include-rtl", action="store_true", help="include verilator_rtl backend runs cleanly without relying on --adapter-extra flags")
+    ap.add_argument("--layer1-stim", action="store_true", help="replay shared Layer-1 sidecar .bin + .truth.u16 files across all modes/backends")
     ap.add_argument("--expect", choices=["stock", "fixed"], default="fixed"); ap.add_argument("--only", default=None, help="comma list, e.g. T1,T3")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     adapter_args = shlex.split(a.adapter_extra)
@@ -48,6 +49,8 @@ def main():
     eff_rtl_bridge = a.rtl_bridge or ad_opts.rtl_bridge
     if a.rtl_bridge and not ad_opts.rtl_bridge:
         adapter_args = adapter_args + ["--rtl-bridge", a.rtl_bridge]
+    if a.layer1_stim and "--layer1-stim" not in adapter_args:
+        adapter_args = adapter_args + ["--layer1-stim"]
     rtl_on = bool(a.include_rtl or eff_rtl_bridge is not None)
     log = []; head = sh(["git", "-C", a.repo, "rev-parse", "HEAD"]).stdout.strip()
     if not head.startswith(a.frozen_commit): sys.exit(f"REFUSED: repo HEAD {head[:12]} is not the frozen commit {a.frozen_commit}")

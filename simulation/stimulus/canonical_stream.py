@@ -328,14 +328,17 @@ def generate_canonical_stimulus(
 
 
 def export_stimulus_bundle(bundle: StimulusBundle, out_dir: Path) -> Dict[str, Path]:
-    """Export canonical binary packet container, separate truth JSONL, and provenance manifest."""
+    """Export canonical binary packet container, separate truth JSONL/U16 sidecar, and provenance manifest."""
     out_dir.mkdir(parents=True, exist_ok=True)
     bin_path = out_dir / f"{bundle.trial_id}.stim.bin"
+    truth_u16_path = out_dir / f"{bundle.trial_id}.truth.u16"
     events_path = out_dir / f"{bundle.trial_id}.events.jsonl"
     truth_path = out_dir / f"{bundle.trial_id}.truth.jsonl"
     manifest_path = out_dir / f"{bundle.trial_id}.manifest.json"
 
     bin_path.write_bytes(bundle.container_bytes)
+    truth_u16_bytes = np.array([int(t.err_z_mask) & 0x1FF for t in bundle.truth], dtype="<u2").tobytes()
+    truth_u16_path.write_bytes(truth_u16_bytes)
     events_path.write_text(
         "\n".join(json.dumps(asdict(e), sort_keys=True) for e in bundle.events) + "\n",
         encoding="utf-8",
@@ -352,12 +355,14 @@ def export_stimulus_bundle(bundle: StimulusBundle, out_dir: Path) -> Dict[str, P
         "generator_version": bundle.generator_version,
         "parameters": bundle.parameters,
         "binary_sha256": bundle.binary_sha256,
+        "truth_u16_sha256": hashlib.sha256(truth_u16_bytes).hexdigest(),
         "binary_bytes": len(bundle.container_bytes),
         "packet_count": len(bundle.packet_words),
     }
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return {
         "bin": bin_path,
+        "truth_u16": truth_u16_path,
         "events": events_path,
         "truth": truth_path,
         "manifest": manifest_path,
