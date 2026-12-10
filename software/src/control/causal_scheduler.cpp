@@ -28,8 +28,18 @@ void avid_scheduler_schedule_commit(avid_causal_scheduler_t *sched,
         sched->stale_schedule_drops++;
         return;
     }
-    memcpy(sched->pending_weights_q78, new_weights_q78, sizeof(int16_t) * 9);
-    sched->pending_commit_round      = window_end_round + sched->commit_delay_rounds;
+    if (sched->queue_count == AVID_SCHED_QUEUE_DEPTH) {          /* full: drop the oldest, the newest bank wins */
+        sched->queue_head = (uint16_t)((sched->queue_head + 1) % AVID_SCHED_QUEUE_DEPTH);
+        sched->queue_count--;
+        sched->queue_overflow_drops++;
+    }
+    const uint16_t tail = (uint16_t)((sched->queue_head + sched->queue_count) % AVID_SCHED_QUEUE_DEPTH);
+    sched->queue_due[tail] = window_end_round + sched->commit_delay_rounds;
+    memcpy(sched->queue_weights_q78[tail], new_weights_q78, sizeof(int16_t) * 9);
+    sched->queue_count++;
+    /* keep the legacy single-slot view in step with the queue head */
+    sched->pending_commit_round = sched->queue_due[sched->queue_head];
+    memcpy(sched->pending_weights_q78, sched->queue_weights_q78[sched->queue_head], sizeof(int16_t) * 9);
     sched->has_pending_commit        = true;
     sched->has_scheduled_window      = true;
     sched->last_scheduled_window_end = window_end_round;
@@ -42,13 +52,20 @@ bool avid_scheduler_poll_commit_ready(avid_causal_scheduler_t *sched,
         return false;
     }
     sched->current_round = round_now;
-    if (sched->has_pending_commit && round_now >= sched->pending_commit_round) {
-        memcpy(out_weights_q78, sched->pending_weights_q78, sizeof(int16_t) * 9);
-        sched->has_pending_commit = false;
-        sched->active_epoch_id++;
-        return true;
+    bool landed = false;
+    while (sched->queue_count > 0 && round_now >= sched->queue_due[sched->queue_head]) {
+        memcpy(out_weights_q78, sched->queue_weights_q78[sched->queue_head], sizeof(int16_t) * 9);   /* newest due bank wins */
+        sched->queue_head = (uint16_t)((sched->queue_head + 1) % AVID_SCHED_QUEUE_DEPTH);
+        sched->queue_count--;
+        landed = true;
     }
-    return false;
+    if (sched->queue_count > 0) {
+        sched->pending_commit_round = sched->queue_due[sched->queue_head];
+        memcpy(sched->pending_weights_q78, sched->queue_weights_q78[sched->queue_head], sizeof(int16_t) * 9);
+    }
+    sched->has_pending_commit = sched->queue_count > 0;
+    if (landed) sched->active_epoch_id++;
+    return landed;
 }
 
 bool avid_fast_detector_init_checked(avid_fast_burst_detector_t *det,

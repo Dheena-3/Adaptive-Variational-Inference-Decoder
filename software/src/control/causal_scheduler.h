@@ -9,6 +9,9 @@
 extern "C" {
 #endif
 
+/* Maximum number of banks in flight (commit_delay / slow_window + margin). */
+#define AVID_SCHED_QUEUE_DEPTH 64
+
 typedef struct {
     uint64_t current_round;
     uint64_t fast_window_rounds;
@@ -22,6 +25,13 @@ typedef struct {
     uint64_t last_scheduled_window_end;
     bool     has_scheduled_window;
     uint64_t stale_schedule_drops;
+    /* Commit queue (appended; the single pending slot above mirrors the queue head for compatibility).
+     * Each scheduled bank lands at its own window_end + commit_delay; if several are due, the newest wins. */
+    uint64_t queue_due[AVID_SCHED_QUEUE_DEPTH];
+    int16_t  queue_weights_q78[AVID_SCHED_QUEUE_DEPTH][9];
+    uint16_t queue_head;
+    uint16_t queue_count;
+    uint64_t queue_overflow_drops;
 } avid_causal_scheduler_t;
 
 void avid_scheduler_init(avid_causal_scheduler_t *sched,

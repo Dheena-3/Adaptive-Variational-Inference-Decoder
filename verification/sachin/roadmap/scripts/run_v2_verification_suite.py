@@ -7,7 +7,7 @@ runtime (`AVID_EPJ_Patches` @ `c0f4bc5`/`7899c4e`) without modifying C++ runtime
   - exact_model : exact 21-mechanism model & histogram identity verification
   - selftest    : 18 positive/negative synthetic pipeline checks
   - t1          : matched alias trap (correlated_noise vs alias_single_hot_matched)
-  - t2          : commit delay vs window (--expect stock)
+  - t2          : commit delay vs window (--expect fixed)
   - t3          : held-out calibration label veto (G3)
   - t5          : RTL invariants I1, I2, I3, I4 (commit_starved), I5 (RTL == C++ mirror), I6 (17.0 cyc)
   - f10         : paired N-seed Verilator RTL closed-loop V2 82-D check
@@ -210,10 +210,10 @@ def _plot_t2(rows_path: Path, out_png: Path) -> None:
         ax.set_xticks(range(len(ds)))
         ax.set_xticklabels([str(d) for d in ds], rotation=30)
         ax.set_xlabel("Commit Delay D (rounds)")
-        ax.set_title(f"Window W = {W} (Expect Stock)")
+        ax.set_title(f"Window W = {W} (Queued Fixed)")
         ax.grid(True, alpha=0.3)
     axes[0].set_ylabel("Mean Weight-Bank Commits")
-    fig.suptitle("Sachin T2: Commit Delay vs Window (Stock C++ Scheduler Baseline)", y=1.02)
+    fig.suptitle("Sachin T2: Commit Delay vs Window (64-Entry Causal Commit Queue)", y=1.02)
     fig.tight_layout()
     fig.savefig(out_png, dpi=300, bbox_inches="tight")
     plt.close(fig)
@@ -504,11 +504,11 @@ def main() -> int:
         summary["results"]["t1"] = {"overall": v1["overall"], "checks": v1["checks"]}
 
     if args.case in ("t2", "all"):
-        v2 = _run_pipeline_test("t2", "t2_commit_delay_edge.py", args.seed_base, args.t2_seeds, args.workers, logs_dir, env, ["--expect", "stock"])
+        v2 = _run_pipeline_test("t2", "t2_commit_delay_edge.py", args.seed_base, args.t2_seeds, args.workers, logs_dir, env, ["--expect", "fixed"])
         if v2["overall"] != "PASS":
-            raise RuntimeError(f"T2 (--expect stock) failed: {v2}")
+            raise RuntimeError(f"T2 (--expect fixed) failed: {v2}")
         _plot_t2(Path(v2["results_path"]), plots_dir / "fig_sachin_t2_commit_delay.png")
-        summary["results"]["t2_stock"] = {"overall": v2["overall"], "checks": v2["checks"]}
+        summary["results"]["t2_fixed"] = {"overall": v2["overall"], "checks": v2["checks"]}
 
     if args.case in ("t3", "all"):
         v3 = _run_pipeline_test("t3", "t3_label_veto_heldout.py", args.seed_base, args.t3_seeds, args.workers, logs_dir, env)

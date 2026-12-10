@@ -245,6 +245,41 @@ static void test_trained_r2d2_checkpoint_and_actions() {
            actions_seen.size());
 }
 
+static void test_causal_scheduler_commit_queue() {
+    avid_causal_scheduler_t sched;
+    avid_scheduler_init(&sched, 16u, 256u, 600u);
+
+    int16_t banks[4][9];
+    for (int e = 0; e < 4; ++e) {
+        for (int q = 0; q < 9; ++q) {
+            banks[e][q] = static_cast<int16_t>(500 + e * 50 + q);
+        }
+        avid_scheduler_schedule_commit(&sched, static_cast<uint64_t>((e + 1) * 256), banks[e]);
+    }
+    assert(sched.has_pending_commit);
+    assert(sched.queue_count == 4u);
+    assert(sched.pending_commit_round == 856u);
+
+    int16_t out[9] = {0};
+    assert(!avid_scheduler_poll_commit_ready(&sched, 855u, out));
+    for (int e = 0; e < 4; ++e) {
+        const uint64_t due = static_cast<uint64_t>((e + 1) * 256) + 600u;
+        assert(avid_scheduler_poll_commit_ready(&sched, due, out));
+        assert(out[0] == banks[e][0]);
+        assert(sched.active_epoch_id == static_cast<uint16_t>(e + 1));
+    }
+    assert(!sched.has_pending_commit);
+
+    /* Multiple simultaneously due queued commits deliver newest due bank cleanly */
+    avid_scheduler_schedule_commit(&sched, 2000u, banks[0]);
+    avid_scheduler_schedule_commit(&sched, 2100u, banks[1]);
+    assert(avid_scheduler_poll_commit_ready(&sched, 2700u, out));
+    assert(out[0] == banks[1][0]);
+    assert(!sched.has_pending_commit);
+
+    printf("[PASS] Causal Scheduler 64-Entry Commit Queue (D > W non-starving & newest-due arbitration)\n");
+}
+
 static int run_parity_csv_mode(const char* in_csv, const char* out_csv) {
     avid::deployment::R2D2RuntimeV1 rt;
     std::string err;
@@ -289,6 +324,7 @@ int main(int argc, char* argv[]) {
     test_custom_bp_engine_and_weights();
     test_fast_burst_detector_16round();
     test_trained_r2d2_checkpoint_and_actions();
+    test_causal_scheduler_commit_queue();
     printf("[ALL C++ BASELINE TESTS PASSED]\n");
     return 0;
 }
