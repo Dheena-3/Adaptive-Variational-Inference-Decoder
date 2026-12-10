@@ -1,14 +1,22 @@
 # Task 26 — Results Summary
 
-## Experiment
-Shared-trajectory decoder comparison
+## Evidence classification
 
-- Total rounds recorded in source JSON: 8000
+- **V0 / Offline Seven-Stage Model Experiments (`Benchmark-Eval/V1_Seven_Stage_Noise_Validation/...`):** Offline Python shared-trajectory decoder comparison over 4 seeds (no dual-emulator QEMU/RTL execution).
+- **V1 Dual-Emulator Integration Evidence:** Historical V1 QEMU/HAL/Verilator co-simulation runs tracked separately in `reports/latest_report.json` and referenced in `reports/task27/`; none of the tables in this file are V1 dual-emulator runs.
+- **V2 Roadmap & RTL Provenance Evidence (`verification/sachin/roadmap/...`):** V2 benchmark tables and Verilator HAL/build provenance sections explicitly labeled `## V2 — ...` below.
+
+## V0/V1 Model Experiment — Shared-Trajectory Decoder Comparison (Offline 7-Stage Suite)
+
+- Evidence category: Offline model evaluation (V1 seven-stage noise suite; distinct from V1 dual-emulator QEMU/HAL integration runs)
+- Total rounds recorded in source JSON: 8000 (4 seeds x 2000 rounds/seed; seeds 30000, 30017, 30034, 30051)
 - Number of seeds: 4
 - Source:
   Benchmark-Eval/V1_Seven_Stage_Noise_Validation/decoder_evaluation/shared_trajectory_decoder_comparison.json
 
-## Mean logical error rates
+## Mean logical error rates (V0/V1 Offline Model Experiment)
+
+- Sampling unit and 95% CI method: `n = 4` independent trajectory seeds (`30000, 30017, 30034, 30051`), two-sided 95% Student-t interval (`mean +/- t_{0.975, df=3} * s / sqrt(4)`, sample standard deviation `ddof = 1`).
 
 | Decoder | Mean LER | 95% CI |
 |---|---:|---:|
@@ -32,18 +40,6 @@ Oracle BP and coset is reported separately as an oracle reference, not an operat
 - Calibration overhead
 - Scenario-specific confidence intervals
 - Native and Verilator matched-run evidence
-
-## Experimental timebase assumption
-
-The experiment uses a timebase of 1 round = 1 microsecond (us).
-
-| Burst length (rounds) | Duration (ms) |
-|---:|---:|
-| 60 | 0.06 |
-| 600 | 0.6 |
-| 5000 | 5 |
-| 20000 | 20 |
-| 50000 | 50 |
 
 ## Experimental timebase assumption
 
