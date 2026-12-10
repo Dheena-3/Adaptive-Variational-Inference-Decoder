@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "verification" / "sachin" / "roadmap" / "scripts")
 from tests.unit.test_sachin_crosscheck import theta as sachin_theta  # his four rate vectors
 
 RUN = os.environ.get("AVID_RULES") == "1"
-REPEATS = int(os.environ.get("AVID_RULES_REPEATS", 10))
+REPEATS = int(os.environ.get("AVID_RULES_REPEATS", 100))
 N_LIST = [0, 64, 128, 256, 512]
 SEED_LABELS, SEED_WINDOW = 6111, 6222          # fresh, disjoint from earlier runs and Sachin's ranges
 W = TLB.W

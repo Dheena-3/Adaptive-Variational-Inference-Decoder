@@ -18,7 +18,7 @@ except ImportError:
     from tests.unit.test_burst_sweeps import rtl  # noqa: F401
 
 RUN = os.environ.get("AVID_RULES_FULL") == "1"
-REPEATS = int(os.environ.get("AVID_RULES_REPEATS", 10))
+REPEATS = int(os.environ.get("AVID_RULES_REPEATS", 100))
 N_LIST = [0, 64, 128, 256, 512, 1024]
 MIN_PENALTY, WRONG_MAX = 1.0, 0.10
 ART = pathlib.Path(__file__).parent / "artifacts"
