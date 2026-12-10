@@ -9,7 +9,7 @@ runtime (`AVID_EPJ_Patches` @ `c0f4bc5`/`7899c4e`) without modifying C++ runtime
   - t1          : matched alias trap (correlated_noise vs alias_single_hot_matched)
   - t2          : commit delay vs window (--expect stock)
   - t3          : held-out calibration label veto (G3)
-  - t5          : RTL invariants I1, I2, I3, I5 (native Verilator == C++ mirror), I6 (17.0 cyc)
+  - t5          : RTL invariants I1, I2, I3, I4 (commit_starved), I5 (RTL == C++ mirror), I6 (17.0 cyc)
   - f10         : paired N-seed Verilator RTL closed-loop V2 82-D check
   - task25      : labeled calibration on vs off V2 batch + analysis
   - recheck     : R1/R2/R3/R7 bit-identical replay vs archived baselines (`compare_head.py`)
@@ -270,8 +270,8 @@ def _plot_t5(rows_path: Path, verdict: Dict[str, Any], out_png: Path) -> None:
     axes[1].set_yticklabels(labels, fontsize=8)
     axes[1].set_xlim(0, 1.2)
     axes[1].set_xticks([0, 1])
-    axes[1].set_xticklabels(["FAIL (stock I4)", "PASS"])
-    axes[1].set_title("T5 Invariant Status (V2 Untouched C++)")
+    axes[1].set_xticklabels(["FAIL", "PASS"])
+    axes[1].set_title("T5 Invariant Status (V2 + commit_starved)")
     axes[1].invert_yaxis()
     fig.suptitle("Sachin T5: Verilator RTL Co-Simulation & Commit Invariants", y=1.02)
     fig.tight_layout()
@@ -519,12 +519,10 @@ def main() -> int:
 
     if args.case in ("t5", "all"):
         v5 = _run_pipeline_test("t5", "t5_commit_invariants_rtl.py", args.seed_base, args.t5_seeds, args.workers, logs_dir, env, use_rtl_bridge=True)
-        # Under untouched Dec 6 V2 C++ runtime, I1/I2/I3/I5/I6 MUST pass; I4 documents the untouched stock scheduler check.
-        bad_non_i4 = [c for c in v5["checks"] if not c[0].startswith("I4") and c[1] != "PASS"]
-        if bad_non_i4:
-            raise RuntimeError(f"T5 core invariants failed: {bad_non_i4}")
+        if v5["overall"] != "PASS":
+            raise RuntimeError(f"T5 failed invariants: {v5}")
         _plot_t5(Path(v5["results_path"]), v5, plots_dir / "fig_sachin_t5_rtl_invariants.png")
-        summary["results"]["t5_rtl_and_invariants"] = {"non_i4_passed": True, "checks": v5["checks"]}
+        summary["results"]["t5_rtl_and_invariants"] = {"overall": v5["overall"], "checks": v5["checks"]}
 
     f10_data = None
     t25_data = None
