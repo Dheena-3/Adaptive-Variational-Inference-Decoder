@@ -1,4 +1,4 @@
-"""Calibration-rule comparison (pre-registered in docs/calibration/RULE_COMPARISON_PREREG.md).
+"""Calibration-rule comparison (6-fixture AB subset; full 16-fixture suite including all 10 held-out bursts is in test_rule_comparison_full.py).
 Opt-in:  AVID_RULES=1 [AVID_RULES_REPEATS=100] pytest tests/unit/test_rule_comparison.py -v -s"""
 import csv, math, os, pathlib, sys
 import numpy as np
@@ -130,7 +130,7 @@ def test_rule_comparison(rtl):
                       f"wrong={kw}/{REPEATS} worse-than-static={worse}/{REPEATS}")
     if RUN:
         ART.mkdir(exist_ok=True)
-        with open(ART / "rule_comparison_full.csv", "w", newline="") as f:
+        with open(ART / "rule_comparison_AB.csv", "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     print("\nSmallest N with wrong-alias Wilson upper bound <= 10%:")
     for rule in rules:
@@ -142,4 +142,68 @@ def test_rule_comparison(rtl):
         bad = [r["fixture"] for r in rows if r["rule"] == rule and r["kind"] == "single"
                and r["N"] == 512 and r["excess_over_static"] > HARM_PP]
         print(f"  {rule:9s}: {'DISQUALIFIED on ' + str(bad) if bad else 'qualifies'}")
+
+
+def flip_labeled(labeled32, q, rng):
+    """Apply symmetric i.i.d. label flips with probability q to clean (16, 2) label counts."""
+    c0 = labeled32[:, 0].astype(int)
+    c1 = labeled32[:, 1].astype(int)
+    f0 = rng.binomial(c0, q)
+    f1 = rng.binomial(c1, q)
+    out = labeled32.copy()
+    out[:, 0] = c0 - f0 + f1
+    out[:, 1] = c1 - f1 + f0
+    return out
+
+
+def debiased_veto_mask(labeled32, static_decision, q):
+    """Moment-debiased Wilson veto for symmetric label flip rate q < 0.5."""
+    mask = 0
+    for g in range(1, 16):
+        n = int(labeled32[g].sum())
+        if n == 0:
+            continue
+        k = int(labeled32[g, 1 - int(static_decision[g])])
+        lo_obs, hi_obs = wilson(k, n)
+        hi_clean = min(1.0, max(0.0, (hi_obs - q) / max(1e-6, 1.0 - 2.0 * q)))
+        if hi_clean < 0.5:
+            mask |= 1 << g
+    return mask
+
+
+def test_rule_comparison_noisy_labels_q03(rtl):
+    """Metric 5 (docs/calibration/RULE_COMPARISON_PREREG.md): q=0.03 label flips (withheld and supplied)."""
+    q = 0.03
+    sd = [int(TBS.LOG[c]) for c in rtl(TBS.llrs(TBS.BASE))]
+    z0 = TLB.LG(TBS.BASE)
+    def fit_hybrid_q(lab32, win16):
+        from scipy.optimize import minimize
+        n = float(lab32.sum() + win16.sum())
+        def nll(z):
+            J = TLB.ENG.compute_joint_distribution(1 / (1 + np.exp(-z)))
+            J_obs = (1.0 - q) * J + q * J[:, ::-1]
+            marg = J.sum(axis=1)
+            data = (-(lab32 * np.log(np.maximum(J_obs, 1e-300))).sum()
+                    - (win16 * np.log(np.maximum(marg, 1e-300))).sum())
+            return (data + TLB.LAM * (n / TLB.PRIOR_REF) * np.sum((z - z0) ** 2)) / n
+        r = minimize(nll, z0, method="L-BFGS-B", options={"maxiter": 200})
+        return TLB.llrs(1 / (1 + np.exp(-r.x)))
+    def rule_b_q(lab32, win16):
+        h = win16 / win16.sum() * 256
+        theta = np.array(M.fit_lbfgs(h, prior_lambda=0.5, max_iter=15)["theta"])
+        return llrs_veto(theta, debiased_veto_mask(lab32, sd, q))
+    conds = {
+        "q03_withheld": {"A_hybrid": RULES["A_hybrid"], "B_veto": make_rule_B(sd)},
+        "q03_supplied": {"A_hybrid": fit_hybrid_q, "B_veto": rule_b_q},
+    }
+    for fi, (name, theta, _) in enumerate(FIXTURES[:2]):
+        windows = [TLB.draw_window(theta, W, np.random.default_rng([SEED_WINDOW, fi, r])) for r in range(REPEATS)]
+        for cond, cmap in conds.items():
+            for rname, fn in cmap.items():
+                lers = [100 * TBS.ler(theta, rtl(fn(
+                    flip_labeled(TLB.draw_labeled(theta, 512, np.random.default_rng([SEED_LABELS, fi, 512, r])),
+                                 q, np.random.default_rng([SEED_LABELS + 99, fi, 512, r])),
+                    windows[r]))) for r in range(REPEATS)]
+                assert all(np.isfinite(lers))
+                print(f"[{cond}] {name:14s} {rname:9s} N=512 mean_ler={np.mean(lers):.2f}%")
 

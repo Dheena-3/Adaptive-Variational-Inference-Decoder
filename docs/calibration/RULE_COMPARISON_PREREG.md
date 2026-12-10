@@ -26,7 +26,9 @@ may be proposed only after both are scored on the criteria below.
 ## Decision rule (fixed now)
 - A rule is DISQUALIFIED if on any single burst its excess LER over static exceeds 0.10 percentage points at N = 512.
 - Among qualifying rules, prefer the one with wrong-alias fraction <= 10% on more pair fixtures at N = 512.
-- Tie (difference of at most 1 fixture): prefer smaller smallest-N (metric 4), then robustness (metric 5).
+- Tie (difference of at most 1 fixture):
+  - **Smallest-N aggregation (metric 4):** Compute the median (tie-break: mean) of per-fixture smallest $N$ across all penalized pair fixtures, capping any unresolved fixture (`>max(N_LIST)`) deterministically at `2 * max(N_LIST)` (`1024` for $N \le 512$, `2048` for $N \le 1024$); smaller aggregated $N$ wins.
+  - **Robustness tie-breaker (metric 5):** If metric 4 is still tied, evaluate noisy-label runs at $q = 0.03$ ($q$ withheld first, then $q$ supplied); prefer the rule that avoids disqualifying single-burst harm ($\le 0.10$ pp excess over static at $N=512$) and achieves lower mean excess LER over floor on penalized pair fixtures at $N=512$.
 - If A is better on pairs and B on singles, the hybrid is: B's veto for the decision, A's fit for the weights.
   The hybrid is then scored on fresh seeds before any claim.
 - Results that go against this rule are reported, not removed.
