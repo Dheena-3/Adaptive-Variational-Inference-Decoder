@@ -36,10 +36,12 @@ def check(rows, a):
     if len(side) < 20: v.add("C2 sidecar scoring", "INCONCLUSIVE", f"{len(side)} sidecar static runs, need >= 20")
     else:
         src = sorted({r["scoring_source"] for r in side})
+        min_dec = min(r["decoded_rounds"] for r in side)
         if src != ["sidecar"]: v.add("C2 sidecar scoring", "FAIL", f"scoring sources {src}, expected only 'sidecar'")
+        elif min_dec < 4096: v.add("C2 sidecar scoring", "FAIL", f"only {min_dec}/4096 sidecar rounds decoded")
         else:
             ok, p, z = within_se(side, "static_failures", em.reference(SC)["static"])
-            v.add("C2 sidecar scoring", "PASS" if ok else "FAIL", f"static LER {100*p:.3f}% vs exact {100*em.reference(SC)['static']:.3f}% (z = {z:+.1f}, limit 4)")
+            v.add("C2 sidecar scoring", "PASS" if ok else "FAIL", f"static LER {100*p:.3f}% vs exact {100*em.reference(SC)['static']:.3f}% (z = {z:+.1f}, limit 4, n={sum(r['decoded_rounds'] for r in side)})")
     for kind in ("zeros", "seqno"):
         rs = [r for r in rows if r["kind"] == kind]
         if not rs: v.add(f"C3 {kind} refused", "INCONCLUSIVE", "no runs"); continue

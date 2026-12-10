@@ -179,15 +179,15 @@ def pack_packet(s_x, s_z, seq_id, epoch_id, flags):
 
 def write_stimulus(name, rounds, seed, outdir, window=256, kinds=("sidecar", "zeros", "seqno")):
     """Write replay files: <name>_<seed>_<kind>.bin (u64 little endian packets). kinds:
-       sidecar: upper 32 bits zero + a separate truth file <...>.truth.u16 (true Z-error per round, little endian)
+       sidecar: monotonic seq_id in upper 32 bits + a separate truth file <...>.truth.u16 (true Z-error per round, little endian)
        zeros:   upper 32 bits zero, no truth anywhere (unscorable)
-       seqno:   sequence numbers in the upper bits, as the repository codec writes them (unscorable)."""
+       seqno:   sequence numbers in the upper bits, no truth sidecar (unscorable)."""
     import os
     os.makedirs(outdir, exist_ok=True)
     err = sample_errors(name, rounds, seed); sx = np.array([syndrome_of(int(e)) for e in err])
     meta = {"scenario": name, "seed": seed, "rounds": rounds, "window": window, "files": {}}
     for kind in kinds:
-        words = np.array([pack_packet(int(sx[i]), 0, i if kind == "seqno" else 0, i // window, FLAG_VALID) for i in range(rounds)], dtype="<u8")
+        words = np.array([pack_packet(int(sx[i]), 0, i if kind in ("sidecar", "seqno") else 0, i // window, FLAG_VALID) for i in range(rounds)], dtype="<u8")
         path = os.path.join(outdir, f"{name}_{seed}_{kind}.bin"); words.tofile(path)
         meta["files"][kind] = {"path": os.path.basename(path), "sha256": hashlib.sha256(open(path, "rb").read()).hexdigest()}
         if kind == "sidecar":

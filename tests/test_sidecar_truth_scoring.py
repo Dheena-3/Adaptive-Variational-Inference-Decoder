@@ -80,6 +80,9 @@ def test_truth_bin_sidecar_and_fail_closed_replay(tmp_path: Path) -> None:
     m_dp = _run_daemon_replay(daemon_bin, bridge_bin, tmp_path, "sidecar_dp", "joint_dp_proj", sidecar_bin, sidecar_truth)
     assert m_static["scoring_source"] == "sidecar"
     assert m_dp["scoring_source"] == "sidecar"
+    assert m_static["decoded_rtl_transactions"] == 512
+    assert m_static["validator_seq_gaps"] == 0
+    assert m_dp["decoded_rtl_transactions"] == 512
     assert m_static["raw_static_b0_failures"] == meta["exact_static_failures_expected"]
     assert m_static["raw_avid_z_failures"] == meta["exact_static_failures_expected"]
     assert m_dp["raw_static_b0_failures"] == meta["exact_static_failures_expected"]
