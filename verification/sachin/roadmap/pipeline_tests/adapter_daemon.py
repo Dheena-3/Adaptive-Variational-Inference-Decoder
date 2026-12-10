@@ -83,7 +83,6 @@ if a.layer1_stim:
             info = meta["files"]["sidecar"]
             stim_cache[key] = (os.path.join(sub, info["path"]), os.path.join(sub, info["truth"]["path"]), info["sha256"])
         j["stimulus_file"], j["truth_file"], j["stimulus_sha256"] = stim_cache[key]
-        j["kind"] = j.get("kind") or "sidecar"
 for j in jobs:
     for b in j.get("backends", ["reference"]):
         if b == "verilator_rtl" and not a.rtl_bridge: continue
