@@ -125,6 +125,7 @@ def _run_pipeline_test(
     env: Dict[str, str],
     extra_check_args: List[str] | None = None,
     use_rtl_bridge: bool = False,
+    extra_jobs_args: List[str] | None = None,
 ) -> Dict[str, Any]:
     work_dir = logs_dir / f"work_{test_name}"
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -135,8 +136,19 @@ def _run_pipeline_test(
     if res_path.exists():
         res_path.unlink()
 
+    jobs_cmd = [
+        "python3",
+        str(PIPELINE_DIR / script_name),
+        "jobs",
+        "--seed-base",
+        str(seed_base),
+        "--n-seeds",
+        str(n_seeds),
+        "--out",
+        str(jobs_path),
+    ] + (extra_jobs_args or [])
     _run_cmd(
-        ["python3", str(PIPELINE_DIR / script_name), "jobs", "--seed-base", str(seed_base), "--n-seeds", str(n_seeds), "--out", str(jobs_path)],
+        jobs_cmd,
         PIPELINE_DIR,
         env,
         logs_dir / f"sachin_{test_name}_jobs.log",
@@ -557,64 +569,23 @@ def main() -> int:
         summary["results"]["t3"] = {"overall": v3["overall"], "checks": v3["checks"]}
 
     if args.case in ("t4", "all"):
-        work = logs_dir / "work_t4"
-        stim_dir = work / "stimulus"
-        if work.exists():
-            shutil.rmtree(work)
+        stim_dir = logs_dir / "work_t4" / "stimulus"
+        if stim_dir.exists():
+            shutil.rmtree(stim_dir)
         stim_dir.mkdir(parents=True, exist_ok=True)
-        jobs_path = work / "t4.jobs.json"
-        res_path = work / "t4.results.jsonl"
-        ver_path = logs_dir / "sachin_t4_verdict.json"
-        _run_cmd(
-            [
-                sys.executable,
-                str(PIPELINE_DIR / "t4_truth_scoring.py"),
-                "jobs",
-                "--seed-base",
-                str(args.seed_base),
-                "--n-seeds",
-                str(args.t4_seeds),
-                "--stim-dir",
-                str(stim_dir),
-                "--out",
-                str(jobs_path),
-            ],
-            PIPELINE_DIR,
+        v4 = _run_pipeline_test(
+            "t4",
+            "t4_truth_scoring.py",
+            args.seed_base,
+            args.t4_seeds,
+            args.workers,
+            logs_dir,
             env,
-            logs_dir / "sachin_t4_jobs.log",
+            extra_jobs_args=["--stim-dir", str(stim_dir)],
         )
-        _run_cmd(
-            [
-                sys.executable,
-                str(PIPELINE_DIR / "adapter_daemon.py"),
-                str(jobs_path),
-                str(res_path),
-                "--workers",
-                str(args.workers),
-            ],
-            REPO_ROOT,
-            env,
-            logs_dir / "sachin_t4_adapter.log",
-        )
-        _run_cmd(
-            [
-                sys.executable,
-                str(PIPELINE_DIR / "t4_truth_scoring.py"),
-                "check",
-                "--results",
-                str(res_path),
-                "--json",
-                str(ver_path),
-            ],
-            PIPELINE_DIR,
-            env,
-            logs_dir / "sachin_t4_check.log",
-            check=False,
-        )
-        v4 = json.loads(ver_path.read_text(encoding="utf-8"))
         if v4["overall"] != "PASS":
             raise RuntimeError(f"T4 failed: {v4}")
-        _plot_t4(res_path, plots_dir / "fig_sachin_t4_truth_scoring.png")
+        _plot_t4(Path(v4["results_path"]), plots_dir / "fig_sachin_t4_truth_scoring.png")
         summary["results"]["t4"] = {"overall": v4["overall"], "checks": v4["checks"]}
 
     if args.case in ("t5", "all"):
