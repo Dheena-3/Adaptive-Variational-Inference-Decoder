@@ -1,0 +1,55 @@
+{
+  "frozen_commit": "282d616f1a330f72b4e66294ca5551c44e773224",
+  "git_tree": "fb704d7fe319c9316a9e810dcc0c3140584bce47",
+  "tracked_file_count": 1409,
+  "clone_a_dir": "/home/tirthahaque/avid_g5_out_a",
+  "clone_b_dir": "/tmp/avid_g5_out_b",
+  "all_pass_and_byte_identical": true,
+  "tests": [
+    {
+      "test": "T1",
+      "records": 180,
+      "verdict_clone_a": "PASS",
+      "verdict_clone_b": "PASS",
+      "sha256_clone_a": "271e9376ffb9cdbcc9425b8fabc85602725a704db5d16ae39f017e662b5af146",
+      "sha256_clone_b": "271e9376ffb9cdbcc9425b8fabc85602725a704db5d16ae39f017e662b5af146",
+      "byte_identical": true
+    },
+    {
+      "test": "T2",
+      "records": 70,
+      "verdict_clone_a": "PASS",
+      "verdict_clone_b": "PASS",
+      "sha256_clone_a": "4c1b721249bac0a0ac10b526eb94805b72055de968efc538fc5a30bf68095c4d",
+      "sha256_clone_b": "4c1b721249bac0a0ac10b526eb94805b72055de968efc538fc5a30bf68095c4d",
+      "byte_identical": true
+    },
+    {
+      "test": "T3",
+      "records": 400,
+      "verdict_clone_a": "PASS",
+      "verdict_clone_b": "PASS",
+      "sha256_clone_a": "c874233972adb1331a5f97ec152cc48bf1c0b0225d253571826071080a4e331d",
+      "sha256_clone_b": "c874233972adb1331a5f97ec152cc48bf1c0b0225d253571826071080a4e331d",
+      "byte_identical": true
+    },
+    {
+      "test": "T4",
+      "records": 180,
+      "verdict_clone_a": "PASS",
+      "verdict_clone_b": "PASS",
+      "sha256_clone_a": "425d8e62021fed9ff7bdb76a1baa64ab644e727840d3b6011a8b065ff6df9798",
+      "sha256_clone_b": "425d8e62021fed9ff7bdb76a1baa64ab644e727840d3b6011a8b065ff6df9798",
+      "byte_identical": true
+    },
+    {
+      "test": "T5",
+      "records": 40,
+      "verdict_clone_a": "PASS",
+      "verdict_clone_b": "PASS",
+      "sha256_clone_a": "0b288f2fa8ba9a59f35dec47a7be026a1ca5c77fdd4ed1d64d2f403211f4828c",
+      "sha256_clone_b": "0b288f2fa8ba9a59f35dec47a7be026a1ca5c77fdd4ed1d64d2f403211f4828c",
+      "byte_identical": true
+    }
+  ]
+}
