@@ -39,6 +39,25 @@ class CalibrationRecord:
     status: str  # "success" | "rejected" | "incomplete" | "failed"
     epoch_created: int = 0
     reason: str = ""
+    # Logical calibration shots. None / 0 means the record is syndrome-only.
+    counts_sl: Optional[Tuple[Tuple[int, int], ...]] = None  # [syndrome][logical bit], 16 x 2
+    n_labeled: int = 0
+    label_source: str = "none"  # "none" | "simulated" | "measured"
+    label_flip_prob: Optional[float] = None
+    label_seed: Optional[int] = None
+    logical_convention: str = "parity_q0_q3_q6"
+
+    def labels_ok(self) -> bool:
+        if self.counts_sl is None:
+            return self.n_labeled == 0 and self.label_source == "none"
+        c = np.asarray(self.counts_sl)
+        return bool(
+            c.shape == (16, 2)
+            and np.issubdtype(c.dtype, np.integer)
+            and np.all(c >= 0)
+            and int(c.sum()) == self.n_labeled
+            and self.label_source in ("simulated", "measured")
+        )
 
     def is_valid_for_projection(
         self,
@@ -49,6 +68,8 @@ class CalibrationRecord:
             return False, f"status_not_success:{self.status}"
         if self.shot_count <= 0:
             return False, "zero_shots"
+        if not self.labels_ok():
+            return False, "label_counts_invalid"
         mean_arr = np.asarray(self.posterior_mean_21, dtype=np.float64)
         var_arr = np.asarray(self.posterior_var_21, dtype=np.float64)
         if mean_arr.shape != (21,) or var_arr.shape != (21,):
@@ -77,6 +98,14 @@ class CalibrationRecord:
             "status": self.status,
             "epoch_created": int(self.epoch_created),
             "reason": self.reason,
+            "labels": {
+                "counts_sl": None if self.counts_sl is None else [list(r) for r in self.counts_sl],
+                "n_labeled": int(self.n_labeled),
+                "label_source": self.label_source,
+                "label_flip_prob": self.label_flip_prob,
+                "label_seed": self.label_seed,
+                "logical_convention": self.logical_convention,
+            },
         }
 
 
@@ -113,7 +142,7 @@ class CalibrationEngine:
     ) -> CalibrationRecord:
         t0 = time.perf_counter()
         trial_tuple = tuple(str(t) for t in source_trial_ids)
-        cal_id = f"cal_{epoch_id}_{shot_budget}_{abs(hash(trial_tuple)) % 100000:05d}"
+        cal_id = f"cal_{epoch_id}_{shot_budget}_{int(hashlib.sha256(repr(trial_tuple).encode()).hexdigest(), 16) % 100000:05d}"
 
         # Enforce train/calibration/heldout split isolation
         if any(t in self.forbidden_train_trial_ids for t in trial_tuple):
