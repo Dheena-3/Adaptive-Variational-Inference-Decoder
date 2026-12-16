@@ -14,15 +14,18 @@ from simulation.reference.noise_model.logical_aware_estimator import (
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SKIP_DIRS = {".git", "__pycache__", "node_modules", "build", "obj_dir", "venv", ".venv"}
 ALLOWED_TOP = {"tests", "scripts"}          # places that may import the oracle
+# Truth-side dataset tooling: it needs the oracle by design, and the test below checks that nothing on the
+# decoder / estimator / Layer 3 path imports it.
+TRUTH_SIDE_FILES = {"simulation/reference/noise_model/dataset_labels.py"}
 
 
-def _imports_oracle(tree):
+def _imports_oracle(tree, name="coset_oracle"):
     for n in ast.walk(tree):
         if isinstance(n, ast.Import):
-            if any("coset_oracle" in a.name for a in n.names):
+            if any(name in a.name for a in n.names):
                 return True
         elif isinstance(n, ast.ImportFrom):
-            if "coset_oracle" in (n.module or "") or any(a.name == "coset_oracle" for a in n.names):
+            if name in (n.module or "") or any(a.name == name for a in n.names):
                 return True
     return False
 
@@ -33,7 +36,7 @@ def test_oracle_is_imported_only_by_tests_and_scripts():
         rel = p.relative_to(ROOT)
         if set(rel.parts) & SKIP_DIRS or rel.parts[0] in ALLOWED_TOP:
             continue
-        if p.name == "coset_oracle.py":
+        if p.name == "coset_oracle.py" or rel.as_posix() in TRUTH_SIDE_FILES:
             continue
         try:
             tree = ast.parse(p.read_text(encoding="utf-8"))
@@ -98,3 +101,17 @@ def test_posterior_packet_has_no_truth_or_label_field():
     names = [f.name for f in dataclasses.fields(PosteriorPacket)]
     bad = [n for n in names if any(b in n.lower() for b in BANNED_SUBSTRINGS)]
     assert bad == [], f"packet fields that look like truth/labels: {bad}"
+
+def test_truth_side_label_module_is_imported_only_by_tests_and_scripts():
+    offenders = []
+    for p in ROOT.rglob("*.py"):
+        rel = p.relative_to(ROOT)
+        if set(rel.parts) & SKIP_DIRS or rel.parts[0] in ALLOWED_TOP or p.name == "dataset_labels.py":
+            continue
+        try:
+            tree = ast.parse(p.read_text(encoding="utf-8"))
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        if _imports_oracle(tree, "dataset_labels"):
+            offenders.append(str(rel))
+    assert offenders == [], f"truth-side label module imported by non-test code: {offenders}"
