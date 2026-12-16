@@ -116,7 +116,7 @@ def fig_clean_vs_noisy():
         a.set_xticks(range(3)); a.set_xticklabels([f"N={n}" for n in ns]); a.set_title(t, fontsize=9); a.set_ylim(0, 17)
         a.axhline(16, color="k", ls=":", lw=.8)
     ax[0].set_ylabel("fixtures within 10% wrong-alias\n(Wilson upper bound, of 16)"); ax[0].legend(fontsize=7, loc="lower right")
-    fig.suptitle("Harness (exact RTL grading, 100 repeats): noisy labels hurt rule A on pairs; the veto is more robust")
+    fig.suptitle("Harness (exact RTL grading, 100 repeats): noisy labels hurt rule A on pairs; the veto analogue is more robust (the real daemon veto still leaves singles worse than static)")
     save(fig, "fig_w_clean_vs_noisy_labels.png")
 
 
