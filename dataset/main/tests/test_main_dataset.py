@@ -47,9 +47,9 @@ def test_main_dataset_raw_shards_and_reconciliation() -> None:
 
     # Legacy seven_stage_v1 reconciliation manifest remains distinct and untouched
     rec = json.loads((REPO_ROOT / "datasets" / "seven_stage_v1" / "manifests" / "reconciliation_manifest.json").read_text(encoding="utf-8"))
-    assert rec["legacy_trajectories_count"] == 13
-    assert rec["reconciled_new_trajectories_count"] == 96
-    assert rec["pooled_with_avid_dq_v1"] is False
+    assert rec["trajectories_count"] == 13
+    assert rec["independent_from"] == "avid_dq_v1"
+    assert "never be pooled" in rec["reconciliation_policy"].lower()
 
     traj_rows = list(csv.DictReader((ctx["main_dir"] / "avid_dq_trajectories.csv").open(encoding="utf-8")))
     assert len(traj_rows) == ctx["expected_trajectories"]

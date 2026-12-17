@@ -119,9 +119,14 @@ def compute_covariance_battery(X: np.ndarray, names: Sequence[str], is_binary: b
     kendall = np.eye(p, dtype=np.float64)
     if np.all(np.std(sub, axis=0) > 1e-12):
         sp_res = stats.spearmanr(sub, axis=0)
-        spearman = np.asarray(sp_res.statistic, dtype=np.float64)
-        if spearman.ndim == 0:
-            spearman = np.ones((1, 1), dtype=np.float64)
+        sp_raw = np.asarray(sp_res.statistic, dtype=np.float64)
+        if p == 2 and sp_raw.ndim == 0:
+            r_val = float(sp_raw)
+            spearman = np.array([[1.0, r_val], [r_val, 1.0]], dtype=np.float64)
+        elif sp_raw.ndim == 0:
+            spearman = np.ones((p, p), dtype=np.float64)
+        else:
+            spearman = sp_raw
     else:
         for i in range(p):
             for j in range(i + 1, p):

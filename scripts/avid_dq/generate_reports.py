@@ -236,7 +236,14 @@ def write_all_reports_and_manifest(
     # 6. Manifests & SHA256SUMS.txt
     artifacts: Dict[str, Dict[str, Any]] = {}
     sha_lines: List[str] = []
-    skip_names = {"DATASET_MANIFEST.json", "PROVENANCE_MANIFEST.json", "SHA256SUMS.txt", "TEST_EXECUTION_MANIFEST.json"}
+    skip_names = {
+        "DATASET_MANIFEST.json",
+        "PROVENANCE_MANIFEST.json",
+        "SHA256SUMS.txt",
+        "TEST_EXECUTION_MANIFEST.json",
+        "avid_dq_junit.xml",
+        "pytest_summary.json",
+    }
     for p in sorted(dataset_root.rglob("*")):
         if not p.is_file() or p.name in skip_names:
             continue

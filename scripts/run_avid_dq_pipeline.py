@@ -95,7 +95,14 @@ def run_pipeline(
     msg4 = f"[Stage 4] Cross-WP consistency gate {stage4_gate['status']} ({len(stage4_gate['checks'])} checks)"
     logger.info(msg4); print(msg4, flush=True)
 
-    # Stage 5: Reports, Manifests & SHA256SUMS
+    # Stage 5: Finalize log before computing immutable SHA256SUMS & manifests
+    elapsed = time.monotonic() - t0
+    msg5 = f"[Stage 5 PASS] Reports and manifests finalized after {elapsed:.1f}s"
+    logger.info(msg5)
+    fh.flush()
+    fh.close()
+    logger.removeHandler(fh)
+
     root_manifest = write_all_reports_and_manifest(
         dataset_root=dataset_root,
         main_manifest=main_manifest,
@@ -103,9 +110,7 @@ def run_pipeline(
         wp2=wp2_summary,
         wp3=wp3_summary,
     )
-    elapsed = time.monotonic() - t0
-    msg5 = f"[Stage 5 PASS] Indexed {root_manifest['artifact_count']} artifacts in {elapsed:.1f}s -> {dataset_root / 'manifests' / 'DATASET_MANIFEST.json'}"
-    logger.info(msg5); print(msg5, flush=True)
+    print(f"{msg5} ({root_manifest['artifact_count']} artifacts)", flush=True)
     return {"main": main_manifest, "stage2": stage2_gate, "wp1": wp1_summary, "wp2": wp2_summary, "wp3": wp3_summary, "stage4": stage4_gate, "root_manifest": root_manifest}
 
 

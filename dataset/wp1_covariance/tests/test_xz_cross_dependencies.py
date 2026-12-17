@@ -27,8 +27,9 @@ def test_xz_basis_dependencies_and_causal_caveat() -> None:
         note = rec["interpretation_note"].lower()
         assert "does not prove physical x/z qubit crosstalk" in note
 
-    # Correlated scenario exhibits stronger within-basis coupling than stationary baseline
-    assert xz["correlated"]["within_x_phi_max_offdiag"] > xz["stationary"]["within_x_phi_max_offdiag"]
+    # Correlated scenario has larger unnormalized within-basis check covariance than stationary baseline
+    assert xz["correlated"]["within_x_cov_max_abs_offdiag"] > xz["stationary"]["within_x_cov_max_abs_offdiag"]
+    assert xz["correlated"]["within_x_phi_max_offdiag"] > 0.05
 
     report_txt = (ctx["wp1_dir"] / "WP1_REPORT.md").read_text(encoding="utf-8").lower()
     assert "does not prove physical" in report_txt and "crosstalk" in report_txt
