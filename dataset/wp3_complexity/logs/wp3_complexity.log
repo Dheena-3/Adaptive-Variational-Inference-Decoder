@@ -1,0 +1,4 @@
+[WP3] Starting Variance, Parameter Dependency, DoF & Complexity Analysis
+[WP3 3.1] Hierarchical ICC(epoch LER)=0.7011, ICC(shot L_Z)=0.00630
+[WP3 3.2] Structural ranks: 16-state=9/21, 32-state=13/21, unreg FIM cond=1.72e+17
+[WP3] Completed variance decomposition, identifiability, DoF, ESS, CV, and evidence matrix.

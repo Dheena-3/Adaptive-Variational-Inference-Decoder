@@ -1,0 +1,362 @@
+{
+  "git_commit": "bfa494e86fde44a81d21183f6fa10f4be3c8f809",
+  "dataset_version": "avid-dq-v1.0.0",
+  "integrity_dq01_to_dq10": {
+    "DQ-01_schema_complete": true,
+    "DQ-02_missingness_dropouts": {
+      "valid_both": 193492,
+      "dropouts_x": 1585,
+      "dropouts_z": 1543
+    },
+    "DQ-03_unique_record_ids": true,
+    "DQ-04_syndrome_ordering_100pct": true,
+    "DQ-05_oracle_label_agreement_rate": 0.9085896809895834,
+    "DQ-06_correction_equivalence_100pct": true,
+    "DQ-07_zero_ground_truth_leakage": true,
+    "DQ-08_seed_reproducibility": true,
+    "DQ-09_provenance_recorded": true,
+    "DQ-10_partition_trajectory_disjoint": true
+  },
+  "scenario_benchmark": {
+    "stationary": {
+      "trajectories": 12,
+      "shots": 49152,
+      "syndrome_entropy_bits": 1.04949,
+      "lab01_logical_z_p1": 0.045288,
+      "lab02_imbalance_ratio_p0_over_p1": 21.0809,
+      "lab03_logical_entropy_bits": 0.266033,
+      "lab04_conditional_entropy_emp_bits": 0.090276,
+      "lab04_conditional_entropy_oracle_bits": 0.088639,
+      "lab05_oracle_decision_agreement": 0.931193,
+      "lab06_correction_equivalence_valid_frac": 1.0,
+      "lab07_ambiguous_syndrome_fraction": 0.094889,
+      "lab08_bayes_floor_ler": 0.025287,
+      "empirical_static_ler_mean": 0.032166,
+      "empirical_static_ler_between_traj_sd": 0.002431,
+      "calibration_fraction": 0.123169,
+      "oracle_jsd_emp_vs_mean_theta": 0.000131
+    },
+    "correlated": {
+      "trajectories": 12,
+      "shots": 49152,
+      "syndrome_entropy_bits": 1.802393,
+      "lab01_logical_z_p1": 0.062826,
+      "lab02_imbalance_ratio_p0_over_p1": 14.9171,
+      "lab03_logical_entropy_bits": 0.338561,
+      "lab04_conditional_entropy_emp_bits": 0.150211,
+      "lab04_conditional_entropy_oracle_bits": 0.237799,
+      "lab05_oracle_decision_agreement": 0.866984,
+      "lab06_correction_equivalence_valid_frac": 1.0,
+      "lab07_ambiguous_syndrome_fraction": 0.092122,
+      "lab08_bayes_floor_ler": 0.04331,
+      "empirical_static_ler_mean": 0.065247,
+      "empirical_static_ler_between_traj_sd": 0.034581,
+      "calibration_fraction": 0.123169,
+      "oracle_jsd_emp_vs_mean_theta": 0.000237
+    },
+    "burst": {
+      "trajectories": 12,
+      "shots": 49152,
+      "syndrome_entropy_bits": 1.250373,
+      "lab01_logical_z_p1": 0.047872,
+      "lab02_imbalance_ratio_p0_over_p1": 19.8891,
+      "lab03_logical_entropy_bits": 0.277287,
+      "lab04_conditional_entropy_emp_bits": 0.097919,
+      "lab04_conditional_entropy_oracle_bits": 0.118182,
+      "lab05_oracle_decision_agreement": 0.929159,
+      "lab06_correction_equivalence_valid_frac": 1.0,
+      "lab07_ambiguous_syndrome_fraction": 0.10085,
+      "lab08_bayes_floor_ler": 0.028122,
+      "empirical_static_ler_mean": 0.035075,
+      "empirical_static_ler_between_traj_sd": 0.005584,
+      "calibration_fraction": 0.12323,
+      "oracle_jsd_emp_vs_mean_theta": 0.000163
+    },
+    "drifting": {
+      "trajectories": 12,
+      "shots": 49152,
+      "syndrome_entropy_bits": 1.404582,
+      "lab01_logical_z_p1": 0.055603,
+      "lab02_imbalance_ratio_p0_over_p1": 16.9846,
+      "lab03_logical_entropy_bits": 0.309737,
+      "lab04_conditional_entropy_emp_bits": 0.100391,
+      "lab04_conditional_entropy_oracle_bits": 0.164353,
+      "lab05_oracle_decision_agreement": 0.907023,
+      "lab06_correction_equivalence_valid_frac": 1.0,
+      "lab07_ambiguous_syndrome_fraction": 0.108907,
+      "lab08_bayes_floor_ler": 0.035726,
+      "empirical_static_ler_mean": 0.042887,
+      "empirical_static_ler_between_traj_sd": 0.012676,
+      "calibration_fraction": 0.122864,
+      "oracle_jsd_emp_vs_mean_theta": 0.000163
+    }
+  },
+  "distribution_similarity_db01_to_db08": [
+    {
+      "scenario": "stationary",
+      "split_a": "train",
+      "split_b": "val",
+      "interpretation": "within_scenario_variation",
+      "n_traj_a": 6,
+      "n_traj_b": 2,
+      "db01_ks_stat": 0.5,
+      "db01_ks_p": 0.857143,
+      "db02_wasserstein": 0.000512,
+      "db03_jsd_syndrome_bits": 0.000465,
+      "db04_mmd2": -0.048133,
+      "db04_mmd_perm_p": 0.53,
+      "db05_energy_dist": 0.313759,
+      "db05_energy_perm_p": 0.3775,
+      "db06_psi": 0.002711,
+      "db08_boot_95ci_mean_diff": [
+        -0.002787,
+        0.001878
+      ],
+      "db07_mmd_holm_p": 1.0
+    },
+    {
+      "scenario": "stationary",
+      "split_a": "train",
+      "split_b": "test",
+      "interpretation": "within_scenario_variation",
+      "n_traj_a": 6,
+      "n_traj_b": 4,
+      "db01_ks_stat": 0.5,
+      "db01_ks_p": 0.552381,
+      "db02_wasserstein": 0.00127,
+      "db03_jsd_syndrome_bits": 0.000155,
+      "db04_mmd2": -0.122609,
+      "db04_mmd_perm_p": 0.935,
+      "db05_energy_dist": 0.087992,
+      "db05_energy_perm_p": 0.9725,
+      "db06_psi": 0.000862,
+      "db08_boot_95ci_mean_diff": [
+        -0.000691,
+        0.00248
+      ],
+      "db07_mmd_holm_p": 1.0
+    },
+    {
+      "scenario": "correlated",
+      "split_a": "train",
+      "split_b": "val",
+      "interpretation": "within_scenario_variation",
+      "n_traj_a": 6,
+      "n_traj_b": 2,
+      "db01_ks_stat": 0.333333,
+      "db01_ks_p": 1.0,
+      "db02_wasserstein": 0.00147,
+      "db03_jsd_syndrome_bits": 0.001034,
+      "db04_mmd2": -0.281607,
+      "db04_mmd_perm_p": 0.7675,
+      "db05_energy_dist": 0.356334,
+      "db05_energy_perm_p": 0.5225,
+      "db06_psi": 0.005819,
+      "db08_boot_95ci_mean_diff": [
+        -0.002912,
+        0.004114
+      ],
+      "db07_mmd_holm_p": 1.0
+    },
+    {
+      "scenario": "correlated",
+      "split_a": "train",
+      "split_b": "test",
+      "interpretation": "intentional_heldout_generalization",
+      "n_traj_a": 6,
+      "n_traj_b": 4,
+      "db01_ks_stat": 1.0,
+      "db01_ks_p": 0.009524,
+      "db02_wasserstein": 0.038672,
+      "db03_jsd_syndrome_bits": 0.03241,
+      "db04_mmd2": 0.698905,
+      "db04_mmd_perm_p": 0.005,
+      "db05_energy_dist": 2.529762,
+      "db05_energy_perm_p": 0.005,
+      "db06_psi": 0.193117,
+      "db08_boot_95ci_mean_diff": [
+        0.036176,
+        0.041462
+      ],
+      "db07_mmd_holm_p": 0.04
+    },
+    {
+      "scenario": "burst",
+      "split_a": "train",
+      "split_b": "val",
+      "interpretation": "within_scenario_variation",
+      "n_traj_a": 6,
+      "n_traj_b": 2,
+      "db01_ks_stat": 0.5,
+      "db01_ks_p": 0.857143,
+      "db02_wasserstein": 0.007113,
+      "db03_jsd_syndrome_bits": 0.001947,
+      "db04_mmd2": -0.281555,
+      "db04_mmd_perm_p": 1.0,
+      "db05_energy_dist": 0.306938,
+      "db05_energy_perm_p": 1.0,
+      "db06_psi": 0.010939,
+      "db08_boot_95ci_mean_diff": [
+        -0.013785,
+        0.01425
+      ],
+      "db07_mmd_holm_p": 1.0
+    },
+    {
+      "scenario": "burst",
+      "split_a": "train",
+      "split_b": "test",
+      "interpretation": "within_scenario_variation",
+      "n_traj_a": 6,
+      "n_traj_b": 4,
+      "db01_ks_stat": 0.416667,
+      "db01_ks_p": 0.695238,
+      "db02_wasserstein": 0.002796,
+      "db03_jsd_syndrome_bits": 0.000426,
+      "db04_mmd2": -0.119646,
+      "db04_mmd_perm_p": 0.97,
+      "db05_energy_dist": 0.131159,
+      "db05_energy_perm_p": 0.985,
+      "db06_psi": 0.002407,
+      "db08_boot_95ci_mean_diff": [
+        -0.009488,
+        0.004895
+      ],
+      "db07_mmd_holm_p": 1.0
+    },
+    {
+      "scenario": "drifting",
+      "split_a": "train",
+      "split_b": "val",
+      "interpretation": "within_scenario_variation",
+      "n_traj_a": 6,
+      "n_traj_b": 2,
+      "db01_ks_stat": 0.5,
+      "db01_ks_p": 0.857143,
+      "db02_wasserstein": 0.001587,
+      "db03_jsd_syndrome_bits": 0.002543,
+      "db04_mmd2": -0.299343,
+      "db04_mmd_perm_p": 0.93,
+      "db05_energy_dist": 0.232998,
+      "db05_energy_perm_p": 0.7875,
+      "db06_psi": 0.015686,
+      "db08_boot_95ci_mean_diff": [
+        -0.002721,
+        0.004166
+      ],
+      "db07_mmd_holm_p": 1.0
+    },
+    {
+      "scenario": "drifting",
+      "split_a": "train",
+      "split_b": "test",
+      "interpretation": "within_scenario_variation",
+      "n_traj_a": 6,
+      "n_traj_b": 4,
+      "db01_ks_stat": 0.583333,
+      "db01_ks_p": 0.295238,
+      "db02_wasserstein": 0.003843,
+      "db03_jsd_syndrome_bits": 0.000374,
+      "db04_mmd2": -0.131918,
+      "db04_mmd_perm_p": 0.9175,
+      "db05_energy_dist": 0.134749,
+      "db05_energy_perm_p": 0.9,
+      "db06_psi": 0.002084,
+      "db08_boot_95ci_mean_diff": [
+        -0.005582,
+        0.003684
+      ],
+      "db07_mmd_holm_p": 1.0
+    }
+  ],
+  "rare_event_coverage": {
+    "stationary": {
+      "weight_ge_2": {
+        "count": 2464,
+        "rate": 0.050130208333333336,
+        "wilson_95ci": [
+          0.04823599985151742,
+          0.05209473017996349
+        ]
+      },
+      "readout_dropout": {
+        "count": 760,
+        "rate": 0.015462239583333334,
+        "wilson_95ci": [
+          0.014408729338388998,
+          0.016591481697688665
+        ]
+      },
+      "ambiguous_syndrome_z": {
+        "count": 4664,
+        "rate": 0.09488932291666667
+      }
+    },
+    "correlated": {
+      "weight_ge_2": {
+        "count": 7529,
+        "rate": 0.15317789713541666,
+        "wilson_95ci": [
+          0.1500210202332021,
+          0.15638898134271387
+        ]
+      },
+      "readout_dropout": {
+        "count": 795,
+        "rate": 0.01617431640625,
+        "wilson_95ci": [
+          0.01509633771770838,
+          0.01732791566862698
+        ]
+      },
+      "ambiguous_syndrome_z": {
+        "count": 4528,
+        "rate": 0.09212239583333333
+      }
+    },
+    "burst": {
+      "weight_ge_2": {
+        "count": 3691,
+        "rate": 0.07509358723958333,
+        "wilson_95ci": [
+          0.07279679824745812,
+          0.07745678789162828
+        ]
+      },
+      "readout_dropout": {
+        "count": 764,
+        "rate": 0.015543619791666666,
+        "wilson_95ci": [
+          0.014487283752639734,
+          0.016675674980610233
+        ]
+      },
+      "ambiguous_syndrome_z": {
+        "count": 4957,
+        "rate": 0.10085042317708333
+      }
+    },
+    "drifting": {
+      "weight_ge_2": {
+        "count": 4422,
+        "rate": 0.0899658203125,
+        "wilson_95ci": [
+          0.08746819898811381,
+          0.09252752880921192
+        ]
+      },
+      "readout_dropout": {
+        "count": 797,
+        "rate": 0.016215006510416668,
+        "wilson_95ci": [
+          0.015135646809441527,
+          0.017369980425479988
+        ]
+      },
+      "ambiguous_syndrome_z": {
+        "count": 5353,
+        "rate": 0.10890706380208333
+      }
+    }
+  }
+}

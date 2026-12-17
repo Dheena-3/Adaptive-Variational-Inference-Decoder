@@ -1,0 +1,40 @@
+{
+  "dataset_version": "avid-dq-v1.0.0",
+  "git_commit": "bfa494e86fde44a81d21183f6fa10f4be3c8f809",
+  "code_distance": 3,
+  "trajectories": 48,
+  "rounds_per_trajectory": 4096,
+  "total_shots": 196608,
+  "total_epochs": 768,
+  "total_valid_both_bases": 193492,
+  "total_ambiguous_syndrome_z": 19502,
+  "total_calibration_labelled": 24204,
+  "use_rtl_daemon": true,
+  "files": {
+    "avid_dq_inputs_shots.csv": {
+      "path": "dataset/main/avid_dq_inputs_shots.csv",
+      "bytes": 16658460,
+      "sha256": "36b498e7c5221c9486b5806d761c2c4698f55b1d4ca25c9edb7bd1263730a143"
+    },
+    "avid_dq_truth_targets.csv": {
+      "path": "dataset/main/avid_dq_truth_targets.csv",
+      "bytes": 20793864,
+      "sha256": "77becadc90babd1a8b2ca37bb7ab9d0ca6410f7a37ba37131d50f636e2a80d53"
+    },
+    "avid_dq_epochs_inputs.jsonl": {
+      "path": "dataset/main/avid_dq_epochs_inputs.jsonl",
+      "bytes": 1387458,
+      "sha256": "00706068d8a4250c47dfdf853d5c543cd6554562eca6ad6a3435bdc04a498c09"
+    },
+    "avid_dq_true_theta_epochs.jsonl": {
+      "path": "dataset/main/avid_dq_true_theta_epochs.jsonl",
+      "bytes": 320977,
+      "sha256": "96ce7865679a9b147d571ccbaf32bd1f083df120ada3509370cc89a60cd910d5"
+    },
+    "avid_dq_trajectories.csv": {
+      "path": "dataset/main/avid_dq_trajectories.csv",
+      "bytes": 14970,
+      "sha256": "23a45411f2b14c7f0bf46b11b3ffc3978c46421112584e86be860772bdb3724a"
+    }
+  }
+}
