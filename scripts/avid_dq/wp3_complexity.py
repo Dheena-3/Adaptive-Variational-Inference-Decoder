@@ -316,7 +316,7 @@ def run_wp3(main_dir: Path, wp1_summary: Dict[str, Any], wp2_summary: Dict[str, 
     # Empirical MLE fit on correlated empirical counts from WP1/epoch histograms
     corr_hist = np.mean(obs_mat[corr_ep_idx, 42:58], axis=0)
     fit_corr = dp_model.fit_lbfgs(corr_hist * 4096.0, prior_lambda=0.0, max_iter=60)
-    theta_mle_corr = np.asarray(fit_corr["theta_hat"], dtype=np.float64)
+    theta_mle_corr = np.asarray(fit_corr["theta"], dtype=np.float64)
 
     # Raue et al. (2009) profile likelihood scans for single-qubit (Z0, Z3, Z4, Z6) and pair (ZZ01, ZZ34)
     profile_res = profile_likelihood_scan(dp_model, corr_hist, theta_mle_corr, scan_indices=(0, 3, 4, 6, 9, 12), n_eff_obs=4096)

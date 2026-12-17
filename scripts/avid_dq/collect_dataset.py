@@ -498,7 +498,7 @@ def collect_main_dataset(
                     prior_lambda=0.05,
                     max_iter=50,
                 )
-                theta_hat = np.asarray(fit["theta_hat"], dtype=np.float64)
+                theta_hat = np.asarray(fit["theta"], dtype=np.float64)
                 prev_theta_est = theta_hat.copy()
 
                 # Laplace posterior variance from exact Fisher Information Matrix + prior lambda
@@ -518,7 +518,7 @@ def collect_main_dataset(
                     posterior_packet={
                         "posterior_mean_21": theta_hat,
                         "posterior_var_21": var_hat,
-                        "estimator_residual": tvd,
+                        "estimator_residual_tvd": tvd,
                     },
                     syndromes_x=sx_arr,
                     syndromes_z=sz_arr,
