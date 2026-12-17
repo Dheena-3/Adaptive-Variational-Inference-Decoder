@@ -10,9 +10,8 @@ import sys
 import time
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-for extra_path in (REPO_ROOT, REPO_ROOT / "research_tests"):
-    if str(extra_path) not in sys.path:
-        sys.path.insert(0, str(extra_path))
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.avid_dq.collect_dataset import collect_main_dataset
 from scripts.avid_dq.generate_reports import write_all_reports_and_manifest

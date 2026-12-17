@@ -410,7 +410,7 @@ def collect_main_dataset(
 
                 gz_fh = gz_handles[(spec.partition, spec.noise_scenario)]
 
-                for ev, tr in zip(bundle.events, bundle.truth):
+                for ev, tr, pkt_w in zip(bundle.events, bundle.truth, bundle.packet_words):
                     r = int(ev.round_idx)
                     ep = min(n_epochs - 1, r // spec.window_rounds)
                     pos_in_ep = r % spec.window_rounds
@@ -509,7 +509,7 @@ def collect_main_dataset(
                         "noise_scenario": spec.noise_scenario,
                         "partition": spec.partition,
                         "seed": spec.seed,
-                        "packet_u64": int(ev.packet_u64),
+                        "packet_u64": int(pkt_w),
                         "s_x": int(ev.s_x),
                         "s_z": int(ev.s_z),
                         "valid_x": int(ev.valid_x),
