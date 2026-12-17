@@ -1,0 +1,5 @@
+scenario,trajectories,shots,syndrome_entropy_bits,lab01_logical_z_p1,lab02_imbalance_ratio_p0_over_p1,lab03_logical_entropy_bits,lab04_conditional_entropy_emp_bits,lab04_conditional_entropy_oracle_bits,lab05_oracle_decision_agreement,lab07_ambiguous_syndrome_fraction,lab08_bayes_floor_ler,empirical_static_ler_mean
+stationary,24,98304,1.044021,0.045929,20.7728,0.268845,0.090022,0.088639,0.930918,0.094655,0.025287,0.031525
+correlated,24,98304,1.815325,0.084574,10.8239,0.418096,0.186973,0.226023,0.849894,0.081604,0.040284,0.07489
+burst,24,98304,1.251617,0.05899,15.9519,0.323424,0.12045,0.123076,0.912496,0.093333,0.027919,0.04189
+drifting,24,98304,1.396519,0.067505,13.8137,0.356543,0.138975,0.144522,0.899699,0.09848,0.031935,0.048177

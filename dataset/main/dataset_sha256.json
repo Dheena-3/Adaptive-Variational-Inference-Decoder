@@ -1,0 +1,105 @@
+{
+  "dataset_version": "avid-dq-v1.0.0",
+  "source_layer": "layer1_canonical_stimulus_only",
+  "use_rtl_daemon": false,
+  "execution_context": "gcs_cloud_shell",
+  "git_commit": "082cf42eb2cafc660a2248134601e8080e39916f",
+  "code_distance": 3,
+  "trajectories": 96,
+  "rounds_per_trajectory": 4096,
+  "total_shots": 393216,
+  "total_epochs": 1536,
+  "total_valid_both_bases": 386837,
+  "total_ambiguous_syndrome_z": 36183,
+  "total_calibration_labelled": 48349,
+  "sustained_collection": {
+    "passes_executed": 4219,
+    "sustained_shots_generated": 17281024,
+    "total_duration_seconds": 1860.04,
+    "checkpoints": [
+      {
+        "elapsed_seconds": 300.32,
+        "pass_index": 404,
+        "sustained_shots": 1654784,
+        "last_trajectory": "T_STAT_19",
+        "valid_fraction": 0.990723,
+        "mid_ler_oracle": 0.02528691
+      },
+      {
+        "elapsed_seconds": 600.5,
+        "pass_index": 1140,
+        "sustained_shots": 4669440,
+        "last_trajectory": "T_DRIFT_11",
+        "valid_fraction": 0.990723,
+        "mid_ler_oracle": 0.02528691
+      },
+      {
+        "elapsed_seconds": 900.68,
+        "pass_index": 1879,
+        "sustained_shots": 7696384,
+        "last_trajectory": "T_BURST_06",
+        "valid_fraction": 0.967041,
+        "mid_ler_oracle": 0.02812884
+      },
+      {
+        "elapsed_seconds": 1200.68,
+        "pass_index": 2611,
+        "sustained_shots": 10694656,
+        "last_trajectory": "T_STAT_18",
+        "valid_fraction": 0.966553,
+        "mid_ler_oracle": 0.02528691
+      },
+      {
+        "elapsed_seconds": 1501.02,
+        "pass_index": 3340,
+        "sustained_shots": 13680640,
+        "last_trajectory": "T_DRIFT_03",
+        "valid_fraction": 0.972656,
+        "mid_ler_oracle": 0.02528691
+      },
+      {
+        "elapsed_seconds": 1801.07,
+        "pass_index": 4074,
+        "sustained_shots": 16687104,
+        "last_trajectory": "T_CORR_17",
+        "valid_fraction": 0.987061,
+        "mid_ler_oracle": 0.0521193
+      },
+      {
+        "elapsed_seconds": 1860.04,
+        "pass_index": 4219,
+        "sustained_shots": 17281024,
+        "last_trajectory": "T_DRIFT_18",
+        "valid_fraction": 0.967773,
+        "mid_ler_oracle": 0.02683667
+      }
+    ]
+  },
+  "files": {
+    "avid_dq_inputs_shots.csv": {
+      "path": "dataset/main/avid_dq_inputs_shots.csv",
+      "bytes": 33316230,
+      "sha256": "45fa2fd7b094ec0b410f62b2b2c258125169d1204d47b5d35f061768bdde4074"
+    },
+    "avid_dq_truth_targets.csv": {
+      "path": "dataset/main/avid_dq_truth_targets.csv",
+      "bytes": 41575528,
+      "sha256": "d0b62ef870b2e0d0087e9d3e27b64f0c8dcced2278711f1d5c44fb54c6c699c4"
+    },
+    "avid_dq_epochs_inputs.jsonl": {
+      "path": "dataset/main/avid_dq_epochs_inputs.jsonl",
+      "bytes": 2774486,
+      "sha256": "d299912ddc5d0ee1dcc8bed0b6389ba26764505d20e18aa541ff46421dedd0b8"
+    },
+    "avid_dq_true_theta_epochs.jsonl": {
+      "path": "dataset/main/avid_dq_true_theta_epochs.jsonl",
+      "bytes": 641900,
+      "sha256": "5895d7edffa51b92bc19fabfb3902d45db40675bc45facbaefdf4baa3853fe9b"
+    },
+    "avid_dq_trajectories.csv": {
+      "path": "dataset/main/avid_dq_trajectories.csv",
+      "bytes": 31214,
+      "sha256": "4f554fa873999a828f258b65aa23ed8c11a2672a73458e7f3930b1a1379dcb68"
+    }
+  }
+}

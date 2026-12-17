@@ -1,0 +1,11 @@
+{
+  "n_trajectories_total": 96,
+  "n_trajectories_per_scenario": 24,
+  "shot_level_icc": 0.012538,
+  "kish_deff_shots": 52.3427,
+  "kish_ess_shots": 7512.34,
+  "geyer_ess_shots": 353506.74,
+  "mde_per_scenario_power80": 0.010186,
+  "mde_overall_power90": 0.005893,
+  "ess_policy_note": "Kish DEFF accounts for hierarchical trajectory clustering; Geyer ESS accounts for Markov serial correlation. Reported separately."
+}

@@ -1,0 +1,119 @@
+{
+  "dataset_version": "avid-dq-v1.0.0",
+  "source_layer": "layer1_canonical_stimulus_only",
+  "reconciled_distinct_from": "datasets/seven_stage_v1 (13 trajectories)",
+  "trajectories_total": 96,
+  "rounds_per_trajectory": 4096,
+  "total_shots": 393216,
+  "total_epochs": 1536,
+  "raw_shards": {
+    "datasets/avid_dq_v1/raw/test/burst.jsonl.gz": {
+      "partition": "test",
+      "noise_scenario": "burst",
+      "bytes": 543737,
+      "sha256": "c4edc9767a3f25a4c24c7d6fb9a10f6972eeca9071c53b9bb3a220c060d15221"
+    },
+    "datasets/avid_dq_v1/raw/test/correlated.jsonl.gz": {
+      "partition": "test",
+      "noise_scenario": "correlated",
+      "bytes": 556108,
+      "sha256": "b95fb25a639fdbe2a35c31fe09b31e7e28282b837b9d9f891cb0ab8c13e3907f"
+    },
+    "datasets/avid_dq_v1/raw/test/drifting.jsonl.gz": {
+      "partition": "test",
+      "noise_scenario": "drifting",
+      "bytes": 544284,
+      "sha256": "9fd8130651c805a3434aa3093e239da41249413083dac84552183bdc99059278"
+    },
+    "datasets/avid_dq_v1/raw/test/stationary.jsonl.gz": {
+      "partition": "test",
+      "noise_scenario": "stationary",
+      "bytes": 538709,
+      "sha256": "6fe78fca830e8b643148038f18bf90f41277db06c81c4f02ab7561ed8a0cf32c"
+    },
+    "datasets/avid_dq_v1/raw/train/burst.jsonl.gz": {
+      "partition": "train",
+      "noise_scenario": "burst",
+      "bytes": 817045,
+      "sha256": "a3956e5d5794edfd28e5daaf1402d4faa2675249f48d6b4fc10e4a279b538581"
+    },
+    "datasets/avid_dq_v1/raw/train/correlated.jsonl.gz": {
+      "partition": "train",
+      "noise_scenario": "correlated",
+      "bytes": 821515,
+      "sha256": "95d07ca6ae845207c65e5877bb28ca70c03853f531b66b928dd1e5f9c7795b47"
+    },
+    "datasets/avid_dq_v1/raw/train/drifting.jsonl.gz": {
+      "partition": "train",
+      "noise_scenario": "drifting",
+      "bytes": 817101,
+      "sha256": "e579ea8c547b39a5fd480a80e6eb5d38f7b34dfa835041c5f4901eb02c735e9c"
+    },
+    "datasets/avid_dq_v1/raw/train/stationary.jsonl.gz": {
+      "partition": "train",
+      "noise_scenario": "stationary",
+      "bytes": 808865,
+      "sha256": "2fc2b7de96849a8d4559e312f25c5c4325e1c182b65200154515833cdfaf5bc2"
+    },
+    "datasets/avid_dq_v1/raw/val/burst.jsonl.gz": {
+      "partition": "val",
+      "noise_scenario": "burst",
+      "bytes": 271312,
+      "sha256": "27d6eb406cbce0346960f4806bc38615247f72926f76304d370443f7e7a2af0f"
+    },
+    "datasets/avid_dq_v1/raw/val/correlated.jsonl.gz": {
+      "partition": "val",
+      "noise_scenario": "correlated",
+      "bytes": 274355,
+      "sha256": "b407a7aaa9f2a8f7c75785e4772aa788c9d5dd692813de07ba58884d9b6b540e"
+    },
+    "datasets/avid_dq_v1/raw/val/drifting.jsonl.gz": {
+      "partition": "val",
+      "noise_scenario": "drifting",
+      "bytes": 272564,
+      "sha256": "ee882405c515db91fd15ea72ee1611b5a41bd9562efa6e567d88e6daf76ca51c"
+    },
+    "datasets/avid_dq_v1/raw/val/stationary.jsonl.gz": {
+      "partition": "val",
+      "noise_scenario": "stationary",
+      "bytes": 269579,
+      "sha256": "a44460f2471f2dd2dcd355ce193e0ca5f790eebef4a0a0242682078734a3b78f"
+    }
+  },
+  "provenance": {
+    "schema_version": "avid-dq-provenance-v1",
+    "timestamp_utc": "2026-12-17T19:59:04Z",
+    "execution_environment": "gcs_cloud_shell",
+    "platform": "Linux-6.18.66+-x86_64-with-glibc2.39",
+    "git": {
+      "git_commit": "082cf42eb2cafc660a2248134601e8080e39916f",
+      "git_branch": "AVID_EPJ_Patches",
+      "working_tree_clean": true,
+      "raw_working_tree_clean": false,
+      "dirty_diff_sha256": null
+    },
+    "toolchain": {
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.5",
+      "scipy_version": "1.18.1",
+      "hostname": "cs-198042033213-default"
+    },
+    "config_sha256": {
+      "configs/avid_dq/benchmarking_policy.yaml": "ca7df755f493620c432628eb4eb62327be578c717e53494197761b8984ca3b22",
+      "configs/avid_dq/complexity_policy.yaml": "07e951226058c57aba1283e57a8488a5be48f7c8e8786ff238ee13184cf340d9",
+      "configs/avid_dq/covariance_policy.yaml": "4b5cda8ec5fda944d277084fe3d5aa9aba14a76f593929a2dd0ba15ee95b43ef",
+      "configs/avid_dq/dataset_generation.yaml": "664e25a07ad30e7a532f3487b27967a018956d7f77b90c19fefddaf1363b880f",
+      "configs/avid_dq/feature_schema.yaml": "afa0640dcbdf902d3d65e5e8251d0ac5bae53c120f9904e94e07dd4fd4c7aa20",
+      "configs/avid_dq/gcs_execution.yaml": "079355d5185cf615914fd517c23d6a6ffbc853a7e29ff333d01e353ac755c4f5",
+      "configs/avid_dq/power_analysis.yaml": "941a4732874adfbe33b4121cd71cb8f5bc61d4633b97a367e793300fa5272c57",
+      "configs/avid_dq/scenario_matrix.yaml": "c2ad6748a5954ea03631e4d1dcf635894f13a597092c0243ec32ea00af5487bf",
+      "configs/avid_dq/split_policy.yaml": "95677241c9846b7658aa871e3a971fed0b630abeb252b932e2fe8cc32a38bae1",
+      "configs/avid_dq/statistical_policy.yaml": "d5fdc0f118b6d34ede0284ffb85cb53bb725b0c071a86fa478c016ec4bd97c23"
+    },
+    "schema_sha256": {
+      "datasets/avid_dq_v1/schemas/epochs_obs82_schema.json": "b77a9070a2b2e86d4d0ed9b9bdc6eaa400d571b1147cf5c343f82fa29160f3b7",
+      "datasets/avid_dq_v1/schemas/shots_input_schema.json": "d67eff36cc507bb549c6b44a4365fc6f938b34baf3230c8cae5d78f63e85b546",
+      "datasets/avid_dq_v1/schemas/truth_targets_schema.json": "42cf3e0fa1971633f0e39511ec4f3012490c95868c4f931b20b8e2baaae8a132"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+scenario,partition,trajectories,empirical_static_ler_mean,bayes_floor_ler_mean,adaptivity_headroom
+stationary,all,24,0.031525,0.025287,0.006238
+stationary,train,12,0.032166,0.025287,0.006879
+stationary,val,4,0.028931,0.025287,0.003644
+stationary,test,8,0.03186,0.025287,0.006573
+correlated,all,24,0.07489,0.040284,0.034606
+correlated,train,12,0.063293,0.03353,0.029763
+correlated,val,4,0.038757,0.036416,0.002341
+correlated,test,8,0.110352,0.052349,0.058002
+burst,all,24,0.04189,0.027919,0.013971
+burst,train,12,0.042623,0.027919,0.014704
+burst,val,4,0.034485,0.02876,0.005725
+burst,test,8,0.044495,0.027499,0.016995
+drifting,all,24,0.048177,0.031935,0.016242
+drifting,train,12,0.048258,0.031935,0.016323
+drifting,val,4,0.034973,0.03464,0.000333
+drifting,test,8,0.054657,0.030583,0.024074

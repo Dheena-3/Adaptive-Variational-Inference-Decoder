@@ -1,0 +1,8 @@
+[Stage 0] Provenance locked on git=4f99d0a66464 env=gcs_cloud_shell
+[Stage 1] Collected 393216 canonical shots across 96 trajectories (sustained_extra=17281024 shots in 1860.04s)
+[Stage 2] Integrity gate PASS (393216 shots, splits={'test': 32, 'train': 48, 'val': 16})
+[Stage 3a] WP1 complete
+[Stage 3b] WP2 complete
+[Stage 3c] WP3 complete
+[Stage 4] Cross-WP consistency gate PASS (7 checks)
+[Stage 5 PASS] Reports and manifests finalized

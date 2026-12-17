@@ -1,0 +1,70 @@
+{
+  "dataset_version": "avid-dq-v1.0.0",
+  "execution_context": "gcs_cloud_shell",
+  "canonical_shots": 393216,
+  "canonical_trajectories": 96,
+  "sustained_collection": {
+    "passes_executed": 4219,
+    "sustained_shots_generated": 17281024,
+    "total_duration_seconds": 1860.04,
+    "checkpoints": [
+      {
+        "elapsed_seconds": 300.32,
+        "pass_index": 404,
+        "sustained_shots": 1654784,
+        "last_trajectory": "T_STAT_19",
+        "valid_fraction": 0.990723,
+        "mid_ler_oracle": 0.02528691
+      },
+      {
+        "elapsed_seconds": 600.5,
+        "pass_index": 1140,
+        "sustained_shots": 4669440,
+        "last_trajectory": "T_DRIFT_11",
+        "valid_fraction": 0.990723,
+        "mid_ler_oracle": 0.02528691
+      },
+      {
+        "elapsed_seconds": 900.68,
+        "pass_index": 1879,
+        "sustained_shots": 7696384,
+        "last_trajectory": "T_BURST_06",
+        "valid_fraction": 0.967041,
+        "mid_ler_oracle": 0.02812884
+      },
+      {
+        "elapsed_seconds": 1200.68,
+        "pass_index": 2611,
+        "sustained_shots": 10694656,
+        "last_trajectory": "T_STAT_18",
+        "valid_fraction": 0.966553,
+        "mid_ler_oracle": 0.02528691
+      },
+      {
+        "elapsed_seconds": 1501.02,
+        "pass_index": 3340,
+        "sustained_shots": 13680640,
+        "last_trajectory": "T_DRIFT_03",
+        "valid_fraction": 0.972656,
+        "mid_ler_oracle": 0.02528691
+      },
+      {
+        "elapsed_seconds": 1801.07,
+        "pass_index": 4074,
+        "sustained_shots": 16687104,
+        "last_trajectory": "T_CORR_17",
+        "valid_fraction": 0.987061,
+        "mid_ler_oracle": 0.0521193
+      },
+      {
+        "elapsed_seconds": 1860.04,
+        "pass_index": 4219,
+        "sustained_shots": 17281024,
+        "last_trajectory": "T_DRIFT_18",
+        "valid_fraction": 0.967773,
+        "mid_ler_oracle": 0.02683667
+      }
+    ]
+  },
+  "elapsed_total_seconds": 1860.44
+}

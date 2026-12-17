@@ -1,0 +1,592 @@
+{
+  "partition_unit": "trajectory_id",
+  "counts": {
+    "train": 48,
+    "val": 16,
+    "test": 32
+  },
+  "partitions": {
+    "train": [
+      {
+        "trajectory_id": "T_STAT_00",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10000
+      },
+      {
+        "trajectory_id": "T_STAT_01",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10001
+      },
+      {
+        "trajectory_id": "T_STAT_02",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10002
+      },
+      {
+        "trajectory_id": "T_STAT_03",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10003
+      },
+      {
+        "trajectory_id": "T_STAT_04",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10004
+      },
+      {
+        "trajectory_id": "T_STAT_05",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10005
+      },
+      {
+        "trajectory_id": "T_STAT_06",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10006
+      },
+      {
+        "trajectory_id": "T_STAT_07",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10007
+      },
+      {
+        "trajectory_id": "T_STAT_08",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10008
+      },
+      {
+        "trajectory_id": "T_STAT_09",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10009
+      },
+      {
+        "trajectory_id": "T_STAT_10",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10010
+      },
+      {
+        "trajectory_id": "T_STAT_11",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10011
+      },
+      {
+        "trajectory_id": "T_CORR_00",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10100
+      },
+      {
+        "trajectory_id": "T_CORR_01",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10101
+      },
+      {
+        "trajectory_id": "T_CORR_02",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10102
+      },
+      {
+        "trajectory_id": "T_CORR_03",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10103
+      },
+      {
+        "trajectory_id": "T_CORR_04",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10104
+      },
+      {
+        "trajectory_id": "T_CORR_05",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10105
+      },
+      {
+        "trajectory_id": "T_CORR_06",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10106
+      },
+      {
+        "trajectory_id": "T_CORR_07",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10107
+      },
+      {
+        "trajectory_id": "T_CORR_08",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10108
+      },
+      {
+        "trajectory_id": "T_CORR_09",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10109
+      },
+      {
+        "trajectory_id": "T_CORR_10",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10110
+      },
+      {
+        "trajectory_id": "T_CORR_11",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10111
+      },
+      {
+        "trajectory_id": "T_BURST_00",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10200
+      },
+      {
+        "trajectory_id": "T_BURST_01",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10201
+      },
+      {
+        "trajectory_id": "T_BURST_02",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10202
+      },
+      {
+        "trajectory_id": "T_BURST_03",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10203
+      },
+      {
+        "trajectory_id": "T_BURST_04",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10204
+      },
+      {
+        "trajectory_id": "T_BURST_05",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10205
+      },
+      {
+        "trajectory_id": "T_BURST_06",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10206
+      },
+      {
+        "trajectory_id": "T_BURST_07",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10207
+      },
+      {
+        "trajectory_id": "T_BURST_08",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10208
+      },
+      {
+        "trajectory_id": "T_BURST_09",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10209
+      },
+      {
+        "trajectory_id": "T_BURST_10",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10210
+      },
+      {
+        "trajectory_id": "T_BURST_11",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10211
+      },
+      {
+        "trajectory_id": "T_DRIFT_00",
+        "noise_scenario": "drifting",
+        "generator_family": "gradual_drift",
+        "seed": 10300
+      },
+      {
+        "trajectory_id": "T_DRIFT_01",
+        "noise_scenario": "drifting",
+        "generator_family": "periodic_drift",
+        "seed": 10301
+      },
+      {
+        "trajectory_id": "T_DRIFT_02",
+        "noise_scenario": "drifting",
+        "generator_family": "gradual_drift",
+        "seed": 10302
+      },
+      {
+        "trajectory_id": "T_DRIFT_03",
+        "noise_scenario": "drifting",
+        "generator_family": "periodic_drift",
+        "seed": 10303
+      },
+      {
+        "trajectory_id": "T_DRIFT_04",
+        "noise_scenario": "drifting",
+        "generator_family": "gradual_drift",
+        "seed": 10304
+      },
+      {
+        "trajectory_id": "T_DRIFT_05",
+        "noise_scenario": "drifting",
+        "generator_family": "periodic_drift",
+        "seed": 10305
+      },
+      {
+        "trajectory_id": "T_DRIFT_06",
+        "noise_scenario": "drifting",
+        "generator_family": "gradual_drift",
+        "seed": 10306
+      },
+      {
+        "trajectory_id": "T_DRIFT_07",
+        "noise_scenario": "drifting",
+        "generator_family": "periodic_drift",
+        "seed": 10307
+      },
+      {
+        "trajectory_id": "T_DRIFT_08",
+        "noise_scenario": "drifting",
+        "generator_family": "gradual_drift",
+        "seed": 10308
+      },
+      {
+        "trajectory_id": "T_DRIFT_09",
+        "noise_scenario": "drifting",
+        "generator_family": "periodic_drift",
+        "seed": 10309
+      },
+      {
+        "trajectory_id": "T_DRIFT_10",
+        "noise_scenario": "drifting",
+        "generator_family": "gradual_drift",
+        "seed": 10310
+      },
+      {
+        "trajectory_id": "T_DRIFT_11",
+        "noise_scenario": "drifting",
+        "generator_family": "periodic_drift",
+        "seed": 10311
+      }
+    ],
+    "val": [
+      {
+        "trajectory_id": "T_STAT_12",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10012
+      },
+      {
+        "trajectory_id": "T_STAT_13",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10013
+      },
+      {
+        "trajectory_id": "T_STAT_14",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10014
+      },
+      {
+        "trajectory_id": "T_STAT_15",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10015
+      },
+      {
+        "trajectory_id": "T_CORR_12",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10112
+      },
+      {
+        "trajectory_id": "T_CORR_13",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10113
+      },
+      {
+        "trajectory_id": "T_CORR_14",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10114
+      },
+      {
+        "trajectory_id": "T_CORR_15",
+        "noise_scenario": "correlated",
+        "generator_family": "hot_pair",
+        "seed": 10115
+      },
+      {
+        "trajectory_id": "T_BURST_12",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10212
+      },
+      {
+        "trajectory_id": "T_BURST_13",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10213
+      },
+      {
+        "trajectory_id": "T_BURST_14",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10214
+      },
+      {
+        "trajectory_id": "T_BURST_15",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10215
+      },
+      {
+        "trajectory_id": "T_DRIFT_12",
+        "noise_scenario": "drifting",
+        "generator_family": "gradual_drift",
+        "seed": 10312
+      },
+      {
+        "trajectory_id": "T_DRIFT_13",
+        "noise_scenario": "drifting",
+        "generator_family": "periodic_drift",
+        "seed": 10313
+      },
+      {
+        "trajectory_id": "T_DRIFT_14",
+        "noise_scenario": "drifting",
+        "generator_family": "gradual_drift",
+        "seed": 10314
+      },
+      {
+        "trajectory_id": "T_DRIFT_15",
+        "noise_scenario": "drifting",
+        "generator_family": "periodic_drift",
+        "seed": 10315
+      }
+    ],
+    "test": [
+      {
+        "trajectory_id": "T_STAT_16",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10016
+      },
+      {
+        "trajectory_id": "T_STAT_17",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10017
+      },
+      {
+        "trajectory_id": "T_STAT_18",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10018
+      },
+      {
+        "trajectory_id": "T_STAT_19",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10019
+      },
+      {
+        "trajectory_id": "T_STAT_20",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10020
+      },
+      {
+        "trajectory_id": "T_STAT_21",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10021
+      },
+      {
+        "trajectory_id": "T_STAT_22",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10022
+      },
+      {
+        "trajectory_id": "T_STAT_23",
+        "noise_scenario": "stationary",
+        "generator_family": "stationary",
+        "seed": 10023
+      },
+      {
+        "trajectory_id": "T_CORR_16",
+        "noise_scenario": "correlated",
+        "generator_family": "heldout_pair_12_67",
+        "seed": 10116
+      },
+      {
+        "trajectory_id": "T_CORR_17",
+        "noise_scenario": "correlated",
+        "generator_family": "heldout_pair_12_67",
+        "seed": 10117
+      },
+      {
+        "trajectory_id": "T_CORR_18",
+        "noise_scenario": "correlated",
+        "generator_family": "heldout_pair_12_67",
+        "seed": 10118
+      },
+      {
+        "trajectory_id": "T_CORR_19",
+        "noise_scenario": "correlated",
+        "generator_family": "heldout_pair_12_67",
+        "seed": 10119
+      },
+      {
+        "trajectory_id": "T_CORR_20",
+        "noise_scenario": "correlated",
+        "generator_family": "heldout_pair_12_67",
+        "seed": 10120
+      },
+      {
+        "trajectory_id": "T_CORR_21",
+        "noise_scenario": "correlated",
+        "generator_family": "heldout_pair_12_67",
+        "seed": 10121
+      },
+      {
+        "trajectory_id": "T_CORR_22",
+        "noise_scenario": "correlated",
+        "generator_family": "heldout_pair_12_67",
+        "seed": 10122
+      },
+      {
+        "trajectory_id": "T_CORR_23",
+        "noise_scenario": "correlated",
+        "generator_family": "heldout_pair_12_67",
+        "seed": 10123
+      },
+      {
+        "trajectory_id": "T_BURST_16",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10216
+      },
+      {
+        "trajectory_id": "T_BURST_17",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10217
+      },
+      {
+        "trajectory_id": "T_BURST_18",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10218
+      },
+      {
+        "trajectory_id": "T_BURST_19",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10219
+      },
+      {
+        "trajectory_id": "T_BURST_20",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10220
+      },
+      {
+        "trajectory_id": "T_BURST_21",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10221
+      },
+      {
+        "trajectory_id": "T_BURST_22",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10222
+      },
+      {
+        "trajectory_id": "T_BURST_23",
+        "noise_scenario": "burst",
+        "generator_family": "abrupt_switch",
+        "seed": 10223
+      },
+      {
+        "trajectory_id": "T_DRIFT_16",
+        "noise_scenario": "drifting",
+        "generator_family": "gradual_drift",
+        "seed": 10316
+      },
+      {
+        "trajectory_id": "T_DRIFT_17",
+        "noise_scenario": "drifting",
+        "generator_family": "periodic_drift",
+        "seed": 10317
+      },
+      {
+        "trajectory_id": "T_DRIFT_18",
+        "noise_scenario": "drifting",
+        "generator_family": "gradual_drift",
+        "seed": 10318
+      },
+      {
+        "trajectory_id": "T_DRIFT_19",
+        "noise_scenario": "drifting",
+        "generator_family": "periodic_drift",
+        "seed": 10319
+      },
+      {
+        "trajectory_id": "T_DRIFT_20",
+        "noise_scenario": "drifting",
+        "generator_family": "gradual_drift",
+        "seed": 10320
+      },
+      {
+        "trajectory_id": "T_DRIFT_21",
+        "noise_scenario": "drifting",
+        "generator_family": "periodic_drift",
+        "seed": 10321
+      },
+      {
+        "trajectory_id": "T_DRIFT_22",
+        "noise_scenario": "drifting",
+        "generator_family": "gradual_drift",
+        "seed": 10322
+      },
+      {
+        "trajectory_id": "T_DRIFT_23",
+        "noise_scenario": "drifting",
+        "generator_family": "periodic_drift",
+        "seed": 10323
+      }
+    ]
+  }
+}
