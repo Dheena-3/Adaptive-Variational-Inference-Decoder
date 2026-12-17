@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Generate AVID-DQ Protocol & References, Consolidated Evidence Report, README, and SHA-256 Manifest."""
+"""Generate AVID-DQ Reports, Manifests, SHA256SUMS, and Root README."""
 
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
-REFERENCES_MD = """# AVID-DQ: Final Dataset Qualification, Statistical Characterization & Model Selection Test Protocol
+from scripts.avid_dq.provenance import collect_dq_provenance, sha256_file, write_json
+
+REFERENCES_MD = """# AVID-DQ Protocol, Academic References & Methodological Corrections
 
 ## 1. Objective & Governance
-The objective of **AVID-DQ** is to produce one consolidated statistical evidence report describing the newly collected AVID syndrome-to-correction dataset, establishing its quality and statistical limitations, and delivering an empirical **model-selection evidence matrix** across three work packages (**WP1 Covariance**, **WP2 Dataset Benchmarking**, **WP3 Variance, Identifiability, DoF & Complexity Constraints**). No predetermined candidate architectures are selected prior to examining the empirical report.
+The objective of **AVID-DQ** is to deliver one consolidated statistical evidence archive characterizing the pure Layer-1 collected **AVID-DQ (`avid_dq_v1`)** syndrome-to-correction dataset, establishing its quality and statistical limitations, and producing a quantitative **model-selection evidence matrix** across three independent work packages (**WP1 Covariance**, **WP2 Dataset Benchmarking**, **WP3 Variance, Identifiability, DoF & Complexity**). **Predetermined candidate model lists are strictly prohibited (`predetermined_models_allowed = false`);** candidate families are constrained purely from empirical WP1–WP3 findings.
+
+### Dataset Reconciliation
+- `datasets/seven_stage_v1`: Legacy `13`-trajectory V1 stimulus fixture retained untouched for legacy compatibility.
+- `datasets/avid_dq_v1` & `dataset/main/`: Newly collected `96`-trajectory (`24` per scenario x `4,096` rounds = `393,216` shots; `1,536` epochs) pure Layer-1 dataset (`train=48`, `val=16`, `test=32`). These datasets are **strictly separate** and are never pooled.
 
 ## 2. Work Package Structure & Academic Reference Mapping
 
@@ -58,10 +63,10 @@ The objective of **AVID-DQ** is to produce one consolidated statistical evidence
 | Nested CV | Varma & Simon (2006) [R20] | Regularization selection bias prevention |
 | Selection bias & generalization | Cawley & Talbot (2010) [R21] | Overfitting bounds during model complexity selection |
 
-## 3. Methodological Protocol Corrections
-1. **Effective Sample Size Distinction:** Kish's design effect (`DEFF = 1 + (m - 1) * ICC`, [R25]) measures intra-trajectory clustering efficiency, whereas Geyer's integrated autocorrelation time ([R26]) measures serial Markov/temporal correlation within sequences. Both are reported separately and never conflated.
-2. **Structural vs. Practical Identifiability:** Rothenberg's FIM rank criterion ([R15]) establishes only local structural rank; Raue et al.'s profile likelihood ([R16]) is paired with it to verify finite practical parameter bounds and expose flat gauge orbits.
-3. **Separated Cross-Validation Scopes:** Grouped Trajectory CV, Nested CV ([R20], [R21]), and Leave-One-Scenario-Out (LOSO, [R22]) answer fundamentally different generalization questions and are reported separately rather than pooled into a single average score.
+## 3. Three Mandatory Methodological Protocol Corrections
+1. **Effective Sample Size Distinction:** Kish's design effect (`DEFF = 1 + (m - 1) * ICC`, [R25]) measures intra-trajectory clustering efficiency, whereas Geyer's integrated autocorrelation time ([R26]) measures serial correlation within trajectories. Both are computed and reported separately.
+2. **Structural vs. Practical Identifiability:** Rothenberg's FIM rank criterion ([R15]) evaluates only local identifiability; Raue et al.'s profile likelihood ([R16]) is paired with it to verify finite confidence bounds and diagnose residual gauge orbits.
+3. **Separated Cross-Validation Scopes:** Grouped Trajectory CV, Nested CV ([R20], [R21]), and Leave-One-Scenario-Out (LOSO, [R22]) answer distinct generalization questions and are never pooled into a single scalar average.
 
 ## 4. Consolidated Bibliography
 
@@ -103,29 +108,19 @@ The objective of **AVID-DQ** is to produce one consolidated statistical evidence
 """
 
 
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def write_all_reports_and_manifest(
     dataset_root: Path,
     main_manifest: Dict[str, Any],
     wp1: Dict[str, Any],
     wp2: Dict[str, Any],
     wp3: Dict[str, Any],
+    test_summary: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     reports_dir = dataset_root / "reports"
+    manifests_dir = dataset_root / "manifests"
     reports_dir.mkdir(parents=True, exist_ok=True)
+    manifests_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Protocol & Academic References
-    proto_path = reports_dir / "AVID_DQ_Protocol_and_References.md"
-    proto_path.write_text(REFERENCES_MD.strip() + "\n", encoding="utf-8")
-
-    # 2. Consolidated Statistical Evidence Report
     sp = wp1["structural_profile"]
     bcov = wp1["binary_syndrome_cov"]
     ocov = wp1["epoch_obs82_cov"]
@@ -135,50 +130,68 @@ def write_all_reports_and_manifest(
     pid = wp3["parameter_identifiability"]
     dof = wp3["dof_and_sample_sufficiency"]
 
+    # 1. AVID_DQ_PROTOCOL_AND_CORRECTIONS.md
+    (reports_dir / "AVID_DQ_PROTOCOL_AND_CORRECTIONS.md").write_text(REFERENCES_MD.strip() + "\n", encoding="utf-8")
+
+    # 2. AVID_DQ_EXECUTIVE_SUMMARY.md
+    exec_lines = [
+        "# AVID-DQ Executive Summary",
+        "",
+        f"- **Dataset Version:** `{main_manifest.get('dataset_version')}` (`{main_manifest.get('source_layer')}`)",
+        f"- **Source Git SHA:** `{main_manifest.get('git_commit')}` | **Execution Environment:** `{main_manifest.get('execution_context')}`",
+        f"- **Dataset Size:** `{sp['independent_trajectories']}` independent trajectories x `{sp['syndrome_rounds_per_trajectory'][0]}` QEC rounds = `{sp['total_records_shots']}` shot records (`{sp['total_epochs']}` epoch windows)",
+        f"- **Legacy Reconciliation:** `datasets/avid_dq_v1` (`{sp['independent_trajectories']}` trajectories) is strictly separate from legacy `datasets/seven_stage_v1` (`13` trajectories).",
+        f"- **Data Integrity (`DQ-01..10`):** Zero ground-truth leakage=`{dq['DQ-07_zero_ground_truth_leakage']}`, 100% syndrome ordering=`{dq['DQ-04_syndrome_ordering_100pct']}`, 100% stabilizer equivalence=`{dq['DQ-06_correction_equivalence_100pct']}`, seed reproducibility=`{dq['DQ-08_seed_reproducibility']}`, zero partition overlap=`{dq['DQ-10_partition_trajectory_disjoint']}`.",
+        f"- **Conditioning & Rank:** Obs-82 sample condition number `{ocov['cov08_condition_number_sample']:.2e}` -> Ledoit-Wolf shrinkage (`rho={ocov['cov10_ledoit_wolf_shrinkage']:.4f}`) reduces `cond` to `{ocov['cov08_condition_number_lw']:.2f}`; Obs-82 effective rank `r_eff={dof['dof02_entropy_effective_rank_obs82']:.2f}` / `PR={dof['dof02_participation_ratio_obs82']:.2f}`.",
+        f"- **Separated ESS & Power:** Kish clustering ESS `= {dof['ess_kish_design_effect']['epoch_level']['kish_ess']:.1f}` epochs; Geyer autocorrelation ESS `= {dof['ess_geyer_autocorrelation']['epoch_ler']['geyer_ess']:.1f}` epochs; Cohen overall MDE (`90%` power) `= {100*dof['cohen_power_summary']['mde_overall_power90']:.4f}%`.",
+        f"- **Identifiability Boundary:** 16-state structural rank `{pid['par03_jacobian_rank_16state']}/21` vs 32-state calibration rank `{pid['par03_jacobian_rank_32state_calibrated']}/21`.",
+    ]
+    (reports_dir / "AVID_DQ_EXECUTIVE_SUMMARY.md").write_text("\n".join(exec_lines) + "\n", encoding="utf-8")
+
+    # 3. AVID_DQ_STATISTICAL_EVIDENCE_MATRIX.md
+    matrix_lines = [
+        "# AVID-DQ Empirical Model-Selection Evidence Matrix",
+        "",
+        "Generated strictly post-evidence (`predetermined_models_allowed = false`).",
+        "",
+        "| Constraint Dimension | Measured Empirical Evidence | Statistical Model-Complexity Implication |",
+        "| :--- | :--- | :--- |",
+    ]
+    for row in wp3["model_selection_evidence_matrix"]:
+        matrix_lines.append(f"| **{row['constraint_dimension']}** | {row['measured_evidence']} | {row['statistical_implication']} |")
+    matrix_lines += [
+        "",
+        "## Derived Architectural Property Classes (Post-Evidence)",
+        "",
+        "| Candidate Property Class | Required Architectural Property | Evidence Anchor |",
+        "| :--- | :--- | :--- |",
+    ]
+    for cand in wp3["candidate_rankings"]:
+        matrix_lines.append(f"| {cand['candidate_family_class']} | {cand['required_property']} | `{cand['evidence_anchor']}` |")
+    (reports_dir / "AVID_DQ_STATISTICAL_EVIDENCE_MATRIX.md").write_text("\n".join(matrix_lines) + "\n", encoding="utf-8")
+
+    # 4. AVID_DQ_FINAL_CONSOLIDATED_REPORT.md
     lines: List[str] = [
-        "# AVID-DQ Consolidated Statistical Evidence Report",
+        "# AVID-DQ Final Consolidated Statistical Qualification Report",
         "",
-        f"- **Dataset Version:** `{main_manifest.get('dataset_version')}`",
-        f"- **Source Git SHA (`C_code`):** `{main_manifest.get('git_commit')}`",
-        f"- **Independent Trajectories:** `{sp['independent_trajectories']}` (`4096` QEC rounds/trajectory = `{sp['total_records_shots']}` continuous shot records, `{sp['total_records_epochs']}` epoch windows)",
-        "",
-        "---",
-        "",
-        "## 1. WP1 — Dataset Structural Profile & Statistical Covariance",
-        "",
-        "| Quantity | Measured Value |",
-        "| :--- | ---: |",
-        f"| Total shot records | `{sp['total_records_shots']}` |",
-        f"| Independent trajectories | `{sp['independent_trajectories']}` (`24` train / `8` val / `16` test) |",
-        f"| Syndrome rounds per trajectory | `{sp['syndrome_rounds_per_trajectory']}` |",
-        f"| Input dimensions | Shot `8` binary checks (`s_x[0..3], s_z[0..3]`); Epoch `82-D` non-leaky obs |",
-        f"| Target dimensions | Logical `Z` binary (`2` classes), Joint `X/Z` (`4`), 9-qubit correction mask |",
-        f"| Noise scenarios | `{sp['number_of_noise_scenarios']}` (`stationary`, `correlated`, `burst`, `drifting`) |",
-        f"| Valid both-basis observations | `{sp['valid_observations']}` (dropouts X=`{sp['invalid_observations_x']}`, Z=`{sp['invalid_observations_z']}`) |",
-        f"| Ambiguous syndrome records (Z) | `{sp['ambiguous_syndrome_records']}` |",
-        f"| Calibration-labelled records | `{sp['calibration_labelled_records']}` |",
-        "",
-        "### Covariance & Conditioning (`COV-01`..`COV-10`, `1.3 X/Z`, `1.4 TMP-01`..`07`, `1.5 Parameter Cov`)",
-        f"- **Binary Syndrome Matrix (`8-D`):** max off-diagonal `|phi| = {bcov['cov01_pearson_or_phi_max_abs_offdiag']:.4f}`, max discrete MI `= {bcov['cov04_mi_max_offdiag_nats']:.5f}` nats, sample `cond = {bcov['cov08_condition_number_sample']:.2f}`, max VIF `= {bcov['cov09_vif_max']:.4f}`.",
-        f"- **Epoch Feature Matrix (`82-D`):** sample `cond = {ocov['cov08_condition_number_sample']:.2e}`, Ledoit-Wolf shrinkage `rho = {ocov['cov10_ledoit_wolf_shrinkage']:.4f}` reduces `cond` to `{ocov['cov08_condition_number_lw']:.2f}` ([R1]).",
-        "- **Temporal Dynamics (`TMP-01`..`TMP-07`):**",
-        "  - `stationary`: per-traj lag-1 ACF `= " + f"{wp1['temporal_by_scenario']['stationary']['per_trajectory_lag1_acf_mean']:.3f}`, KPSS stationary@5% `= {wp1['temporal_by_scenario']['stationary']['tmp06_kpss_stationary_at_05']}`",
-        "  - `correlated`: per-traj lag-1 ACF `= " + f"{wp1['temporal_by_scenario']['correlated']['per_trajectory_lag1_acf_mean']:.3f}`, KPSS stationary@5% `= {wp1['temporal_by_scenario']['correlated']['tmp06_kpss_stationary_at_05']}`",
-        "  - `burst`: per-traj lag-1 ACF `= " + f"{wp1['temporal_by_scenario']['burst']['per_trajectory_lag1_acf_mean']:.3f}`, detected 2-CP burst window epochs `[{wp1['temporal_by_scenario']['burst']['tmp05_best_2cp']['t1']}, {wp1['temporal_by_scenario']['burst']['tmp05_best_2cp']['t2']}]`",
-        "  - `drifting`: per-traj lag-1 ACF `= " + f"{wp1['temporal_by_scenario']['drifting']['per_trajectory_lag1_acf_mean']:.3f}`, Ljung-Box p<0.05 fraction `= {wp1['temporal_by_scenario']['drifting']['per_trajectory_ljung_box_p_lt_05_frac']:.2f}`",
-        f"- **Plots:** [fig_wp1_feature_corr_and_mi.png](../wp1_covariance/plots/fig_wp1_feature_corr_and_mi.png), [fig_wp1_xz_and_temporal_dynamics.png](../wp1_covariance/plots/fig_wp1_xz_and_temporal_dynamics.png), [fig_wp1_param_cov_and_fim.png](../wp1_covariance/plots/fig_wp1_param_cov_and_fim.png)",
+        f"- **Dataset Version:** `{main_manifest.get('dataset_version')}` (`{main_manifest.get('source_layer')}`)",
+        f"- **Source Git Commit:** `{main_manifest.get('git_commit')}`",
+        f"- **Sample Dimensions:** `{sp['independent_trajectories']}` trajectories (`{sp['samples_per_partition']}`) = `{sp['total_records_shots']}` shots (`{sp['total_epochs']}` epochs)",
         "",
         "---",
         "",
-        "## 2. WP2 — Dataset Integrity, 4-Scenario Distributions & Logical Ambiguity",
+        "## 1. WP1 — Structural Profile & Statistical Covariance",
+        f"- **Binary Syndrome (`8-D`):** max off-diagonal `|phi| = {bcov['cov01_pearson_or_phi_max_abs_offdiag']:.4f}`, max discrete MI `= {bcov['cov04_mi_max_offdiag_nats']:.5f}` nats, sample `cond = {bcov['cov08_condition_number_sample']:.2f}`, max VIF `= {bcov['cov09_vif_max']:.4f}`.",
+        f"- **Epoch Feature Matrix (`82-D`):** sample `cond = {ocov['cov08_condition_number_sample']:.2e}`, Ledoit-Wolf shrinkage `rho = {ocov['cov10_ledoit_wolf_shrinkage']:.4f}` -> `cond = {ocov['cov08_condition_number_lw']:.2f}` ([R1]).",
+        "- **Causal Caveat:** Cross-basis `X/Z` phi/MI reflects shared temporal/readout gating and does not prove physical `X/Z` qubit crosstalk.",
+        f"- **WP1 Report:** [WP1_REPORT.md](../wp1_covariance/WP1_REPORT.md)",
         "",
-        "### Integrity Gates (`DQ-01`..`DQ-10`)",
-        f"- Unique `record_id` (`DQ-03`): `{dq['DQ-03_unique_record_ids']}` | X/Z syndrome ordering (`DQ-04`): `{dq['DQ-04_syndrome_ordering_100pct']}` | 100% stabilizer-equivalent reference corrections (`DQ-06`): `{dq['DQ-06_correction_equivalence_100pct']}`",
-        f"- Zero ground-truth leakage in ordinary inference files (`DQ-07`): `{dq['DQ-07_zero_ground_truth_leakage']}` | Byte-exact seed determinism (`DQ-08`): `{dq['DQ-08_seed_reproducibility']}` | Trajectory/seed partition disjointness (`DQ-10`): `{dq['DQ-10_partition_trajectory_disjoint']}`",
+        "---",
         "",
-        "### Scenario-Wise Benchmarks & Logical Ambiguity (`LAB-01`..`LAB-08`)",
+        "## 2. WP2 — Dataset Integrity, Distributional Similarity & Logical Ambiguity",
+        f"- **Integrity (`DQ-01..10`):** Zero leakage=`{dq['DQ-07_zero_ground_truth_leakage']}`, 100% syndrome order=`{dq['DQ-04_syndrome_ordering_100pct']}`, 100% stabilizer equivalence=`{dq['DQ-06_correction_equivalence_100pct']}`, seed reproducibility=`{dq['DQ-08_seed_reproducibility']}`, zero overlaps=`{dq['DQ-10_partition_trajectory_disjoint']}`.",
         "",
-        "| Scenario | Traj | Shots | `H(S)` (bits) | `H(L)` (bits) | Cond. `H(L\\|S)` | Static LER | Bayes Floor | Ambig Frac |",
+        "| Scenario | Traj | Shots | `H(S)` | `H(L)` | `H(L\\|S)` | Static LER | Bayes Floor | Ambig Frac |",
         "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for sc in ("stationary", "correlated", "burst", "drifting"):
@@ -189,66 +202,64 @@ def write_all_reports_and_manifest(
         )
     lines += [
         "",
-        "- **Plots:** [fig_wp2_ambiguity_and_bayes_floor.png](../wp2_benchmarking/plots/fig_wp2_ambiguity_and_bayes_floor.png), [fig_wp2_distribution_similarity.png](../wp2_benchmarking/plots/fig_wp2_distribution_similarity.png)",
-        "- **Partition Similarity CSV (`DB-01`..`DB-08`):** [wp2_distributional_similarity.csv](../wp2_benchmarking/results/wp2_distributional_similarity.csv)",
+        "- **WP2 Report:** [WP2_REPORT.md](../wp2_benchmarking/WP2_REPORT.md)",
         "",
         "---",
         "",
-        "## 3. WP3 — Variance Decomposition, Identifiability, DoF & Model-Selection Evidence Matrix",
-        "",
-        f"- **Hierarchical Variance (`VAR` + ICC [R19]):** Epoch-level `ICC(1) = {var_d['var02_03_epoch_ler_hierarchical']['icc']:.4f}`, shot-level binary `ICC(1) = {var_d['var02_03_binary_logical_hierarchical']['icc']:.5f}`.",
-        f"- **Separated ESS Definitions:** Kish clustering ESS on epochs `= {dof['ess_kish_design_effect']['epoch_level']['kish_ess']:.1f} / 768` (`DEFF={dof['ess_kish_design_effect']['epoch_level']['deff']:.2f}`, [R25]) vs. Geyer autocorrelation ESS on epoch series `= {dof['ess_geyer_autocorrelation']['epoch_ler']['geyer_ess']:.1f} / 768` ([R26]).",
-        f"- **Structural vs Practical Identifiability ([R15], [R16]):** `16-state` Jacobian rank `= {pid['par03_jacobian_rank_16state']}/21`, `32-state` calibrated rank `= {pid['par03_jacobian_rank_32state_calibrated']}/21`, unregularized FIM `cond = {pid['par05_06_fim_condition_number_unregularized']:.2e}` -> regularized MAP `cond = {pid['par06_fim_condition_number_map_prior05']:.2f}`.",
-        f"- **Effective DoF ([R17], [R18]):** Obs-82 algebraic rank `= {dof['dof01_algebraic_rank_obs82']}/82`, Roy-Vetterli entropy rank `r_eff = {dof['dof02_entropy_effective_rank_obs82']:.2f}`, participation ratio `r_PR = {dof['dof02_participation_ratio_obs82']:.2f}`, ridge GDF (`lambda=10`) `= {dof['dof04_ridge_effective_dof']['lambda_10.0']:.2f}`.",
-        f"- **Separated CV Protocols ([R20], [R21], [R22]):** Grouped 4-fold best RMSE `= {min(dof['cv_strategies_separated']['grouped_4fold_trajectory_cv_rmse_by_lambda'].values()):.5f}`, Nested CV RMSE `= {dof['cv_strategies_separated']['nested_cv_outer_rmse_mean']:.5f}`, LOSO RMSE: stationary `{dof['cv_strategies_separated']['leave_one_scenario_out_rmse']['stationary']:.5f}`, correlated `{dof['cv_strategies_separated']['leave_one_scenario_out_rmse']['correlated']:.5f}`, burst `{dof['cv_strategies_separated']['leave_one_scenario_out_rmse']['burst']:.5f}`, drifting `{dof['cv_strategies_separated']['leave_one_scenario_out_rmse']['drifting']:.5f}`.",
-        f"- **Cohen Power (`alpha=0.05` [R24]):** `MDE(N=48, power=0.90) = {dof['cohen_power_summary']['mde_overall_n48_power90']:.5f}`; `MDE(N=12/scenario, power=0.80) = {dof['cohen_power_summary']['mde_per_scenario_n12_power80']:.5f}`.",
-        "",
-        "### Model-Selection Evidence Matrix (No Predetermined Models)",
-        "",
-        "| Constraint Dimension | Measured Empirical Evidence | Statistical Model-Complexity Implication |",
-        "| :--- | :--- | :--- |",
+        "## 3. WP3 — Variance Decomposition, Identifiability, DoF & Complexity Constraints",
+        f"- **Hierarchical ICC ([R19]):** Epoch `ICC(1) = {var_d['var02_03_epoch_ler_hierarchical']['icc']:.4f}`, Shot `ICC(1) = {var_d['var02_03_binary_logical_hierarchical']['icc']:.5f}`.",
+        f"- **Separated ESS ([R25], [R26]):** Epoch Kish clustering ESS `= {dof['ess_kish_design_effect']['epoch_level']['kish_ess']:.1f}` vs Geyer autocorrelation ESS `= {dof['ess_geyer_autocorrelation']['epoch_ler']['geyer_ess']:.1f}`.",
+        f"- **Identifiability ([R15], [R16]):** `16-state` rank `= {pid['par03_jacobian_rank_16state']}/21`, `32-state` rank `= {pid['par03_jacobian_rank_32state_calibrated']}/21`, unregularized FIM `cond = {pid['par05_06_fim_condition_number_unregularized']:.2e}` -> regularized `cond = {pid['par06_fim_condition_number_map_prior05']:.2f}`.",
+        f"- **Separated CV ([R20], [R21], [R22]):** Grouped RMSE `= {min(dof['cv_strategies_separated']['grouped_4fold_trajectory_cv_rmse_by_lambda'].values()):.5f}`, Nested RMSE `= {dof['cv_strategies_separated']['nested_cv_outer_rmse_mean']:.5f}`, LOSO max RMSE `= {max(dof['cv_strategies_separated']['leave_one_scenario_out_rmse'].values()):.5f}`.",
+        "- **WP3 Report & Evidence Matrix:** [WP3_REPORT.md](../wp3_complexity/WP3_REPORT.md) | [AVID_DQ_STATISTICAL_EVIDENCE_MATRIX.md](AVID_DQ_STATISTICAL_EVIDENCE_MATRIX.md)",
     ]
-    for row in wp3["model_selection_evidence_matrix"]:
-        lines.append(f"| **{row['constraint_dimension']}** | {row['measured_evidence']} | {row['statistical_implication']} |")
-    lines += [
-        "",
-        "- **Plots:** [fig_wp3_variance_and_cv_strategies.png](../wp3_complexity/plots/fig_wp3_variance_and_cv_strategies.png), [fig_wp3_profile_likelihood_and_dof.png](../wp3_complexity/plots/fig_wp3_profile_likelihood_and_dof.png)",
-    ]
-    evidence_path = reports_dir / "AVID_DQ_Statistical_Evidence_Report.md"
-    evidence_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (reports_dir / "AVID_DQ_FINAL_CONSOLIDATED_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    # 3. Root dataset/README.md
+    # 5. Root dataset/README.md
     readme_lines = [
         "# AVID Dataset & AVID-DQ Statistical Qualification Archive",
         "",
-        f"- **Dataset Version:** `{main_manifest.get('dataset_version')}`",
+        f"- **Dataset Version:** `{main_manifest.get('dataset_version')}` (`{main_manifest.get('source_layer')}`)",
         f"- **Source Git Commit:** `{main_manifest.get('git_commit')}`",
-        f"- **Primary Reproduction Command:** `python3 scripts/run_avid_dq_pipeline.py --require-clean` (or `bash run_scripts/run_avid_dq.sh`)",
+        f"- **GCS Reproduction Command:** `bash scripts/run_avid_dq_gcs.sh`",
         "",
         "## Directory Layout",
-        "- `main/` — Longer-duration `48`-trajectory (`4,096` rounds each = `196,608` shots) syndrome-to-correction dataset with physically separated ordinary inference inputs (`avid_dq_inputs_shots.csv`, `avid_dq_epochs_inputs.jsonl`) and simulator truth targets (`avid_dq_truth_targets.csv`, `avid_dq_true_theta_epochs.jsonl`), `dataset_sha256.json`, and `main/tests/`.",
-        "- `wp1_covariance/` — WP1 structural profile, `COV-01..10`, X/Z dependency, `TMP-01..07`, 21-D parameter covariance, `results/`, `plots/`, `logs/`, and `tests/`.",
-        "- `wp2_benchmarking/` — WP2 integrity `DQ-01..10`, 4-scenario benchmarks, `DB-01..08`, `LAB-01..08`, rare-event CIs, `results/`, `plots/`, `logs/`, and `tests/`.",
-        "- `wp3_complexity/` — WP3 hierarchical variance/ICC, structural & Raue profile-likelihood identifiability, DoF, Kish vs Geyer ESS, separated CV strategies, power, and neutral evidence matrix, `results/`, `plots/`, `logs/`, and `tests/`.",
-        "- `reports/` — [AVID_DQ_Protocol_and_References.md](reports/AVID_DQ_Protocol_and_References.md) (with academic references R1-R26) and [AVID_DQ_Statistical_Evidence_Report.md](reports/AVID_DQ_Statistical_Evidence_Report.md).",
+        f"- `main/` — `{sp['independent_trajectories']}`-trajectory (`{sp['total_records_shots']}`-shot) pure Layer-1 dataset with physical separation between inference inputs and ground truth, `dataset_sha256.json`, and `main/tests/` (`5` test suites).",
+        "- `wp1_covariance/` — WP1 `COV-01..10`, X/Z dependency, `TMP-01..07`, 21-D parameter covariance, `WP1_REPORT.md`, `results/`, `plots/`, `logs/`, and `tests/` (`9` test suites).",
+        "- `wp2_benchmarking/` — WP2 integrity `DQ-01..10`, `DB-01..08`, `LAB-01..08`, rare-event CIs, power & ESS, `WP2_REPORT.md`, `results/`, `plots/`, `logs/`, and `tests/` (`11` test suites).",
+        "- `wp3_complexity/` — WP3 hierarchical variance/ICC, FIM + Raue profile likelihood, DoF, Kish vs Geyer ESS, separated CV, learning curves, `WP3_REPORT.md`, `results/`, `plots/`, `logs/`, and `tests/` (`13` test suites).",
+        "- `reports/` — `AVID_DQ_FINAL_CONSOLIDATED_REPORT.md`, `AVID_DQ_EXECUTIVE_SUMMARY.md`, `AVID_DQ_PROTOCOL_AND_CORRECTIONS.md`, `AVID_DQ_STATISTICAL_EVIDENCE_MATRIX.md`.",
+        "- `manifests/` — `DATASET_MANIFEST.json`, `PROVENANCE_MANIFEST.json`, `SHA256SUMS.txt`, `TEST_EXECUTION_MANIFEST.json`.",
     ]
     (dataset_root / "README.md").write_text("\n".join(readme_lines) + "\n", encoding="utf-8")
 
-    # 4. Root dataset/DATASET_MANIFEST.json indexing every artifact cleanly
+    # 6. Manifests & SHA256SUMS.txt
     artifacts: Dict[str, Dict[str, Any]] = {}
+    sha_lines: List[str] = []
+    skip_names = {"DATASET_MANIFEST.json", "PROVENANCE_MANIFEST.json", "SHA256SUMS.txt", "TEST_EXECUTION_MANIFEST.json"}
     for p in sorted(dataset_root.rglob("*")):
-        if not p.is_file() or p.name == "DATASET_MANIFEST.json":
+        if not p.is_file() or p.name in skip_names:
             continue
         if "__pycache__" in p.parts or ".pytest_cache" in p.parts:
             continue
         rel = str(p.relative_to(dataset_root)).replace("\\", "/")
-        artifacts[rel] = {"bytes": p.stat().st_size, "sha256": sha256_file(p)}
+        digest = sha256_file(p)
+        artifacts[rel] = {"bytes": p.stat().st_size, "sha256": digest}
+        sha_lines.append(f"{digest}  {rel}")
 
     root_manifest = {
         "dataset_version": main_manifest.get("dataset_version"),
+        "source_layer": main_manifest.get("source_layer"),
         "git_commit": main_manifest.get("git_commit"),
         "artifact_count": len(artifacts),
         "artifacts": artifacts,
     }
-    (dataset_root / "DATASET_MANIFEST.json").write_text(json.dumps(root_manifest, indent=2) + "\n", encoding="utf-8")
+    write_json(manifests_dir / "DATASET_MANIFEST.json", root_manifest)
+    write_json(dataset_root / "DATASET_MANIFEST.json", root_manifest)
+    write_json(manifests_dir / "PROVENANCE_MANIFEST.json", collect_dq_provenance(require_clean=False))
+    (manifests_dir / "SHA256SUMS.txt").write_text("\n".join(sha_lines) + "\n", encoding="utf-8")
+    write_json(
+        manifests_dir / "TEST_EXECUTION_MANIFEST.json",
+        test_summary or {"status": "pending_pytest_execution", "zero_skip_enforced": True},
+    )
     return root_manifest

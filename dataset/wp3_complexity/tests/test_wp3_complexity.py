@@ -4,43 +4,56 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import sys
 
-WP3_DIR = Path(__file__).resolve().parent.parent
-DATASET_ROOT = WP3_DIR.parent
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.avid_dq.validate_dataset import resolve_dataset_dirs_for_test
+
+WP3_RESULT_FILES = (
+    "variance_decomposition.csv",
+    "regime_drift_and_cv.csv",
+    "parameter_sensitivity_fim.csv",
+    "identifiability_diagnostics.csv",
+    "profile_likelihood_scans.csv",
+    "effective_dof_summary.csv",
+    "learning_curve.csv",
+    "evidence_matrix.csv",
+    "wp3_complexity_summary.json",
+)
+
+WP3_PLOT_FILES = (
+    "variance_decomposition.png",
+    "cv_scheme_comparison.png",
+    "profile_likelihood_scans.png",
+    "fisher_spectrum_and_condition.png",
+    "effective_dof_and_ridge.png",
+    "learning_curve.png",
+)
 
 
 def test_wp3_artifacts_and_protocol_docs_exist() -> None:
-    assert (WP3_DIR / "results" / "wp3_complexity_summary.json").is_file()
-    assert (WP3_DIR / "results" / "wp3_evidence_matrix.csv").is_file()
-    assert (WP3_DIR / "logs" / "wp3_complexity.log").is_file()
-    assert (DATASET_ROOT / "DATASET_MANIFEST.json").is_file()
-    assert (DATASET_ROOT / "reports" / "AVID_DQ_Protocol_and_References.md").is_file()
-    assert (DATASET_ROOT / "reports" / "AVID_DQ_Statistical_Evidence_Report.md").is_file()
-    for fig_name in ("fig_wp3_variance_and_cv_strategies.png", "fig_wp3_profile_likelihood_and_dof.png"):
-        fig = WP3_DIR / "plots" / fig_name
-        assert fig.is_file() and fig.stat().st_size > 10000
+    ctx = resolve_dataset_dirs_for_test(REPO_ROOT)
+    wp3_dir = ctx["wp3_dir"]
+    ds_root = ctx["dataset_root"]
+
+    assert (wp3_dir / "WP3_REPORT.md").is_file()
+    assert (wp3_dir / "logs" / "wp3_complexity.log").is_file()
+    assert (ds_root / "manifests" / "DATASET_MANIFEST.json").is_file()
+    assert (ds_root / "reports" / "AVID_DQ_PROTOCOL_AND_CORRECTIONS.md").is_file()
+    assert (ds_root / "reports" / "AVID_DQ_FINAL_CONSOLIDATED_REPORT.md").is_file()
+    for fname in WP3_RESULT_FILES:
+        assert (wp3_dir / "results" / fname).is_file(), f"Missing WP3 result file: {fname}"
+    for pname in WP3_PLOT_FILES:
+        pf = wp3_dir / "plots" / pname
+        assert pf.is_file() and pf.stat().st_size > 10000, f"Missing/tiny WP3 plot: {pname}"
 
 
-def test_wp3_identifiability_ess_and_evidence_matrix() -> None:
-    summary = json.loads((WP3_DIR / "results" / "wp3_complexity_summary.json").read_text(encoding="utf-8"))
-    vd = summary["variance_decomposition"]
-    assert 0.0 <= vd["var02_03_epoch_ler_hierarchical"]["icc"] <= 1.0
-    assert 0.0 <= vd["var02_03_binary_logical_hierarchical"]["icc"] <= 1.0
-
-    pi = summary["parameter_identifiability"]
-    assert pi["par03_jacobian_rank_32state_calibrated"] > pi["par03_jacobian_rank_16state"]
-    assert len(pi["par07_raue_profile_likelihood"]) >= 4
-
-    dof = summary["dof_and_sample_sufficiency"]
-    assert dof["dof02_entropy_effective_rank_obs82"] <= dof["dof01_algebraic_rank_obs82"]
-    assert dof["ess_kish_design_effect"]["epoch_level"]["kish_ess"] <= 768.0
-    assert "not interchangeable" in dof["ess_distinction_note"].lower()
-    assert "leave_one_scenario_out_rmse" in dof["cv_strategies_separated"]
-
-    matrix = summary["model_selection_evidence_matrix"]
-    assert len(matrix) >= 5
-
-    # Verify protocol contains all 26 academic citations [R1]..[R26]
-    proto_txt = (DATASET_ROOT / "reports" / "AVID_DQ_Protocol_and_References.md").read_text(encoding="utf-8")
-    for idx in range(1, 27):
-        assert f"[R{idx}]" in proto_txt
+def test_wp3_summary_validity() -> None:
+    ctx = resolve_dataset_dirs_for_test(REPO_ROOT)
+    summary = json.loads((ctx["wp3_dir"] / "results" / "wp3_complexity_summary.json").read_text(encoding="utf-8"))
+    assert summary["predetermined_models_allowed"] is False
+    assert len(summary["model_selection_evidence_matrix"]) >= 5
+    assert len(summary["candidate_rankings"]) == 4

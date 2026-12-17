@@ -1,77 +1,56 @@
-"""Nested tests validating the main collected dataset under dataset/main/."""
+"""Nested tests validating the main collected AVID-DQ dataset under dataset/main/."""
 
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 from pathlib import Path
+import sys
 
-MAIN_DIR = Path(__file__).resolve().parent.parent
-FORBIDDEN_INFERENCE_FIELDS = {
-    "err_z_mask",
-    "err_x_mask",
-    "readout_flip_x",
-    "readout_flip_z",
-    "logical_z",
-    "logical_x",
-    "joint_logical_class",
-    "ref_corr_z",
-    "ref_corr_x",
-    "true_theta_z_21",
-    "true_theta_x_21",
-    "true_theta",
-}
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-
-def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+from scripts.avid_dq.provenance import sha256_file
+from scripts.avid_dq.validate_dataset import resolve_dataset_dirs_for_test, validate_main_dataset
 
 
 def test_main_dataset_sha256_integrity_and_dimensions() -> None:
-    sha_file = MAIN_DIR / "dataset_sha256.json"
-    assert sha_file.is_file(), f"Missing {sha_file}"
-    manifest = json.loads(sha_file.read_text(encoding="utf-8"))
-    assert manifest["trajectories"] == 48
-    assert manifest["rounds_per_trajectory"] >= 4096
+    ctx = resolve_dataset_dirs_for_test(REPO_ROOT)
+    main_dir = ctx["main_dir"]
+    manifest = json.loads((main_dir / "dataset_sha256.json").read_text(encoding="utf-8"))
+
+    assert manifest["source_layer"] == "layer1_canonical_stimulus_only"
+    assert manifest["use_rtl_daemon"] is False
+    assert manifest["trajectories"] == ctx["expected_trajectories"]
+    assert manifest["rounds_per_trajectory"] == ctx["expected_rounds"]
     assert manifest["total_shots"] == manifest["trajectories"] * manifest["rounds_per_trajectory"]
     assert manifest["total_calibration_labelled"] > 0
     assert manifest["total_ambiguous_syndrome_z"] > 0
 
     for fname, meta in manifest["files"].items():
-        p = MAIN_DIR / fname
+        p = main_dir / fname
         assert p.is_file(), f"Missing dataset artifact: {p}"
         assert p.stat().st_size == meta["bytes"]
-        assert _sha256(p) == meta["sha256"], f"SHA-256 mismatch on {fname}"
+        assert sha256_file(p) == meta["sha256"], f"SHA-256 mismatch on {fname}"
+
+    gate = validate_main_dataset(main_dir=main_dir, raw_dir=ctx["raw_root"] / "raw")
+    assert gate["status"] == "PASS"
 
 
-def test_main_dataset_zero_leakage_and_trajectory_partition_isolation() -> None:
-    traj_rows = list(csv.DictReader((MAIN_DIR / "avid_dq_trajectories.csv").open(encoding="utf-8")))
-    assert len(traj_rows) == 48
-    assert {r["noise_scenario"] for r in traj_rows} == {"stationary", "correlated", "burst", "drifting"}
+def test_main_dataset_raw_shards_and_reconciliation() -> None:
+    ctx = resolve_dataset_dirs_for_test(REPO_ROOT)
+    raw_root = ctx["raw_root"]
+    assert (raw_root / "manifests" / "avid_dq_v1_manifest.json").is_file()
+    assert (raw_root / "manifests" / "split_manifest.json").is_file()
+    assert (raw_root / "metadata" / "collection_log.json").is_file()
 
-    parts = {"train": set(), "val": set(), "test": set()}
-    seeds = {"train": set(), "val": set(), "test": set()}
-    for r in traj_rows:
-        parts[r["partition"]].add(r["trajectory_id"])
-        seeds[r["partition"]].add(int(r["seed"]))
-    assert len(parts["train"]) == 24 and len(parts["val"]) == 8 and len(parts["test"]) == 16
-    assert parts["train"].isdisjoint(parts["val"])
-    assert parts["train"].isdisjoint(parts["test"])
-    assert parts["val"].isdisjoint(parts["test"])
-    assert seeds["train"].isdisjoint(seeds["test"])
+    # Legacy seven_stage_v1 reconciliation manifest remains distinct and untouched
+    rec = json.loads((REPO_ROOT / "datasets" / "seven_stage_v1" / "manifests" / "reconciliation_manifest.json").read_text(encoding="utf-8"))
+    assert rec["legacy_trajectories_count"] == 13
+    assert rec["reconciled_new_trajectories_count"] == 96
+    assert rec["pooled_with_avid_dq_v1"] is False
 
-    with open(MAIN_DIR / "avid_dq_inputs_shots.csv", "r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        assert FORBIDDEN_INFERENCE_FIELDS.isdisjoint(set(reader.fieldnames or ()))
-
-    with open(MAIN_DIR / "avid_dq_epochs_inputs.jsonl", "r", encoding="utf-8") as f:
-        first_ep = json.loads(f.readline())
-        assert FORBIDDEN_INFERENCE_FIELDS.isdisjoint(set(first_ep.keys()))
-        assert len(first_ep["obs_82"]) == 82
-        assert abs(sum(first_ep["obs_82"][42:58]) - 1.0) < 1e-4
-        assert abs(sum(first_ep["obs_82"][58:74]) - 1.0) < 1e-4
+    traj_rows = list(csv.DictReader((ctx["main_dir"] / "avid_dq_trajectories.csv").open(encoding="utf-8")))
+    assert len(traj_rows) == ctx["expected_trajectories"]
+    assert all(r["source_layer"] == "layer1_canonical_stimulus_only" for r in traj_rows)

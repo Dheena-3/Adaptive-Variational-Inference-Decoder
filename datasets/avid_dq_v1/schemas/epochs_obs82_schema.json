@@ -1,0 +1,7 @@
+{
+  "schema_name": "avid_dq_epochs_obs82",
+  "version": "1.0.0",
+  "obs_82_dim": 82,
+  "noise_param_dim": 21,
+  "leakage_policy": "obs_82 uses only Layer-3 posterior mean/logvar, X/Z empirical histograms, and 8 telemetry signals."
+}

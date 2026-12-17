@@ -1,0 +1,8 @@
+integrity_gates: [DQ-01, DQ-02, DQ-03, DQ-04, DQ-05, DQ-06, DQ-07, DQ-08, DQ-09, DQ-10]
+similarity_metrics: [DB-01, DB-02, DB-03, DB-04, DB-05, DB-06, DB-07, DB-08]
+ambiguity_metrics: [LAB-01, LAB-02, LAB-03, LAB-04, LAB-05, LAB-06, LAB-07, LAB-08]
+ambiguity_posterior_band: [0.15, 0.85]
+require_exact_syndrome_ordering: true
+require_zero_truth_leakage: true
+require_stabilizer_equivalent_corrections: true
+preserve_oracle_ambiguity: true

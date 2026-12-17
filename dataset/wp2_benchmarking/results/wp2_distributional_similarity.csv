@@ -1,9 +1,0 @@
-scenario,split_a,split_b,interpretation,n_traj_a,n_traj_b,db01_ks_stat,db01_ks_p,db02_wasserstein,db03_jsd_syndrome_bits,db04_mmd2,db04_mmd_perm_p,db05_energy_dist,db05_energy_perm_p,db06_psi,db08_boot_95ci_mean_diff,db07_mmd_holm_p
-stationary,train,val,within_scenario_variation,6,2,0.5,0.857143,0.000512,0.000465,-0.048133,0.53,0.313759,0.3775,0.002711,"[-0.002787, 0.001878]",1.0
-stationary,train,test,within_scenario_variation,6,4,0.5,0.552381,0.00127,0.000155,-0.122609,0.935,0.087992,0.9725,0.000862,"[-0.000691, 0.00248]",1.0
-correlated,train,val,within_scenario_variation,6,2,0.333333,1.0,0.00147,0.001034,-0.281607,0.7675,0.356334,0.5225,0.005819,"[-0.002912, 0.004114]",1.0
-correlated,train,test,intentional_heldout_generalization,6,4,1.0,0.009524,0.038672,0.03241,0.698905,0.005,2.529762,0.005,0.193117,"[0.036176, 0.041462]",0.04
-burst,train,val,within_scenario_variation,6,2,0.5,0.857143,0.007113,0.001947,-0.281555,1.0,0.306938,1.0,0.010939,"[-0.013785, 0.01425]",1.0
-burst,train,test,within_scenario_variation,6,4,0.416667,0.695238,0.002796,0.000426,-0.119646,0.97,0.131159,0.985,0.002407,"[-0.009488, 0.004895]",1.0
-drifting,train,val,within_scenario_variation,6,2,0.5,0.857143,0.001587,0.002543,-0.299343,0.93,0.232998,0.7875,0.015686,"[-0.002721, 0.004166]",1.0
-drifting,train,test,within_scenario_variation,6,4,0.583333,0.295238,0.003843,0.000374,-0.131918,0.9175,0.134749,0.9,0.002084,"[-0.005582, 0.003684]",1.0

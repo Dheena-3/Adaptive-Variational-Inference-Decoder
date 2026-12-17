@@ -1,0 +1,29 @@
+{
+  "schema_name": "avid_dq_truth_targets",
+  "version": "1.0.0",
+  "storage_rule": "Stored physically separate from ordinary inference inputs.",
+  "fields": [
+    {"name": "record_id", "type": "string"},
+    {"name": "trajectory_id", "type": "string"},
+    {"name": "round_idx", "type": "int"},
+    {"name": "code_distance", "type": "int"},
+    {"name": "noise_scenario", "type": "string"},
+    {"name": "generator_family", "type": "string"},
+    {"name": "partition", "type": "string"},
+    {"name": "seed", "type": "int"},
+    {"name": "err_z_mask", "type": "int", "range": [0, 511]},
+    {"name": "err_x_mask", "type": "int", "range": [0, 511]},
+    {"name": "readout_flip_x", "type": "int", "range": [0, 15]},
+    {"name": "readout_flip_z", "type": "int", "range": [0, 15]},
+    {"name": "physical_weight_z", "type": "int"},
+    {"name": "physical_weight_x", "type": "int"},
+    {"name": "logical_z", "type": "int", "range": [0, 1]},
+    {"name": "logical_x", "type": "int", "range": [0, 1]},
+    {"name": "joint_logical_class", "type": "int", "range": [0, 3]},
+    {"name": "ref_corr_z", "type": "int", "range": [0, 511]},
+    {"name": "ref_corr_x", "type": "int", "range": [0, 511]},
+    {"name": "is_ambiguous_syndrome_z", "type": "int", "range": [0, 1]},
+    {"name": "bayes_opt_l_z", "type": "int", "range": [0, 1]},
+    {"name": "bayes_posterior_p1_z", "type": "float"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema_name": "avid_dq_inputs_shots",
+  "version": "1.0.0",
+  "leakage_policy": "Forbidden ground-truth fields must never appear.",
+  "fields": [
+    {"name": "record_id", "type": "string"},
+    {"name": "trajectory_id", "type": "string"},
+    {"name": "round_idx", "type": "int"},
+    {"name": "epoch_id", "type": "int"},
+    {"name": "code_distance", "type": "int"},
+    {"name": "noise_scenario", "type": "string"},
+    {"name": "generator_family", "type": "string"},
+    {"name": "partition", "type": "string"},
+    {"name": "seed", "type": "int"},
+    {"name": "s_x", "type": "int", "range": [0, 15]},
+    {"name": "s_z", "type": "int", "range": [0, 15]},
+    {"name": "s_x_prev", "type": "int", "range": [0, 15]},
+    {"name": "s_z_prev", "type": "int", "range": [0, 15]},
+    {"name": "valid_x", "type": "int", "range": [0, 1]},
+    {"name": "valid_z", "type": "int", "range": [0, 1]},
+    {"name": "calibration_flag", "type": "int", "range": [0, 1]}
+  ]
+}

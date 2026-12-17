@@ -1,3 +1,0 @@
-[WP2] Starting Dataset Benchmarking & Quality Assessment
-[WP2 2.1] Integrity checks DQ-01..10: unique=True, syn_order=True, corr_eq=True, zero_leak=True, seed_repro=True, disjoint=True
-[WP2] Completed integrity checks, 4-scenario benchmarks, DB-01..08, LAB-01..08, and plots.

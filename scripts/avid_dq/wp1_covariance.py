@@ -5,7 +5,7 @@ Executes every WP1 requirement in AVID-DQ without predetermined model assumption
   - 1.1 Structural profile & dimensionality summary
   - 1.2 COV-01..COV-10 (Pearson/Phi, Spearman, Kendall, MI/KSG, Sample Cov, Partial Corr, Eigen, Cond, VIF, Ledoit-Wolf)
   - 1.3 X/Z within-basis & cross-basis covariance + scenario comparison + causal caveat
-  - 1.4 TMP-01..TMP-07 (ACF, PACF, CCF, Ljung-Box, PELT/DP change-point, KPSS, Lagged MI + time-resolved burst/drift)
+  - 1.4 TMP-01..TMP-07 (ACF, PACF, CCF, Ljung-Box, change-point, KPSS, Lagged MI + time-resolved burst/drift)
   - 1.5 21-D parameter covariance, bias/RMSE, FIM & Jacobian SVD (strictly separating theta_true vs theta_hat)
 """
 
@@ -28,6 +28,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from scripts.avid_dq.provenance import write_json
 from simulation.reference.code_model.css_code_builder import build_rotated_d3_code
 from simulation.reference.noise_model.joint_dp_likelihood import CorrelatedNoiseModel
 
@@ -47,7 +48,6 @@ def ledoit_wolf_shrinkage(X: np.ndarray) -> Tuple[np.ndarray, float, np.ndarray]
     delta = float(np.sum((sample - target) ** 2)) / float(p)
     if delta <= 1e-18:
         return sample, 0.0, sample
-    # Estimate phi_hat = (1/n^2) sum_t || x_t x_t^T - sample ||_F^2 / p
     y = Xc ** 2
     phi_mat = (y.T @ y) / float(n) - sample ** 2
     phi_hat = float(np.sum(phi_mat)) / float(p * n)
@@ -87,7 +87,6 @@ def ksg_mutual_info(x: np.ndarray, y: np.ndarray, k: int = 5) -> float:
     n = len(x)
     if n <= k + 2 or np.std(x) < 1e-12 or np.std(y) < 1e-12:
         return 0.0
-    # Deterministic tie-breaking micro-jitter scaled strictly < 1e-9 * std
     rng = np.random.default_rng(2026)
     xj = x + rng.normal(0.0, 1e-10 * max(1.0, float(np.std(x))), size=n)
     yj = y + rng.normal(0.0, 1e-10 * max(1.0, float(np.std(y))), size=n)
@@ -110,13 +109,11 @@ def compute_covariance_battery(X: np.ndarray, names: Sequence[str], is_binary: b
     Xc = X - np.mean(X, axis=0, keepdims=True)
     cov_sample = (Xc.T @ Xc) / float(max(1, n - 1))
 
-    # COV-01 Pearson (or phi on binary)
     std = np.sqrt(np.maximum(np.diag(cov_sample), 1e-15))
     pearson = cov_sample / np.outer(std, std)
     np.fill_diagonal(pearson, 1.0)
     pearson = np.clip(pearson, -1.0, 1.0)
 
-    # COV-02 Spearman & COV-03 Kendall (bounded subsample for >5000 rows for exact speed)
     sub = X if n <= 4096 else X[np.linspace(0, n - 1, 4096, dtype=int)]
     spearman = np.eye(p, dtype=np.float64)
     kendall = np.eye(p, dtype=np.float64)
@@ -130,7 +127,9 @@ def compute_covariance_battery(X: np.ndarray, names: Sequence[str], is_binary: b
             for j in range(i + 1, p):
                 if np.std(sub[:, i]) > 1e-12 and np.std(sub[:, j]) > 1e-12:
                     r, _ = stats.spearmanr(sub[:, i], sub[:, j])
-                    spearman[i, j] = spearman[j, i] = float(r)
+                    if np.isfinite(r):
+                        spearman[i, j] = spearman[j, i] = float(r)
+
     ksub = sub if len(sub) <= 1024 else sub[np.linspace(0, len(sub) - 1, 1024, dtype=int)]
     for i in range(p):
         for j in range(i + 1, p):
@@ -139,7 +138,6 @@ def compute_covariance_battery(X: np.ndarray, names: Sequence[str], is_binary: b
                 if np.isfinite(kt):
                     kendall[i, j] = kendall[j, i] = float(kt)
 
-    # COV-04 Mutual Information
     if is_binary:
         mi = discrete_mutual_info_matrix(X)
     else:
@@ -151,10 +149,8 @@ def compute_covariance_battery(X: np.ndarray, names: Sequence[str], is_binary: b
                 v = ksg_mutual_info(msub[:, i], msub[:, j], k=5) if i != j else 0.0
                 mi[i, j] = mi[j, i] = v
 
-    # COV-10 Ledoit-Wolf shrinkage first so precision / VIF never fail if singular
     cov_lw, lw_rho, _ = ledoit_wolf_shrinkage(X)
 
-    # COV-06 Partial correlation via regularized precision Omega
     eig_s = np.sort(np.linalg.eigvalsh(cov_sample))[::-1]
     eig_lw = np.sort(np.linalg.eigvalsh(cov_lw))[::-1]
     cond_sample = float(eig_s[0] / max(eig_s[-1], 1e-15))
@@ -167,7 +163,6 @@ def compute_covariance_battery(X: np.ndarray, names: Sequence[str], is_binary: b
     np.fill_diagonal(partial_corr, 1.0)
     partial_corr = np.clip(partial_corr, -1.0, 1.0)
 
-    # COV-09 Variance Inflation Factor: diag((R + 1e-8 I)^-1)
     corr_reg = pearson + 1e-8 * np.eye(p)
     vif = np.diag(np.linalg.pinv(corr_reg))
 
@@ -180,10 +175,13 @@ def compute_covariance_battery(X: np.ndarray, names: Sequence[str], is_binary: b
         "cov01_pearson_or_phi_max_abs_offdiag": float(np.max(np.abs(off_diag))) if len(off_diag) else 0.0,
         "cov01_matrix": np.round(pearson, 6).tolist(),
         "cov02_spearman_max_abs_offdiag": float(np.max(np.abs(spearman[~np.eye(p, dtype=bool)]))) if p > 1 else 0.0,
+        "cov02_matrix": np.round(spearman, 6).tolist(),
         "cov03_kendall_max_abs_offdiag": float(np.max(np.abs(kendall[~np.eye(p, dtype=bool)]))) if p > 1 else 0.0,
+        "cov03_matrix": np.round(kendall, 6).tolist(),
         "cov04_mi_max_offdiag_nats": float(np.max(mi[~np.eye(p, dtype=bool)])) if p > 1 else 0.0,
         "cov04_mi_matrix": np.round(mi, 6).tolist(),
         "cov05_sample_covariance_diag_mean": float(np.mean(np.diag(cov_sample))),
+        "cov05_matrix": np.round(cov_sample, 8).tolist(),
         "cov06_partial_corr_max_abs_offdiag": float(np.max(np.abs(partial_corr[~np.eye(p, dtype=bool)]))) if p > 1 else 0.0,
         "cov06_partial_corr_matrix": np.round(partial_corr, 6).tolist(),
         "cov07_eigenvalues": [float(v) for v in eig_s],
@@ -193,11 +191,20 @@ def compute_covariance_battery(X: np.ndarray, names: Sequence[str], is_binary: b
         "cov09_vif": [float(v) for v in vif],
         "cov09_vif_max": float(np.max(vif)),
         "cov10_ledoit_wolf_shrinkage": float(lw_rho),
+        "cov10_lw_cov_matrix": np.round(cov_lw, 8).tolist(),
     }
 
 
+def _write_matrix_csv(path: Path, mat: np.ndarray, names: Sequence[str]) -> None:
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["feature"] + list(names))
+        for nm, row in zip(names, mat):
+            w.writerow([nm] + [round(float(v), 8) for v in row])
+
+
 def acf_pacf_and_temporal_suite(series: np.ndarray, secondary: np.ndarray, max_lag: int = 12) -> Dict[str, Any]:
-    """Run TMP-01..TMP-07 on a 1-D trajectory series (e.g. epoch or block syndrome density)."""
+    """Run TMP-01..TMP-07 on a 1-D trajectory series."""
     x = np.asarray(series, dtype=np.float64)
     y = np.asarray(secondary, dtype=np.float64)
     n = len(x)
@@ -206,7 +213,6 @@ def acf_pacf_and_temporal_suite(series: np.ndarray, secondary: np.ndarray, max_l
     denom = float(np.dot(xc, xc))
     lags = list(range(1, min(max_lag, max(2, n // 3)) + 1))
 
-    # TMP-01 ACF & TMP-03 CCF
     acf = []
     ccf = []
     denom_xy = math.sqrt(max(1e-18, denom * float(np.dot(yc, yc))))
@@ -214,7 +220,6 @@ def acf_pacf_and_temporal_suite(series: np.ndarray, secondary: np.ndarray, max_l
         acf.append(float(np.dot(xc[:-lag], xc[lag:]) / max(1e-18, denom)))
         ccf.append(float(np.dot(xc[:-lag], yc[lag:]) / denom_xy))
 
-    # TMP-02 PACF via Yule-Walker Levinson recursion
     pacf = []
     for k in lags:
         r_vec = np.array([1.0] + acf[:k], dtype=np.float64)
@@ -222,13 +227,10 @@ def acf_pacf_and_temporal_suite(series: np.ndarray, secondary: np.ndarray, max_l
         phi_k = np.linalg.solve(R + 1e-9 * np.eye(k), r_vec[1:])
         pacf.append(float(phi_k[-1]))
 
-    # TMP-04 Ljung-Box Q statistic
     h_lb = min(10, len(acf))
     lb_q = float(n * (n + 2) * sum((acf[k] ** 2) / float(n - (k + 1)) for k in range(h_lb))) if h_lb > 0 else 0.0
     lb_p = float(stats.chi2.sf(lb_q, df=max(1, h_lb)))
 
-    # TMP-05 Change-point detection (exact segmented Gaussian SSE with BIC penalty)
-    cands: List[Tuple[float, int, int]] = []
     min_seg = max(2, n // 8)
     best_single = (float("inf"), -1)
     for t1 in range(min_seg, n - min_seg + 1):
@@ -239,7 +241,6 @@ def acf_pacf_and_temporal_suite(series: np.ndarray, secondary: np.ndarray, max_l
     sse_full = float(np.sum(xc ** 2))
     bic_improvement = sse_full - best_single[0]
 
-    # Exact 2-changepoint search for burst on/off
     best_two = (float("inf"), -1, -1)
     if n >= 3 * min_seg:
         for t1 in range(min_seg, n - 2 * min_seg + 1):
@@ -250,7 +251,6 @@ def acf_pacf_and_temporal_suite(series: np.ndarray, secondary: np.ndarray, max_l
                 if sse < best_two[0]:
                     best_two = (sse, t1, t2)
 
-    # TMP-06 KPSS stationarity statistic (level stationarity, Newey-West lag truncation)
     e = xc
     S = np.cumsum(e)
     l_nw = max(1, int(4.0 * (n / 100.0) ** 0.25))
@@ -260,7 +260,6 @@ def acf_pacf_and_temporal_suite(series: np.ndarray, secondary: np.ndarray, max_l
         s2 += 2.0 * w * float(np.sum(e[:-l] * e[l:]) / float(n))
     kpss_stat = float(np.sum(S ** 2) / (float(n ** 2) * max(1e-12, s2)))
 
-    # TMP-07 Lagged MI (KSG continuous)
     lagged_mi = [ksg_mutual_info(x[:-lag], x[lag:], k=min(4, max(2, (n - lag) // 4))) for lag in lags[: min(6, len(lags))]]
 
     return {
@@ -290,7 +289,6 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
     log_lines: List[str] = ["[WP1] Starting Statistical Covariance & Dependency Analysis"]
     sha_manifest = json.loads((main_dir / "dataset_sha256.json").read_text(encoding="utf-8"))
 
-    # Load shot inputs & truth targets cleanly in arrays
     sx_all: List[int] = []
     sz_all: List[int] = []
     valid_all: List[int] = []
@@ -303,8 +301,7 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
     part_shot_counts: Dict[str, int] = {}
 
     with open(main_dir / "avid_dq_inputs_shots.csv", "r", encoding="utf-8") as f_in:
-        reader = csv.DictReader(f_in)
-        for row in reader:
+        for row in csv.DictReader(f_in):
             sx = int(row["s_x"])
             sz = int(row["s_z"])
             vx = int(row["valid_x"])
@@ -325,8 +322,7 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
                 invalid_z_count += 1
 
     with open(main_dir / "avid_dq_truth_targets.csv", "r", encoding="utf-8") as f_tr:
-        reader = csv.DictReader(f_tr)
-        for row in reader:
+        for row in csv.DictReader(f_tr):
             ambig_count += int(row["is_ambiguous_syndrome_z"])
 
     epochs_in = [json.loads(line) for line in (main_dir / "avid_dq_epochs_inputs.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -336,7 +332,9 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
     # 1.1 Structural Profile
     n_shots = len(sx_all)
     structural_profile = {
+        "total_records": int(n_shots),
         "total_records_shots": int(n_shots),
+        "total_epochs": int(len(epochs_in)),
         "total_records_epochs": int(len(epochs_in)),
         "independent_trajectories": int(len(traj_rows)),
         "syndrome_rounds_per_trajectory": sorted({int(r["num_rounds"]) for r in traj_rows}),
@@ -353,21 +351,44 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
         "samples_per_noise_scenario": scen_shot_counts,
         "samples_per_partition": part_shot_counts,
     }
-    log_lines.append(f"[WP1 1.1] Structural profile computed: {n_shots} shots across {len(traj_rows)} trajectories")
-
-    # Convert binary syndrome checks S_X[0..3], S_Z[0..3] (8 features)
-    sx_np = np.asarray(sx_all, dtype=np.int32)
-    sz_np = np.asarray(sz_all, dtype=np.int32)
-    B8 = np.column_stack(
-        [((sx_np >> b) & 1) for b in range(4)] + [((sz_np >> b) & 1) for b in range(4)]
-    ).astype(np.float64)
-    b8_names = [f"sX_{b}" for b in range(4)] + [f"sZ_{b}" for b in range(4)]
+    write_json(results_dir / "structural_profile.json", structural_profile)
+    log_lines.append(f"[WP1 1.1] Structural profile: {n_shots} shots across {len(traj_rows)} trajectories ({len(epochs_in)} epochs)")
 
     # 1.2 Covariance & correlation batteries (binary 8-D + continuous 82-D)
+    sx_np = np.asarray(sx_all, dtype=np.int32)
+    sz_np = np.asarray(sz_all, dtype=np.int32)
+    B8 = np.column_stack([((sx_np >> b) & 1) for b in range(4)] + [((sz_np >> b) & 1) for b in range(4)]).astype(np.float64)
+    b8_names = [f"sX_{b}" for b in range(4)] + [f"sZ_{b}" for b in range(4)]
     binary_cov = compute_covariance_battery(B8, b8_names, is_binary=True)
+
     obs_mat = np.array([e["obs_82"] for e in epochs_in], dtype=np.float64)
     obs_names = [f"obs_{i:02d}" for i in range(82)]
     obs82_cov = compute_covariance_battery(obs_mat, obs_names, is_binary=False)
+
+    # Export every exact required WP1 matrix CSV
+    _write_matrix_csv(results_dir / "pearson_corr_matrix.csv", np.array(binary_cov["cov01_matrix"]), b8_names)
+    _write_matrix_csv(results_dir / "spearman_corr_matrix.csv", np.array(binary_cov["cov02_matrix"]), b8_names)
+    _write_matrix_csv(results_dir / "kendall_corr_matrix.csv", np.array(binary_cov["cov03_matrix"]), b8_names)
+    _write_matrix_csv(results_dir / "mutual_information_matrix.csv", np.array(binary_cov["cov04_mi_matrix"]), b8_names)
+    _write_matrix_csv(results_dir / "covariance_matrix.csv", np.array(obs82_cov["cov05_matrix"]), obs_names)
+    _write_matrix_csv(results_dir / "partial_corr_matrix.csv", np.array(binary_cov["cov06_partial_corr_matrix"]), b8_names)
+    _write_matrix_csv(results_dir / "ledoit_wolf_cov.csv", np.array(obs82_cov["cov10_lw_cov_matrix"]), obs_names)
+
+    with open(results_dir / "eigen_spectrum.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["component_idx", "obs82_sample_eig", "obs82_lw_eig", "binary8_sample_eig"])
+        b8_eigs = binary_cov["cov07_eigenvalues"]
+        for k, (es, elw) in enumerate(zip(obs82_cov["cov07_eigenvalues"], obs82_cov["cov07_lw_eigenvalues"])):
+            w.writerow([k, round(es, 10), round(elw, 10), round(b8_eigs[k], 10) if k < len(b8_eigs) else ""])
+
+    with open(results_dir / "vif_summary.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["feature_space", "feature_idx", "feature_name", "vif"])
+        for i, (nm, v) in enumerate(zip(b8_names, binary_cov["cov09_vif"])):
+            w.writerow(["binary_8", i, nm, round(float(v), 6)])
+        for i, (nm, v) in enumerate(zip(obs_names, obs82_cov["cov09_vif"])):
+            w.writerow(["obs_82", i, nm, round(float(v), 6)])
+
     log_lines.append(
         f"[WP1 1.2] Binary cond={binary_cov['cov08_condition_number_sample']:.2f}, "
         f"Obs82 sample cond={obs82_cov['cov08_condition_number_sample']:.2e} -> LW cond={obs82_cov['cov08_condition_number_lw']:.2f} (rho={obs82_cov['cov10_ledoit_wolf_shrinkage']:.4f})"
@@ -406,13 +427,16 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
             ),
         }
 
-    # 1.4 Temporal covariance (ACF/PACF/CCF/Ljung-Box/Change-point/KPSS/Lagged MI + sliding-window trajectory)
+    # 1.4 Temporal covariance (ACF, PACF, CCF, Ljung-Box, Changepoint, KPSS, Lagged MI)
     ep_by_scen: Dict[str, Dict[str, List[Dict[str, Any]]]] = {s: {} for s in SCENARIOS}
     for ep in epochs_in:
         ep_by_scen[ep["noise_scenario"]].setdefault(ep["trajectory_id"], []).append(ep)
 
     temporal_by_scenario: Dict[str, Any] = {}
     burst_drift_time_profile: Dict[str, List[Dict[str, Any]]] = {}
+    acf_rows: List[List[Any]] = []
+    ccf_rows: List[List[Any]] = []
+
     for sc in SCENARIOS:
         trajs_sc = ep_by_scen[sc]
         n_ep = max(len(v) for v in trajs_sc.values())
@@ -421,7 +445,6 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
         mean_curve_x = np.mean(dens_x_mat, axis=0)
         mean_curve_z = np.mean(dens_z_mat, axis=0)
         t_suite = acf_pacf_and_temporal_suite(mean_curve_x, mean_curve_z, max_lag=6)
-        # Also evaluate per-trajectory Ljung-Box rejection fraction & mean lag-1 ACF
         lb_rejects = 0
         lag1_vals = []
         for row_x, row_z in zip(dens_x_mat, dens_z_mat):
@@ -429,6 +452,16 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
             lag1_vals.append(ts["tmp01_acf"][0])
             if ts["tmp04_ljung_box_p"] < 0.05:
                 lb_rejects += 1
+
+        for idx_l, lag in enumerate(t_suite["lags"]):
+            l_mi = t_suite["tmp07_lagged_mi_nats"][idx_l] if idx_l < len(t_suite["tmp07_lagged_mi_nats"]) else 0.0
+            acf_rows.append([
+                sc, lag, t_suite["tmp01_acf"][idx_l], t_suite["tmp02_pacf"][idx_l], l_mi,
+                round(t_suite["tmp04_ljung_box_q"], 6), round(t_suite["tmp04_ljung_box_p"], 6),
+                round(t_suite["tmp06_kpss_level_stat"], 6), bool(t_suite["tmp06_kpss_stationary_at_05"]),
+            ])
+            ccf_rows.append([sc, lag, t_suite["tmp03_ccf_xy"][idx_l]])
+
         temporal_by_scenario[sc] = {
             **t_suite,
             "per_trajectory_lag1_acf_mean": float(np.mean(lag1_vals)),
@@ -448,7 +481,17 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
                 })
             burst_drift_time_profile[sc] = prof
 
-    # 1.5 21-D Noise Parameter Covariance (strict separation of true_theta vs est_theta_hat)
+    with open(results_dir / "temporal_acf_pacf.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["scenario", "lag", "acf", "pacf", "lagged_mi_nats", "ljung_box_q", "ljung_box_p", "kpss_stat", "kpss_stationary_05"])
+        w.writerows(acf_rows)
+
+    with open(results_dir / "temporal_ccf_xz.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["scenario", "lag", "ccf_x_to_z"])
+        w.writerows(ccf_rows)
+
+    # 1.5 21-D Noise Parameter Covariance (theta_true vs theta_hat separated)
     est_thetas = np.array([e["est_theta_z_21"] for e in epochs_in], dtype=np.float64)
     true_thetas = np.array([e["true_theta_z_21"] for e in epochs_tr], dtype=np.float64)
     residuals = est_thetas - true_thetas
@@ -456,7 +499,6 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
     std_hat = np.sqrt(np.maximum(np.diag(cov_hat), 1e-15))
     corr_hat = np.clip(cov_hat / np.outer(std_hat, std_hat), -1.0, 1.0)
 
-    # Trajectory-level bootstrap CI on mean estimation bias and RMSE across 48 trajectories
     traj_ids_ep = np.asarray([e["trajectory_id"] for e in epochs_in])
     unique_tids = sorted(set(traj_ids_ep))
     traj_bias = np.array([np.mean(residuals[traj_ids_ep == tid], axis=0) for tid in unique_tids])
@@ -469,7 +511,6 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
     ci_lo = np.percentile(boot_means, 2.5, axis=0)
     ci_hi = np.percentile(boot_means, 97.5, axis=0)
 
-    # FIM & Jacobian SVD via CorrelatedNoiseModel at mean interior theta
     code = build_rotated_d3_code()
     dp_model = CorrelatedNoiseModel(code=code, basis="X", include_measurement_faults=False)
     theta_ref = np.mean(true_thetas, axis=0)
@@ -492,7 +533,30 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
         "jacobian_rank_gt_1e8": int(np.sum(svd_jac > 1e-8)),
         "fim_eigenvalues": [float(v) for v in fim_eig],
         "fim_rank_gt_1e8": int(np.sum(fim_eig > 1e-8)),
+        "fim_condition_number_unreg": float(fim_eig[0] / max(fim_eig[-1], 1e-15)),
     }
+    write_json(results_dir / "fisher_information_summary.json", {
+        "jacobian_rank_gt_1e8": param_cov_summary["jacobian_rank_gt_1e8"],
+        "fim_rank_gt_1e8": param_cov_summary["fim_rank_gt_1e8"],
+        "fim_condition_number_unreg": param_cov_summary["fim_condition_number_unreg"],
+        "jacobian_singular_values": param_cov_summary["jacobian_singular_values"],
+        "fim_eigenvalues": param_cov_summary["fim_eigenvalues"],
+    })
+
+    with open(results_dir / "parameter_diagnostics.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["param_idx", "param_name", "mean_bias", "mean_rmse", "ci95_lo", "ci95_hi", "fim_eigenvalue"])
+        for k in range(21):
+            w.writerow([
+                k,
+                dp_model.events[k].name,
+                param_cov_summary["mean_bias_21"][k],
+                param_cov_summary["mean_rmse_21"][k],
+                param_cov_summary["bias_boot_ci95_low_21"][k],
+                param_cov_summary["bias_boot_ci95_high_21"][k],
+                round(param_cov_summary["fim_eigenvalues"][k], 8),
+            ])
+
     log_lines.append(
         f"[WP1 1.5] Parameter Jacobian rank={param_cov_summary['jacobian_rank_gt_1e8']}/21, "
         f"mean RMSE={float(np.mean(traj_rmse)):.5f}"
@@ -509,88 +573,118 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
         "burst_drift_time_profile": burst_drift_time_profile,
         "parameter_covariance": param_cov_summary,
     }
-    (results_dir / "wp1_covariance_summary.json").write_text(json.dumps(wp1_summary, indent=2) + "\n", encoding="utf-8")
+    write_json(results_dir / "wp1_covariance_summary.json", wp1_summary)
 
-    # Save tabular CSV summary of COV-09 VIF and Parameter bias/RMSE
-    with open(results_dir / "wp1_parameter_diagnostics.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["param_idx", "mean_bias", "mean_rmse", "ci95_lo", "ci95_hi", "fim_eigenvalue"])
-        for k in range(21):
-            w.writerow([
-                k,
-                param_cov_summary["mean_bias_21"][k],
-                param_cov_summary["mean_rmse_21"][k],
-                param_cov_summary["bias_boot_ci95_low_21"][k],
-                param_cov_summary["bias_boot_ci95_high_21"][k],
-                round(param_cov_summary["fim_eigenvalues"][k], 8),
-            ])
-
-    # Render WP1 plots
-    # Plot 1: Binary phi correlation, MI, and Obs-82 eigenvalue spectrum
+    # Render all 7 required 300-DPI WP1 plots cleanly
+    # 1. pearson_spearman_kendall_heatmaps.png
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), dpi=300)
-    im0 = axes[0].imshow(np.array(binary_cov["cov01_matrix"]), vmin=-0.35, vmax=1.0, cmap="RdBu_r")
-    axes[0].set_xticks(range(8)); axes[0].set_xticklabels(b8_names, rotation=45, fontsize=8)
-    axes[0].set_yticks(range(8)); axes[0].set_yticklabels(b8_names, fontsize=8)
-    axes[0].set_title("WP1 (COV-01): X/Z Phi Correlation")
-    fig.colorbar(im0, ax=axes[0], fraction=0.046)
+    for ax, mat, ttl in zip(
+        axes,
+        (binary_cov["cov01_matrix"], binary_cov["cov02_matrix"], binary_cov["cov03_matrix"]),
+        ("COV-01: Pearson/Phi", "COV-02: Spearman", "COV-03: Kendall Tau"),
+    ):
+        im = ax.imshow(np.array(mat), vmin=-0.35, vmax=1.0, cmap="RdBu_r")
+        ax.set_xticks(range(8)); ax.set_xticklabels(b8_names, rotation=45, fontsize=8)
+        ax.set_yticks(range(8)); ax.set_yticklabels(b8_names, fontsize=8)
+        ax.set_title(f"WP1 ({ttl})")
+        fig.colorbar(im, ax=ax, fraction=0.046)
+    fig.tight_layout()
+    fig.savefig(plots_dir / "pearson_spearman_kendall_heatmaps.png", dpi=300)
+    plt.close(fig)
 
-    im1 = axes[1].imshow(np.array(binary_cov["cov04_mi_matrix"]), vmin=0.0, cmap="viridis")
-    axes[1].set_xticks(range(8)); axes[1].set_xticklabels(b8_names, rotation=45, fontsize=8)
-    axes[1].set_yticks(range(8)); axes[1].set_yticklabels(b8_names, fontsize=8)
-    axes[1].set_title("WP1 (COV-04): Discrete Mutual Info (nats)")
-    fig.colorbar(im1, ax=axes[1], fraction=0.046)
+    # 2. mutual_information_heatmap.png
+    fig, ax = plt.subplots(figsize=(6, 5), dpi=300)
+    im = ax.imshow(np.array(binary_cov["cov04_mi_matrix"]), vmin=0.0, cmap="viridis")
+    ax.set_xticks(range(8)); ax.set_xticklabels(b8_names, rotation=45, fontsize=8)
+    ax.set_yticks(range(8)); ax.set_yticklabels(b8_names, fontsize=8)
+    ax.set_title("WP1 (COV-04): Discrete Binary Mutual Information (nats)")
+    fig.colorbar(im, ax=ax, fraction=0.046)
+    fig.tight_layout()
+    fig.savefig(plots_dir / "mutual_information_heatmap.png", dpi=300)
+    plt.close(fig)
 
+    # 3. covariance_eigen_spectrum.png
+    fig, ax = plt.subplots(figsize=(7.5, 4.8), dpi=300)
     eigs_s = np.maximum(np.array(obs82_cov["cov07_eigenvalues"]), 1e-12)
     eigs_lw = np.maximum(np.array(obs82_cov["cov07_lw_eigenvalues"]), 1e-12)
-    axes[2].semilogy(range(1, len(eigs_s) + 1), eigs_s, label="Sample Cov")
-    axes[2].semilogy(range(1, len(eigs_lw) + 1), eigs_lw, "--", label=f"Ledoit-Wolf (rho={obs82_cov['cov10_ledoit_wolf_shrinkage']:.3f})")
-    axes[2].set_title("WP1 (COV-07/10): Obs-82 Eigenspectrum")
-    axes[2].set_xlabel("Component Index"); axes[2].set_ylabel("Eigenvalue (log)")
-    axes[2].legend(frameon=False, fontsize=8); axes[2].grid(alpha=0.3)
+    ax.semilogy(range(1, len(eigs_s) + 1), eigs_s, "-o", markersize=2.5, label="Sample Covariance")
+    ax.semilogy(range(1, len(eigs_lw) + 1), eigs_lw, "--s", markersize=2.5, label=f"Ledoit-Wolf (rho={obs82_cov['cov10_ledoit_wolf_shrinkage']:.3f})")
+    ax.set_title("WP1 (COV-07/10): Obs-82 Eigenspectrum & Shrinkage")
+    ax.set_xlabel("Eigenmode Index"); ax.set_ylabel("Eigenvalue (log10)")
+    ax.legend(frameon=False); ax.grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(plots_dir / "fig_wp1_feature_corr_and_mi.png", dpi=300)
+    fig.savefig(plots_dir / "covariance_eigen_spectrum.png", dpi=300)
     plt.close(fig)
 
-    # Plot 2: X/Z within & cross-basis comparison across scenarios + Temporal trajectory
+    # 4. temporal_acf_pacf.png
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.5), dpi=300)
+    for s, col in zip(SCENARIOS, ("#4c566a", "#2a9d8f", "#e76f51", "#2e86ab")):
+        lags_s = temporal_by_scenario[s]["lags"]
+        axes[0].plot(lags_s, temporal_by_scenario[s]["tmp01_acf"], "-o", markersize=4, label=s, color=col)
+        axes[1].plot(lags_s, temporal_by_scenario[s]["tmp02_pacf"], "-s", markersize=4, label=s, color=col)
+    axes[0].set_title("WP1 (TMP-01): Epoch Syndrome Density ACF"); axes[0].set_xlabel("Lag (epochs)"); axes[0].set_ylabel("ACF"); axes[0].legend(frameon=False); axes[0].grid(alpha=0.3)
+    axes[1].set_title("WP1 (TMP-02): Partial Autocorrelation (PACF)"); axes[1].set_xlabel("Lag (epochs)"); axes[1].set_ylabel("PACF"); axes[1].legend(frameon=False); axes[1].grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(plots_dir / "temporal_acf_pacf.png", dpi=300)
+    plt.close(fig)
+
+    # 5. xz_cross_correlation.png
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.5), dpi=300)
     x_pos = np.arange(len(SCENARIOS))
-    wx = [xz_by_scenario[s]["within_x_phi_max_offdiag"] for s in SCENARIOS]
-    wz = [xz_by_scenario[s]["within_z_phi_max_offdiag"] for s in SCENARIOS]
-    cxz = [xz_by_scenario[s]["cross_xz_phi_max_abs"] for s in SCENARIOS]
-    axes[0].bar(x_pos - 0.25, wx, width=0.25, label="Within-X max|phi|", color="#264653")
-    axes[0].bar(x_pos, wz, width=0.25, label="Within-Z max|phi|", color="#2a9d8f")
-    axes[0].bar(x_pos + 0.25, cxz, width=0.25, label="Cross-X/Z max|phi|", color="#e76f51")
+    axes[0].bar(x_pos - 0.25, [xz_by_scenario[s]["within_x_phi_max_offdiag"] for s in SCENARIOS], width=0.25, label="Within-X max|phi|", color="#264653")
+    axes[0].bar(x_pos, [xz_by_scenario[s]["within_z_phi_max_offdiag"] for s in SCENARIOS], width=0.25, label="Within-Z max|phi|", color="#2a9d8f")
+    axes[0].bar(x_pos + 0.25, [xz_by_scenario[s]["cross_xz_phi_max_abs"] for s in SCENARIOS], width=0.25, label="Cross-X/Z max|phi|", color="#e76f51")
     axes[0].set_xticks(x_pos); axes[0].set_xticklabels([s.title() for s in SCENARIOS])
-    axes[0].set_ylabel("Max Absolute Phi Correlation")
-    axes[0].set_title("WP1 (1.3): X/Z Basis Dependency by Noise Scenario")
+    axes[0].set_ylabel("Max |phi|"); axes[0].set_title("WP1 (1.3): X/Z Dependency by Scenario")
     axes[0].legend(frameon=False, fontsize=8); axes[0].grid(axis="y", alpha=0.3)
-
     for s, col in zip(SCENARIOS, ("#4c566a", "#2a9d8f", "#e76f51", "#2e86ab")):
-        curve = temporal_by_scenario[s]["epoch_mean_syndrome_density_x"]
-        axes[1].plot(range(len(curve)), curve, "-o", markersize=3, label=f"{s} (ACF1={temporal_by_scenario[s]['per_trajectory_lag1_acf_mean']:.2f})", color=col)
-    axes[1].set_title("WP1 (TMP-01/05/06): Time-Resolved Syndrome Density")
-    axes[1].set_xlabel("Epoch Index (256 rounds/epoch)"); axes[1].set_ylabel("Mean X-Syndrome Density")
-    axes[1].legend(frameon=False, fontsize=8); axes[1].grid(alpha=0.3)
+        axes[1].plot(temporal_by_scenario[s]["lags"], temporal_by_scenario[s]["tmp03_ccf_xy"], "-o", markersize=4, label=s, color=col)
+    axes[1].set_title("WP1 (TMP-03): X/Z Lagged Cross-Correlation (CCF)")
+    axes[1].set_xlabel("Lag (epochs)"); axes[1].set_ylabel("CCF"); axes[1].legend(frameon=False); axes[1].grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(plots_dir / "fig_wp1_xz_and_temporal_dynamics.png", dpi=300)
+    fig.savefig(plots_dir / "xz_cross_correlation.png", dpi=300)
     plt.close(fig)
 
-    # Plot 3: 21-D Parameter Estimation Correlation & Jacobian/FIM Spectrum
-    fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.6), dpi=300)
-    im = axes[0].imshow(corr_hat, vmin=-1.0, vmax=1.0, cmap="RdBu_r")
-    axes[0].set_title("WP1 (1.5): 21-D Parameter Estimator Corr(theta_hat)")
-    axes[0].set_xlabel("Parameter Index (0..20)"); axes[0].set_ylabel("Parameter Index (0..20)")
-    fig.colorbar(im, ax=axes[0], fraction=0.046)
-
-    axes[1].semilogy(range(1, len(svd_jac) + 1), np.maximum(svd_jac, 1e-12), "-o", markersize=4, label="Jacobian Singular Values")
-    axes[1].semilogy(range(1, len(fim_eig) + 1), np.maximum(fim_eig, 1e-12), "-s", markersize=4, label="FIM Eigenvalues")
-    axes[1].set_title("WP1 (1.5): 16x21 Jacobian SVD & Fisher Info Spectrum")
-    axes[1].set_xlabel("Mode Index"); axes[1].set_ylabel("Magnitude (log)")
-    axes[1].legend(frameon=False, fontsize=8); axes[1].grid(alpha=0.3)
+    # 6. parameter_posterior_correlations.png
+    fig, ax = plt.subplots(figsize=(6.5, 5.5), dpi=300)
+    im = ax.imshow(corr_hat, vmin=-1.0, vmax=1.0, cmap="RdBu_r")
+    ax.set_title("WP1 (1.5): 21-D Parameter Estimator Corr(theta_hat)")
+    ax.set_xlabel("Parameter Index (0..20)"); ax.set_ylabel("Parameter Index (0..20)")
+    fig.colorbar(im, ax=ax, fraction=0.046)
     fig.tight_layout()
-    fig.savefig(plots_dir / "fig_wp1_param_cov_and_fim.png", dpi=300)
+    fig.savefig(plots_dir / "parameter_posterior_correlations.png", dpi=300)
     plt.close(fig)
 
-    log_lines.append("[WP1] Completed all covariance tables, X/Z tests, temporal diagnostics, and plots.")
+    # 7. fim_spectrum_and_vif.png
+    fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.5), dpi=300)
+    axes[0].semilogy(range(1, len(svd_jac) + 1), np.maximum(svd_jac, 1e-12), "-o", markersize=4, label="Jacobian Singular Values")
+    axes[0].semilogy(range(1, len(fim_eig) + 1), np.maximum(fim_eig, 1e-12), "-s", markersize=4, label="FIM Eigenvalues")
+    axes[0].set_title("WP1 (1.5): 16x21 Jacobian SVD & FIM Spectrum")
+    axes[0].set_xlabel("Mode Index"); axes[0].set_ylabel("Magnitude (log10)"); axes[0].legend(frameon=False); axes[0].grid(alpha=0.3)
+    axes[1].bar(range(8), binary_cov["cov09_vif"], color="#2a9d8f")
+    axes[1].set_xticks(range(8)); axes[1].set_xticklabels(b8_names, rotation=35, fontsize=8)
+    axes[1].set_ylabel("VIF"); axes[1].set_title("WP1 (COV-09): Binary Syndrome VIF"); axes[1].grid(axis="y", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(plots_dir / "fim_spectrum_and_vif.png", dpi=300)
+    plt.close(fig)
+
+    # Write WP1_REPORT.md
+    wp1_md = [
+        "# WP1 Report: Dataset Structural Profile & Statistical Covariance",
+        "",
+        f"- **Dataset Version:** `{sha_manifest.get('dataset_version')}` | **Git Commit:** `{sha_manifest.get('git_commit')}`",
+        f"- **Total Shot Records:** `{n_shots}` across `{len(traj_rows)}` trajectories (`{len(epochs_in)}` epochs)",
+        f"- **Obs-82 Conditioning:** Sample `cond = {obs82_cov['cov08_condition_number_sample']:.2e}`, Ledoit-Wolf shrinkage `rho = {obs82_cov['cov10_ledoit_wolf_shrinkage']:.4f}` reduces `cond` to `{obs82_cov['cov08_condition_number_lw']:.2f}` [R1].",
+        f"- **Parameter Rank & RMSE:** Jacobian rank `= {param_cov_summary['jacobian_rank_gt_1e8']}/21`, mean estimator RMSE `= {float(np.mean(traj_rmse)):.5f}`.",
+        "- **Causal Caveat:** Nonzero cross-basis `X/Z` phi/MI reflects shared temporal/readout gating and does not prove physical `X/Z` qubit crosstalk.",
+        "",
+        "## Generated Artifacts",
+        "- Matrices: `results/pearson_corr_matrix.csv`, `spearman_corr_matrix.csv`, `kendall_corr_matrix.csv`, `mutual_information_matrix.csv`, `covariance_matrix.csv`, `partial_corr_matrix.csv`, `ledoit_wolf_cov.csv`, `eigen_spectrum.csv`, `vif_summary.csv`",
+        "- Temporal & Parameters: `results/temporal_acf_pacf.csv`, `temporal_ccf_xz.csv`, `parameter_diagnostics.csv`, `fisher_information_summary.json`",
+        "- Plots: 7 high-resolution (`300 DPI`) PNG figures in `plots/`",
+    ]
+    (out_dir / "WP1_REPORT.md").write_text("\n".join(wp1_md) + "\n", encoding="utf-8")
+
+    log_lines.append("[WP1] Completed all covariance tables, X/Z tests, temporal diagnostics, WP1_REPORT.md, and 7 plots.")
     (logs_dir / "wp1_covariance.log").write_text("\n".join(log_lines) + "\n", encoding="utf-8")
     return wp1_summary

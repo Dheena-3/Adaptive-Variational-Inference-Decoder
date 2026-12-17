@@ -1,0 +1,33 @@
+scenarios:
+  stationary:
+    count: 24
+    seed_start: 10000
+    generator_families: [stationary]
+    correlation_strength_base: 0.004
+    readout_flip_prob: 0.002
+    dropout_probs: [0.005, 0.015]
+  correlated:
+    count: 24
+    seed_start: 10100
+    train_val_generator_family: hot_pair
+    test_generator_family: heldout_pair_12_67
+    correlation_strength_base: 0.080
+    correlation_strength_step: 0.004
+    readout_flip_prob: 0.002
+    dropout_probs: [0.005, 0.015]
+  burst:
+    count: 24
+    seed_start: 10200
+    generator_families: [abrupt_switch]
+    correlation_strength_base: 0.085
+    correlation_strength_step: 0.004
+    readout_flip_prob: 0.002
+    dropout_probs: [0.005, 0.015]
+  drifting:
+    count: 24
+    seed_start: 10300
+    generator_families: [gradual_drift, periodic_drift]
+    correlation_strength_base: 0.080
+    correlation_strength_step: 0.004
+    readout_flip_prob: 0.002
+    dropout_probs: [0.005, 0.015]

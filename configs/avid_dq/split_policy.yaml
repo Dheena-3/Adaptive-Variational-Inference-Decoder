@@ -1,0 +1,16 @@
+partition_unit: trajectory_id
+enforce_zero_shot_split_leakage: true
+enforce_zero_seed_overlap: true
+per_scenario_counts:
+  train: 12
+  val: 4
+  test: 8
+totals:
+  train: 48
+  val: 16
+  test: 32
+intentional_holdouts:
+  - scenario: correlated
+    split: test
+    generator_family: heldout_pair_12_67
+    classification: intentional_heldout_generalization

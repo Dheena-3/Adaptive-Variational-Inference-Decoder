@@ -1,0 +1,42 @@
+shot_inference_fields:
+  - record_id
+  - trajectory_id
+  - round_idx
+  - epoch_id
+  - code_distance
+  - noise_scenario
+  - generator_family
+  - partition
+  - seed
+  - s_x
+  - s_z
+  - s_x_prev
+  - s_z_prev
+  - valid_x
+  - valid_z
+  - calibration_flag
+shot_truth_fields:
+  - record_id
+  - trajectory_id
+  - round_idx
+  - code_distance
+  - noise_scenario
+  - generator_family
+  - partition
+  - seed
+  - err_z_mask
+  - err_x_mask
+  - readout_flip_x
+  - readout_flip_z
+  - physical_weight_z
+  - physical_weight_x
+  - logical_z
+  - logical_x
+  - joint_logical_class
+  - ref_corr_z
+  - ref_corr_x
+  - is_ambiguous_syndrome_z
+  - bayes_opt_l_z
+  - bayes_posterior_p1_z
+epoch_obs_dim: 82
+noise_param_dim: 21

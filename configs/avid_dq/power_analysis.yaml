@@ -1,0 +1,6 @@
+alpha: 0.05
+target_powers: [0.80, 0.90]
+independent_trajectories_total: 96
+independent_trajectories_per_scenario: 24
+sesoi_abs_ler: 0.008
+family_size_holm: 4

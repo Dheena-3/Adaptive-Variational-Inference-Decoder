@@ -1,0 +1,60 @@
+name: AVID-DQ Pipeline & Statistical Tests
+
+on:
+  push:
+    branches:
+      - AVID_EPJ_Patches
+  pull_request:
+    branches:
+      - AVID_EPJ_Patches
+
+jobs:
+  avid-dq-suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install numpy scipy pyyaml pytest matplotlib scikit-learn
+
+      - name: Verify AVID-DQ config syntax and repo hygiene
+        run: |
+          python3 tools/validate_repository.py
+          python3 -m compileall -q scripts/avid_dq scripts/run_avid_dq_pipeline.py
+
+      - name: Run all 43 AVID-DQ unit, WP1-WP3 statistical & integration tests (zero skips)
+        env:
+          OMP_NUM_THREADS: "1"
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          mkdir -p /tmp/avid_dq_junit
+          python3 -m pytest -v \
+            --junitxml=/tmp/avid_dq_junit/avid_dq.xml \
+            dataset/main/tests \
+            dataset/wp1_covariance/tests \
+            dataset/wp2_benchmarking/tests \
+            dataset/wp3_complexity/tests \
+            tests/avid_dq
+
+      - name: Enforce zero skipped or failed tests in JUnit XML
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("/tmp/avid_dq_junit/avid_dq.xml").getroot()
+          suites = [root] if root.tag == "testsuite" else list(root.findall("testsuite"))
+          tests = sum(int(s.attrib.get("tests", 0)) for s in suites)
+          skipped = sum(int(s.attrib.get("skipped", 0)) for s in suites)
+          failures = sum(int(s.attrib.get("failures", 0)) for s in suites)
+          errors = sum(int(s.attrib.get("errors", 0)) for s in suites)
+          print(f"AVID-DQ JUnit: tests={tests} skipped={skipped} failures={failures} errors={errors}")
+          assert tests > 0 and skipped == 0 and failures == 0 and errors == 0
+          PY

@@ -1,0 +1,10 @@
+independent_unit: trajectory_id
+bootstrap_resamples: 2000
+bootstrap_seed: 2026
+permutation_resamples: 399
+multiple_testing_correction: holm_bonferroni
+alpha: 0.05
+ess_policy: "Report Kish clustering ESS [R25] and Geyer autocorrelation ESS [R26] separately; never equate."
+cv_policy: "Report Grouped Trajectory CV, Nested CV [R20,R21], and Leave-One-Scenario-Out CV [R22] separately."
+identifiability_policy: "Combine Rothenberg FIM [R15] with Raue profile likelihood [R16]."
+predetermined_models_allowed: false

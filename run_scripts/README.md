@@ -16,4 +16,4 @@
 `bash run_scripts/run_sachin_roadmap_recheck.sh` -> Runs Sachin V2 `R1/R2/R3/R7` bit-identical head-recheck comparison (`compare_head.py`) and renders its plot in `V2-logs/plots/`.
 `bash run_scripts/collect_v2_logs_and_plots.sh` -> Collects all main Dec 6 V2 and Sachin V2 logs and 300-DPI plots into `V2-logs/`.
 `bash run_scripts/run_g5_dual_repro.sh` -> Runs G5 sealed-seed dual clean-clone (`T1..T5`) matrix evaluation and verifies byte-identical `results.jsonl` SHA-256 hashes.
-`bash run_scripts/run_avid_dq.sh` -> Collects the 48-trajectory AVID-DQ dataset, runs WP1-WP3 statistical analysis, and executes all nested `dataset/**/tests/`.
+`bash run_scripts/run_avid_dq.sh` -> Runs the 31m pure Layer-1 96-trajectory AVID-DQ pipeline, WP1-WP3 suite, and all 43 pytest suites on GCS.

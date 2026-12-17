@@ -1,0 +1,8 @@
+execution_mode: gcs_only
+forbid_local_full_runs: true
+require_clean_git: true
+collection_duration_seconds: 1860
+python_packages: [numpy, scipy, pyyaml, pytest, matplotlib, scikit-learn]
+zero_skip_junit_enforced: true
+ssh_keepalive_window_seconds: 840
+remote_workdir: "$HOME/avid_dq_gcs"

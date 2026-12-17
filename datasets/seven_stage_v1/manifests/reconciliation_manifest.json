@@ -1,0 +1,7 @@
+{
+  "dataset_id": "seven_stage_v1",
+  "status": "legacy_frozen_reference_only",
+  "trajectories_count": 13,
+  "independent_from": "avid_dq_v1",
+  "reconciliation_policy": "seven_stage_v1 (13 trajectories across 7-stage legacy stimulus) and avid_dq_v1 (96 trajectories for AVID-DQ Layer-1 qualification) are separate dataset paths and are never pooled."
+}

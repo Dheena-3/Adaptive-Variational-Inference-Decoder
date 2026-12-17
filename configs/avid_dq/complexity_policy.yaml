@@ -1,0 +1,9 @@
+variance_analyses: [VAR-01, VAR-02, VAR-03, VAR-04, VAR-05, VAR-06, VAR-07, VAR-08]
+parameter_identifiability_tests: [PAR-01, PAR-02, PAR-03, PAR-04, PAR-05, PAR-06, PAR-07, PAR-08, PAR-09, PAR-10]
+dof_metrics: [DOF-01, DOF-02, DOF-03, DOF-04]
+profile_likelihood_scan_indices: [0, 3, 4, 6, 9, 12]
+profile_likelihood_grid: [0.002, 0.01, 0.025, 0.045, 0.075, 0.11, 0.15]
+ridge_lambdas: [0.1, 1.0, 10.0, 100.0]
+learning_curve_budgets: [8, 16, 24, 32, 48]
+svd_rank_tol: 1.0e-8
+prior_lambda_map: 0.05

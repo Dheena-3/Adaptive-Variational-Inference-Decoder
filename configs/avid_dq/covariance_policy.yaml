@@ -1,0 +1,7 @@
+binary_syndrome_features: [sX_0, sX_1, sX_2, sX_3, sZ_0, sZ_1, sZ_2, sZ_3]
+tests: [COV-01, COV-02, COV-03, COV-04, COV-05, COV-06, COV-07, COV-08, COV-09, COV-10]
+temporal_tests: [TMP-01, TMP-02, TMP-03, TMP-04, TMP-05, TMP-06, TMP-07]
+temporal_max_lag: 6
+ledoit_wolf_verify_against_sklearn_when_available: true
+xz_causal_caveat_required: true
+separate_true_and_estimated_theta: true
