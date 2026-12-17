@@ -363,9 +363,9 @@ def collect_main_dataset(
             tempfile.TemporaryDirectory(prefix="avid_dq_stream_") as tmp_dir_str,
         ):
             tmp_dir = Path(tmp_dir_str)
-            w_in = csv.DictWriter(f_in, fieldnames=input_fields)
-            w_tr = csv.DictWriter(f_tr, fieldnames=truth_fields)
-            w_tj = csv.DictWriter(f_tj, fieldnames=traj_fields)
+            w_in = csv.DictWriter(f_in, fieldnames=input_fields, lineterminator="\n")
+            w_tr = csv.DictWriter(f_tr, fieldnames=truth_fields, lineterminator="\n")
+            w_tj = csv.DictWriter(f_tj, fieldnames=traj_fields, lineterminator="\n")
             w_in.writeheader()
             w_tr.writeheader()
             w_tj.writeheader()

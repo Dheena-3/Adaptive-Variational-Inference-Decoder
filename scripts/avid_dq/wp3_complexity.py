@@ -342,7 +342,7 @@ def run_wp3(main_dir: Path, wp1_summary: Dict[str, Any], wp2_summary: Dict[str, 
         })
 
     with open(results_dir / "variance_decomposition.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(var_csv_rows[0].keys()))
+        w = csv.DictWriter(fh, fieldnames=list(var_csv_rows[0].keys()), lineterminator="\n")
         w.writeheader(); w.writerows(var_csv_rows)
 
     scen_means = [float(np.mean(y_ler[scen_ep == sc])) for sc in SCENARIOS]
@@ -393,13 +393,13 @@ def run_wp3(main_dir: Path, wp1_summary: Dict[str, Any], wp2_summary: Dict[str, 
     rmse_21 = wp1_summary["parameter_covariance"]["mean_rmse_21"]
 
     with open(results_dir / "parameter_sensitivity_fim.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["mode_idx", "param_name", "jac_l2_norm", "svd_16state", "svd_32state", "fim_eig_unreg"])
         for k in range(21):
             w.writerow([k, dp_model.events[k].name, sens_l2[k], round(float(s_jac[k]), 8) if k < len(s_jac) else 0.0, round(float(s_jac_32[k]), 8), round(float(fim_eig[k]), 8)])
 
     with open(results_dir / "identifiability_diagnostics.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["param_idx", "param_name", "jac_l2_sensitivity", "estimator_rmse", "fim_eigenvalue", "profile_classification"])
         for k in range(21):
             nm = dp_model.events[k].name
@@ -407,7 +407,7 @@ def run_wp3(main_dir: Path, wp1_summary: Dict[str, Any], wp2_summary: Dict[str, 
             w.writerow([k, nm, sens_l2[k], rmse_21[k], round(float(fim_eig[k]), 8), p_cls])
 
     with open(results_dir / "profile_likelihood_scans.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["param_idx", "param_name", "grid_val", "delta_chi2", "threshold_95", "classification"])
         for nm, rec in profile_res.items():
             for gv, dc in zip(rec["grid"], rec["delta_chi2"]):
@@ -449,7 +449,7 @@ def run_wp3(main_dir: Path, wp1_summary: Dict[str, Any], wp2_summary: Dict[str, 
     b8_pr_rank = float((np.sum(B8_eigs) ** 2) / np.sum(B8_eigs ** 2))
 
     with open(results_dir / "effective_dof_summary.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["metric", "value"])
         w.writerow(["obs82_algebraic_rank", r_alg])
         w.writerow(["obs82_roy_vetterli_entropy_rank", round(r_entropy, 4)])
@@ -474,7 +474,7 @@ def run_wp3(main_dir: Path, wp1_summary: Dict[str, Any], wp2_summary: Dict[str, 
 
     cv_results = run_cv_protocols_separate(obs_mat, y_ler, traj_ids_ep, scen_ep)
     with open(results_dir / "regime_drift_and_cv.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["protocol", "scope", "rmse"])
         for k_lam, val in cv_results["grouped_4fold_trajectory_cv_rmse_by_lambda"].items():
             w.writerow(["grouped_trajectory_cv", k_lam, round(val, 6)])
@@ -485,7 +485,7 @@ def run_wp3(main_dir: Path, wp1_summary: Dict[str, Any], wp2_summary: Dict[str, 
     best_lam = float(np.median(cv_results["nested_cv_selected_lambdas"]))
     learning_curve_rows = compute_learning_curve(obs_mat, y_ler, traj_ids_ep, part_ep, lam=best_lam)
     with open(results_dir / "learning_curve.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(learning_curve_rows[0].keys()))
+        w = csv.DictWriter(fh, fieldnames=list(learning_curve_rows[0].keys()), lineterminator="\n")
         w.writeheader(); w.writerows(learning_curve_rows)
 
     sc_sds = [wp2_summary["scenario_benchmark"][s]["empirical_static_ler_between_traj_sd"] for s in SCENARIOS]
@@ -577,7 +577,7 @@ def run_wp3(main_dir: Path, wp1_summary: Dict[str, Any], wp2_summary: Dict[str, 
     ]
 
     with open(results_dir / "evidence_matrix.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=["constraint_dimension", "measured_evidence", "statistical_implication"])
+        w = csv.DictWriter(fh, fieldnames=["constraint_dimension", "measured_evidence", "statistical_implication"], lineterminator="\n")
         w.writeheader(); w.writerows(evidence_matrix)
 
     wp3_summary = {

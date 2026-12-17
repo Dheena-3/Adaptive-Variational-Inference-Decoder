@@ -202,7 +202,7 @@ def compute_covariance_battery(X: np.ndarray, names: Sequence[str], is_binary: b
 
 def _write_matrix_csv(path: Path, mat: np.ndarray, names: Sequence[str]) -> None:
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["feature"] + list(names))
         for nm, row in zip(names, mat):
             w.writerow([nm] + [round(float(v), 8) for v in row])
@@ -380,14 +380,14 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
     _write_matrix_csv(results_dir / "ledoit_wolf_cov.csv", np.array(obs82_cov["cov10_lw_cov_matrix"]), obs_names)
 
     with open(results_dir / "eigen_spectrum.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["component_idx", "obs82_sample_eig", "obs82_lw_eig", "binary8_sample_eig"])
         b8_eigs = binary_cov["cov07_eigenvalues"]
         for k, (es, elw) in enumerate(zip(obs82_cov["cov07_eigenvalues"], obs82_cov["cov07_lw_eigenvalues"])):
             w.writerow([k, round(es, 10), round(elw, 10), round(b8_eigs[k], 10) if k < len(b8_eigs) else ""])
 
     with open(results_dir / "vif_summary.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["feature_space", "feature_idx", "feature_name", "vif"])
         for i, (nm, v) in enumerate(zip(b8_names, binary_cov["cov09_vif"])):
             w.writerow(["binary_8", i, nm, round(float(v), 6)])
@@ -487,12 +487,12 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
             burst_drift_time_profile[sc] = prof
 
     with open(results_dir / "temporal_acf_pacf.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["scenario", "lag", "acf", "pacf", "lagged_mi_nats", "ljung_box_q", "ljung_box_p", "kpss_stat", "kpss_stationary_05"])
         w.writerows(acf_rows)
 
     with open(results_dir / "temporal_ccf_xz.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["scenario", "lag", "ccf_x_to_z"])
         w.writerows(ccf_rows)
 
@@ -549,7 +549,7 @@ def run_wp1(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
     })
 
     with open(results_dir / "parameter_diagnostics.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["param_idx", "param_name", "mean_bias", "mean_rmse", "ci95_lo", "ci95_hi", "fim_eigenvalue"])
         for k in range(21):
             w.writerow([

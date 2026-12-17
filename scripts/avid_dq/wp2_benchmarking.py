@@ -443,25 +443,25 @@ def run_wp2(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
     # Write CSV tables for LAB, transitions, Bayes floor, coverage, posterior curve
     with open(results_dir / "label_ambiguity_summary.csv", "w", newline="", encoding="utf-8") as fh:
         cols = ["scenario", "trajectories", "shots", "syndrome_entropy_bits", "lab01_logical_z_p1", "lab02_imbalance_ratio_p0_over_p1", "lab03_logical_entropy_bits", "lab04_conditional_entropy_emp_bits", "lab04_conditional_entropy_oracle_bits", "lab05_oracle_decision_agreement", "lab07_ambiguous_syndrome_fraction", "lab08_bayes_floor_ler", "empirical_static_ler_mean"]
-        w = csv.DictWriter(fh, fieldnames=cols)
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
         w.writeheader()
         for sc in SCENARIOS:
             w.writerow({"scenario": sc, **{k: scenario_benchmark[sc][k] for k in cols[1:]}})
 
     with open(results_dir / "regime_transition_metrics.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(transition_rows[0].keys()))
+        w = csv.DictWriter(fh, fieldnames=list(transition_rows[0].keys()), lineterminator="\n")
         w.writeheader(); w.writerows(transition_rows)
 
     with open(results_dir / "posterior_ambiguity_curve.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(post_curve_rows[0].keys()))
+        w = csv.DictWriter(fh, fieldnames=list(post_curve_rows[0].keys()), lineterminator="\n")
         w.writeheader(); w.writerows(post_curve_rows)
 
     with open(results_dir / "bayes_error_floor.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(bayes_floor_rows[0].keys()))
+        w = csv.DictWriter(fh, fieldnames=list(bayes_floor_rows[0].keys()), lineterminator="\n")
         w.writeheader(); w.writerows(bayes_floor_rows)
 
     with open(results_dir / "coverage_and_calibration.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(coverage_rows[0].keys()))
+        w = csv.DictWriter(fh, fieldnames=list(coverage_rows[0].keys()), lineterminator="\n")
         w.writeheader(); w.writerows(coverage_rows)
 
     # 2.3 Distributional Similarity DB-01..DB-08 across train vs val and train vs test per scenario
@@ -527,7 +527,7 @@ def run_wp2(main_dir: Path, out_dir: Path) -> Dict[str, Any]:
         row["db07_mmd_holm_p"] = round(float(hp), 6)
 
     with open(results_dir / "distributional_similarity.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(dist_sim_rows[0].keys()))
+        w = csv.DictWriter(fh, fieldnames=list(dist_sim_rows[0].keys()), lineterminator="\n")
         w.writeheader(); w.writerows(dist_sim_rows)
 
     # Power & ESS summary (strict Kish vs Geyer distinction)
