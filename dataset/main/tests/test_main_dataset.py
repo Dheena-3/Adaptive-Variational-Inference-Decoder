@@ -49,7 +49,7 @@ def test_main_dataset_raw_shards_and_reconciliation() -> None:
     rec = json.loads((REPO_ROOT / "datasets" / "seven_stage_v1" / "manifests" / "reconciliation_manifest.json").read_text(encoding="utf-8"))
     assert rec["trajectories_count"] == 13
     assert rec["independent_from"] == "avid_dq_v1"
-    assert "never be pooled" in rec["reconciliation_policy"].lower()
+    assert "never pooled" in rec["reconciliation_policy"].lower()
 
     traj_rows = list(csv.DictReader((ctx["main_dir"] / "avid_dq_trajectories.csv").open(encoding="utf-8")))
     assert len(traj_rows) == ctx["expected_trajectories"]
