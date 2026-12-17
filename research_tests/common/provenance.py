@@ -67,6 +67,20 @@ def collect_git_provenance(
         "research_tests/logs/",
         "V2-logs/",
         "tests/unit/artifacts/",
+        "dataset/main/avid_dq_",
+        "dataset/main/dataset_sha256.json",
+        "dataset/DATASET_MANIFEST.json",
+        "dataset/README.md",
+        "dataset/reports/",
+        "dataset/wp1_covariance/results/",
+        "dataset/wp1_covariance/plots/",
+        "dataset/wp1_covariance/logs/",
+        "dataset/wp2_benchmarking/results/",
+        "dataset/wp2_benchmarking/plots/",
+        "dataset/wp2_benchmarking/logs/",
+        "dataset/wp3_complexity/results/",
+        "dataset/wp3_complexity/plots/",
+        "dataset/wp3_complexity/logs/",
     )
     source_dirty_paths = [p for p in dirty_paths if not p.startswith(generated_prefixes)]
 
