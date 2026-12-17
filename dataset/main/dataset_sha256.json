@@ -3,7 +3,7 @@
   "source_layer": "layer1_canonical_stimulus_only",
   "use_rtl_daemon": false,
   "execution_context": "gcs_cloud_shell",
-  "git_commit": "082cf42eb2cafc660a2248134601e8080e39916f",
+  "git_commit": "861a84881c3115a3256c075b4849d86b733557cf",
   "code_distance": 3,
   "trajectories": 96,
   "rounds_per_trajectory": 4096,
@@ -78,13 +78,13 @@
   "files": {
     "avid_dq_inputs_shots.csv": {
       "path": "dataset/main/avid_dq_inputs_shots.csv",
-      "bytes": 33316230,
-      "sha256": "45fa2fd7b094ec0b410f62b2b2c258125169d1204d47b5d35f061768bdde4074"
+      "bytes": 32923013,
+      "sha256": "6dd0c44a15ab1fe1123dbb179f67ac2b4f6c9121248983d86fd95cb79a5a5ce7"
     },
     "avid_dq_truth_targets.csv": {
       "path": "dataset/main/avid_dq_truth_targets.csv",
-      "bytes": 41575528,
-      "sha256": "d0b62ef870b2e0d0087e9d3e27b64f0c8dcced2278711f1d5c44fb54c6c699c4"
+      "bytes": 41182311,
+      "sha256": "b2716b161d50b363926b483e99a73f7e4d60d7efaaf873d30531947ad7a2173c"
     },
     "avid_dq_epochs_inputs.jsonl": {
       "path": "dataset/main/avid_dq_epochs_inputs.jsonl",
@@ -98,8 +98,8 @@
     },
     "avid_dq_trajectories.csv": {
       "path": "dataset/main/avid_dq_trajectories.csv",
-      "bytes": 31214,
-      "sha256": "4f554fa873999a828f258b65aa23ed8c11a2672a73458e7f3930b1a1379dcb68"
+      "bytes": 31117,
+      "sha256": "4ab9b944b54fd8877adae470e4f98cbc7cfd36d02ffc979a2ea4a58c57450985"
     }
   }
 }

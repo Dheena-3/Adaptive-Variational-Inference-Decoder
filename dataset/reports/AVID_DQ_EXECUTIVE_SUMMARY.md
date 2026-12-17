@@ -1,7 +1,7 @@
 # AVID-DQ Executive Summary
 
 - **Dataset Version:** `avid-dq-v1.0.0` (`layer1_canonical_stimulus_only`)
-- **Source Git SHA:** `082cf42eb2cafc660a2248134601e8080e39916f` | **Execution Environment:** `gcs_cloud_shell`
+- **Source Git SHA:** `861a84881c3115a3256c075b4849d86b733557cf` | **Execution Environment:** `gcs_cloud_shell`
 - **Dataset Size:** `96` independent trajectories x `4096` QEC rounds = `393216` shot records (`1536` epoch windows)
 - **Legacy Reconciliation:** `datasets/avid_dq_v1` (`96` trajectories) is strictly separate from legacy `datasets/seven_stage_v1` (`13` trajectories).
 - **Data Integrity (`DQ-01..10`):** Zero ground-truth leakage=`True`, 100% syndrome ordering=`True`, 100% stabilizer equivalence=`True`, seed reproducibility=`True`, zero partition overlap=`True`.

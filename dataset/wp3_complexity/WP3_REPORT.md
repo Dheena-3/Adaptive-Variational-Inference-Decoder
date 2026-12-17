@@ -1,6 +1,6 @@
 # WP3 Report: Hierarchical Variance, Identifiability, Effective DoF & Evidence Matrix
 
-- **Dataset Version:** `avid-dq-v1.0.0` | **Git Commit:** `082cf42eb2cafc660a2248134601e8080e39916f`
+- **Dataset Version:** `avid-dq-v1.0.0` | **Git Commit:** `861a84881c3115a3256c075b4849d86b733557cf`
 - **Predetermined Models Allowed:** `False`
 - **Variance & ICC ([R19]):** Epoch `ICC(1) = 0.6469`, Shot `ICC(1) = 0.01254`.
 - **Identifiability ([R15], [R16]):** `16-state` rank=`9/21`, `32-state` rank=`13/21`, unregularized FIM `cond=7.37e+16` -> regularized `cond=1474.09`.

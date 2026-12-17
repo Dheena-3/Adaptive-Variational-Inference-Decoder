@@ -1,6 +1,6 @@
 # WP2 Report: Dataset Integrity, Distributional Benchmarking & Logical Ambiguity
 
-- **Dataset Version:** `avid-dq-v1.0.0` | **Git Commit:** `082cf42eb2cafc660a2248134601e8080e39916f`
+- **Dataset Version:** `avid-dq-v1.0.0` | **Git Commit:** `861a84881c3115a3256c075b4849d86b733557cf`
 - **Integrity (`DQ-01..10`):** Zero ground-truth leakage=`True`, 100% syndrome ordering=`True`, 100% stabilizer correction equivalence=`True`, seed reproducibility=`True`, zero train/val/test overlaps=`True`.
 - **Separated ESS ([R25], [R26]):** Shot Kish clustering ESS=`7512.3` (`DEFF=52.34`) vs Geyer autocorrelation ESS=`353506.7`.
 - **Trajectory Power (`N=96`, `24`/scenario [R24]):** Per-scenario MDE (80% power) = `1.0186%`, overall MDE (90% power) = `0.5893%`.

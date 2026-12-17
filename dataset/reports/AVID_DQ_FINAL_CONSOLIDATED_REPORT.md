@@ -1,7 +1,7 @@
 # AVID-DQ Final Consolidated Statistical Qualification Report
 
 - **Dataset Version:** `avid-dq-v1.0.0` (`layer1_canonical_stimulus_only`)
-- **Source Git Commit:** `082cf42eb2cafc660a2248134601e8080e39916f`
+- **Source Git Commit:** `861a84881c3115a3256c075b4849d86b733557cf`
 - **Sample Dimensions:** `96` trajectories (`{'train': 196608, 'val': 65536, 'test': 131072}`) = `393216` shots (`1536` epochs)
 
 ---

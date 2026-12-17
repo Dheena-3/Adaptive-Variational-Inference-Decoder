@@ -1,6 +1,6 @@
 # WP1 Report: Dataset Structural Profile & Statistical Covariance
 
-- **Dataset Version:** `avid-dq-v1.0.0` | **Git Commit:** `082cf42eb2cafc660a2248134601e8080e39916f`
+- **Dataset Version:** `avid-dq-v1.0.0` | **Git Commit:** `861a84881c3115a3256c075b4849d86b733557cf`
 - **Total Shot Records:** `393216` across `96` trajectories (`1536` epochs)
 - **Obs-82 Conditioning:** Sample `cond = 1.15e+15`, Ledoit-Wolf shrinkage `rho = 0.0039` reduces `cond` to `9482.60` [R1].
 - **Parameter Rank & RMSE:** Jacobian rank `= 9/21`, mean estimator RMSE `= 0.00907`.

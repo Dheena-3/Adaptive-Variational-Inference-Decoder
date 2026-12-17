@@ -1,7 +1,7 @@
 # AVID Dataset & AVID-DQ Statistical Qualification Archive
 
 - **Dataset Version:** `avid-dq-v1.0.0` (`layer1_canonical_stimulus_only`)
-- **Source Git Commit:** `082cf42eb2cafc660a2248134601e8080e39916f`
+- **Source Git Commit:** `861a84881c3115a3256c075b4849d86b733557cf`
 - **GCS Reproduction Command:** `bash scripts/run_avid_dq_gcs.sh`
 
 ## Directory Layout
