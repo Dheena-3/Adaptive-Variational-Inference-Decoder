@@ -1261,6 +1261,14 @@ int main(int argc, char *argv[]) {
         lab_elapsed_us = lab_prof.last_elapsed_us;
         lab_used = calibration_labels;
     }
+    std::string lab_counts_json = "null";
+    if (lab_used > 0) {
+        lab_counts_json = "[";
+        for (int g = 0; g < 16; ++g) {
+            lab_counts_json += (g ? ",[" : "[") + std::to_string(lab_sl[g][0]) + "," + std::to_string(lab_sl[g][1]) + "]";
+        }
+        lab_counts_json += "]";
+    }
     const bool use_hybrid_fit = (calibration_labels > 0) &&
                                 (calibration_rule_str == "hybrid_a" || calibration_rule_str == "hybrid_ab");
 
@@ -2121,7 +2129,9 @@ int main(int argc, char *argv[]) {
                 "    \"labels_used\": %d,\n"
                 "    \"label_veto_mask\": %u,\n"
                 "    \"label_elapsed_us\": %.2f,\n"
-                "    \"label_counts_g_n_k\": \"%s\"\n"
+                "    \"label_counts_g_n_k\": \"%s\",\n"
+                "    \"labels\": {\"counts_sl\": %s, \"n_labeled\": %d, \"label_source\": \"%s\", "
+                "\"label_flip_prob\": %.6f, \"label_seed\": %llu, \"logical_convention\": \"parity_q0_q3_q6\"}\n"
                 "  },\n"
                 "  \"commit_audit\": {\n"
                 "    \"commit_request_count\": %u,\n"
@@ -2238,6 +2248,12 @@ int main(int argc, char *argv[]) {
                 lab_veto,
                 lab_elapsed_us,
                 lab_nk.c_str(),
+                lab_counts_json.c_str(),
+                lab_used,
+                lab_used > 0 ? "simulated" : "none",
+                calibration_label_flip,
+                static_cast<unsigned long long>((calibration_seed >= 0) ? static_cast<uint64_t>(calibration_seed)
+                                                                        : (seed + 0x1000000ULL)),
                 commit_request_count,
                 commit_ack_count,
                 active_bank_checksum_boot_before,
