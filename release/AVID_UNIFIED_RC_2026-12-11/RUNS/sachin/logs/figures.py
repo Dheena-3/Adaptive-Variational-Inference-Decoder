@@ -1,13 +1,22 @@
-import json,matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt, numpy as np
+import json,os,sys,matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt, numpy as np
+os.makedirs('/w/out/figures', exist_ok=True)
 S=json.load(open('/w/out/gaps/summary.json'))
 R=json.load(open('/w/logs/rules_raw.json'))
 N={'joint_dp_proj':'Estimator only','avid_r2d2':'Trained policy'}; C={'joint_dp_proj':'#1F5F99','avid_r2d2':'#C2571A'}; M={'joint_dp_proj':'o','avid_r2d2':'s'}
 def lines(exp,sc,keys,xl,title,name):
     fig,ax=plt.subplots(figsize=(7,4.2),dpi=200)
+    incomplete=[]
     for m in N:
         r=[next(x for x in S if x['exp']==exp and x['sc']==sc and x['key']==k and x['mode']==m) for k in keys]
+        for k,x in zip(keys,r):
+            comp=x.get('completed_count'); exp_n=x.get('expected_count')
+            if comp is not None and exp_n is not None and comp < exp_n:
+                incomplete.append(f'{m}@{k}: {comp}/{exp_n}')
         y=[x['change'] for x in r]
         ax.errorbar(range(len(keys)),y,yerr=[[x['change']-x['lo'] for x in r],[x['hi']-x['change'] for x in r]],color=C[m],marker=M[m],capsize=3,label=N[m])
+    if incomplete:
+        print(f'WARNING: incomplete group(s) in {name}: ' + ', '.join(incomplete), file=sys.stderr)
+        title=f'{title} [INCOMPLETE: ' + ', '.join(incomplete) + ']'
     ax.axhline(0,color='#333',lw=1,ls='--'); ax.set_xticks(range(len(keys)),[str(k) for k in keys]); ax.set_xlabel(xl); ax.set_ylabel('Logical errors vs static (%)'); ax.set_title(title); ax.legend(frameon=False)
     fig.tight_layout(); fig.savefig(f'/w/out/figures/{name}.png'); plt.close(fig)
 lines('burst','burst_len',[0,1500,5000],'Commit delay (rounds)','5,000-round burst: delay removes the gain','fig_burst_delay')

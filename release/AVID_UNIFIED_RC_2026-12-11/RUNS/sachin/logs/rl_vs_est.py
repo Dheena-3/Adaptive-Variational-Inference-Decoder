@@ -2,7 +2,7 @@ import json,sys,random,collections
 d=collections.defaultdict(dict)
 for run in ('g5_frozen','g5_fresh'):
     for t in ('t1','t3'):
-        for l in open(f'out/{run}/matrix/{t}/results.jsonl'):
+        for l in open(f'/w/out/{run}/matrix/{t}/results.jsonl'):
             r=json.loads(l)
             d[(run,t,r['scenario'],r['labels'])].setdefault(r['mode'],{})[r['seed']]=(r['avid_failures'],r['static_failures'],r['decoded_rounds'])
 random.seed(1)

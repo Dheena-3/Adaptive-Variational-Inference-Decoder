@@ -55,7 +55,7 @@ Paired by seed, new seeds, T1/T3 data:
 
 The reproduction seeds give the same picture (+83.1% in the last row; the pair scenario shows a small gain of about 2-3%).
 
-**Scheduler: PASS** for the tested range. T2 passes all 14 (window, delay) cells; T5 finds no starved runs and no software/RTL mismatch in 20 paired runs. Delays are counted in rounds and are simulated.
+**Scheduler: PASS** for the tested range. T2 passes all 14 (window, delay) cells; T5 finds no starved runs, reports zero unaccounted changes in the software shadow checksum chain (`I2`: hashes `last_committed_q78_x` / `last_committed_q78_z`, not direct active hardware weight-bank readback), and reports zero paired failure-count differences (`avid_failures`, `static_failures`) between the Verilator RTL and reference backends across 20 paired runs (`I5`: failure-count agreement only, not full RTL equivalence). Delays are counted in rounds and are simulated.
 
 **No data leakage: PASS for the truth sidecar.** The decoder was run twice on identical syndromes, once with the real truth file and once with it shuffled (2 scenarios, 3 modes, with and without labels, one seed). Weight checksums were identical at every epoch; only the failure counts changed.
 Not covered: other leakage paths. `tests/unit/test_leakage_audit.py` audits the Python estimators, not `avid_daemon`.
