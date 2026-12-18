@@ -11,7 +11,8 @@ Invariants (per run, from the per-epoch trace):
   I5 RTL and reference backends give identical avid_failures and static_failures for the same run
   I6 K=3 controllers (static, joint_dp_proj) report bp_core_cycles_mean == 17 (core cycles)"""
 import math
-from common import *
+import numpy as np
+from common import Verdict, make_cli, require_fields
 
 ROUNDS, W = 11144, 256
 

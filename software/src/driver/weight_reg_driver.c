@@ -48,6 +48,31 @@ static inline uint32_t wrd_reg_read(const void *base, uint32_t off) {
     return v;
 }
 
+static inline int16_t wrd_u32_to_q78(uint32_t rdata) {
+    const uint32_t masked = rdata & 0xFFFFU;
+    const uint16_t raw = (uint16_t)masked;
+    int16_t out = 0;
+    memcpy(&out, &raw, sizeof(out));
+    return out;
+}
+
+static void wrd_emulated_commit(wrd_handle_t *h) {
+    for (int i = 0; i < WRD_N_DATA; i++) {
+        h->commit_snap_x[i] = h->shadow_x[i];
+        h->commit_snap_z[i] = h->shadow_z[i];
+    }
+    if (h->bp_busy != 0U) {
+        h->swap_pending = 1U;
+        return;
+    }
+    for (int i = 0; i < WRD_N_DATA; i++) {
+        h->active_x[i] = h->commit_snap_x[i];
+        h->active_z[i] = h->commit_snap_z[i];
+    }
+    h->swap_pending = 0U;
+    h->epoch_count += 1U;
+}
+
 static void wrd_init_defaults(wrd_handle_t *h) {
     for (int i = 0; i < WRD_N_DATA; i++) {
         h->shadow_x[i]      = (int16_t)WRD_DEFAULT_Q78;
@@ -142,20 +167,7 @@ int wrd_mmio_write_checked(wrd_handle_t *h, uint32_t offset, uint32_t data, uint
         if (shadow_locked) return -1;
         if ((data & 0x1U) && (byte_enable & 0x1U)) {
             if (h->is_emulated) {
-                for (int i = 0; i < WRD_N_DATA; i++) {
-                    h->commit_snap_x[i] = h->shadow_x[i];
-                    h->commit_snap_z[i] = h->shadow_z[i];
-                }
-                if (!h->bp_busy) {
-                    for (int i = 0; i < WRD_N_DATA; i++) {
-                        h->active_x[i] = h->commit_snap_x[i];
-                        h->active_z[i] = h->commit_snap_z[i];
-                    }
-                    h->swap_pending = 0;
-                    h->epoch_count += 1U;
-                } else {
-                    h->swap_pending = 1;
-                }
+                wrd_emulated_commit(h);
             } else if (h->mapped_base) {
                 wrd_reg_write(h->mapped_base, offset, 1U);
             }
@@ -274,14 +286,14 @@ int16_t wrd_read_active_x_weight(const wrd_handle_t *h, int qubit_idx) {
     if (!h || qubit_idx < 0 || qubit_idx >= WRD_N_DATA) return 0;
     uint32_t rdata = 0;
     if (wrd_mmio_read_checked(h, WRD_OFF_ACTIVE_X(qubit_idx), &rdata) != 0) return 0;
-    return (int16_t)(rdata & 0xFFFFU);
+    return wrd_u32_to_q78(rdata);
 }
 
 int16_t wrd_read_active_z_weight(const wrd_handle_t *h, int qubit_idx) {
     if (!h || qubit_idx < 0 || qubit_idx >= WRD_N_DATA) return 0;
     uint32_t rdata = 0;
     if (wrd_mmio_read_checked(h, WRD_OFF_ACTIVE_Z(qubit_idx), &rdata) != 0) return 0;
-    return (int16_t)(rdata & 0xFFFFU);
+    return wrd_u32_to_q78(rdata);
 }
 
 int16_t wrd_read_active_weight(const wrd_handle_t *h, int qubit_idx) {

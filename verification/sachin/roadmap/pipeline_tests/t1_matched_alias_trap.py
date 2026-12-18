@@ -4,7 +4,17 @@ adaptive controllers that use the pair rule gain on the pair and lose on the sin
 equals the exact value.  The test PASSES when the pipeline reproduces the independent model's prediction.
 Runs needed: 2 scenarios x modes {static, joint_dp_proj, avid_r2d2} x N seeds, 4096 rounds, window 256, delay 0."""
 import numpy as np
-from common import *
+from common import (
+    GOOD_SCORING,
+    Verdict,
+    by_seed,
+    ci,
+    make_cli,
+    paired_rel_change,
+    require_fields,
+    sel,
+    within_se,
+)
 import exact_model as em
 
 PAIR, SINGLE = "correlated_noise", "alias_single_hot_matched"
