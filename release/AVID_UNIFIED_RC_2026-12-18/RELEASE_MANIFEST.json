@@ -1,0 +1,103 @@
+{
+  "release_tag": "AVID_UNIFIED_RC_2026-12-18",
+  "milestone": "M2: Dec 14-18 Dataset, ML & Handover (RC 2026-12-18)",
+  "branch": "AVID_EPJ_Patches",
+  "frozen_code_commit": "a8320734a57eb6d979ef089e8a1979dca318c69e",
+  "archive_results_commit": "d20b623a12cec6bf343475c8939e5376dba982fd",
+  "r2d2_v2_checkpoint": {
+    "path": "checkpoints/v2/r2d2_v2_trained.bin",
+    "bytes": 310720,
+    "sha256": "4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da"
+  },
+  "experiment_matrix_sha256": "e11fc85c6fd4c753ccf350e1b0aa9b2b1b490f035b15c6fce1ed0dc7095b85a7",
+  "controller_modes": [
+    "static",
+    "joint_dp_proj",
+    "avid_r2d2",
+    "calibrated(veto|hybrid_a|hybrid_ab)"
+  ],
+  "g5_dual_clone_reproduction": {
+    "frozen_commit": "282d616f1a330f72b4e66294ca5551c44e773224",
+    "all_pass_and_byte_identical": true,
+    "tests": [
+      {
+        "test": "T1",
+        "records": 180,
+        "verdict_clone_a": "PASS",
+        "verdict_clone_b": "PASS",
+        "sha256_clone_a": "271e9376ffb9cdbcc9425b8fabc85602725a704db5d16ae39f017e662b5af146",
+        "sha256_clone_b": "271e9376ffb9cdbcc9425b8fabc85602725a704db5d16ae39f017e662b5af146",
+        "byte_identical": true
+      },
+      {
+        "test": "T2",
+        "records": 70,
+        "verdict_clone_a": "PASS",
+        "verdict_clone_b": "PASS",
+        "sha256_clone_a": "4c1b721249bac0a0ac10b526eb94805b72055de968efc538fc5a30bf68095c4d",
+        "sha256_clone_b": "4c1b721249bac0a0ac10b526eb94805b72055de968efc538fc5a30bf68095c4d",
+        "byte_identical": true
+      },
+      {
+        "test": "T3",
+        "records": 400,
+        "verdict_clone_a": "PASS",
+        "verdict_clone_b": "PASS",
+        "sha256_clone_a": "c874233972adb1331a5f97ec152cc48bf1c0b0225d253571826071080a4e331d",
+        "sha256_clone_b": "c874233972adb1331a5f97ec152cc48bf1c0b0225d253571826071080a4e331d",
+        "byte_identical": true
+      },
+      {
+        "test": "T4",
+        "records": 180,
+        "verdict_clone_a": "PASS",
+        "verdict_clone_b": "PASS",
+        "sha256_clone_a": "425d8e62021fed9ff7bdb76a1baa64ab644e727840d3b6011a8b065ff6df9798",
+        "sha256_clone_b": "425d8e62021fed9ff7bdb76a1baa64ab644e727840d3b6011a8b065ff6df9798",
+        "byte_identical": true
+      },
+      {
+        "test": "T5",
+        "records": 40,
+        "verdict_clone_a": "PASS",
+        "verdict_clone_b": "PASS",
+        "sha256_clone_a": "0b288f2fa8ba9a59f35dec47a7be026a1ca5c77fdd4ed1d64d2f403211f4828c",
+        "sha256_clone_b": "0b288f2fa8ba9a59f35dec47a7be026a1ca5c77fdd4ed1d64d2f403211f4828c",
+        "byte_identical": true
+      }
+    ]
+  },
+  "long_horizon_soak_summary": {
+    "duration_seconds": null,
+    "total_rounds": null,
+    "all_segments_reconciled": null
+  },
+  "indexed_result_artifacts": 259,
+  "results_manifest_csv_sha256": "b8cf006d2d8d5a99dd048bfc93392dcac67a381f5cad676f67767ad5a3cd4b0b",
+  "toolchains": {
+    "platform": "Linux-6.18.66+-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "verilator": "not_installed",
+    "cmake": "cmake version 3.28.3",
+    "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+  },
+  "boundary": "Simulation-only (native Verilator RTL + C++ daemon + QEMU ARM/ARM64 guests at d=3; Google Sycamore WP4/WP5 evaluation on public experimental shots; no physical FPGA board claims).",
+  "avid_dq_dataset": {
+    "dataset_version": "avid-dq-v1.0.0",
+    "source_layer": "layer1_canonical_stimulus_only",
+    "source_git_commit": "861a84881c3115a3256c075b4849d86b733557cf",
+    "dataset_artifact_count": 152
+  },
+  "wp4_google_external_validation": {
+    "google_dataset": "Bauxitiego/surface-code-syndromes",
+    "google_experiments_count": 130,
+    "google_test_shots_total": 1300000,
+    "wp4_code_commit": "69b33c4c02355f6ce78695623d58abddfd7df212"
+  },
+  "wp5_six_model_ablation": {
+    "schema_version": "avid-dq-wp5-v1.0.0",
+    "wp5_code_commit": "df1743e29a25af55cbf9ee530fe943521750ab0d",
+    "elapsed_seconds": 488.36,
+    "peak_rss_mb": 3583.91015625
+  }
+}
