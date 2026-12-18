@@ -17,13 +17,17 @@ from training.rewards.noise_aware_reward import compute_noise_aware_reward
 
 
 def torch_h(z: torch.Tensor, eps: float = 1e-3) -> torch.Tensor:
-    return torch.sign(z) * (torch.sqrt(torch.abs(z) + 1.0) - 1.0) + eps * z
+    zd = z.double()
+    out = torch.sign(zd) * (torch.sqrt(torch.abs(zd) + 1.0) - 1.0) + eps * zd
+    return out.to(z.dtype)
 
 
 def torch_h_inv(y: torch.Tensor, eps: float = 1e-3) -> torch.Tensor:
-    abs_y = torch.abs(y)
+    yd = y.double()
+    abs_y = torch.abs(yd)
     inner = (torch.sqrt(1.0 + 4.0 * eps * (abs_y + 1.0 + eps)) - 1.0) / (2.0 * eps)
-    return torch.sign(y) * (inner * inner - 1.0)
+    out = torch.sign(yd) * (inner * inner - 1.0)
+    return out.to(y.dtype)
 
 
 class DuelingDQNNet(nn.Module):
