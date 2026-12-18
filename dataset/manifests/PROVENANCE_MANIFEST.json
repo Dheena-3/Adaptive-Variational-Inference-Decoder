@@ -1,14 +1,14 @@
 {
   "schema_version": "avid-dq-provenance-v1",
-  "timestamp_utc": "2026-12-18T07:40:40Z",
+  "timestamp_utc": "2026-12-18T09:08:59Z",
   "execution_environment": "gcs_cloud_shell",
   "platform": "Linux-6.18.66+-x86_64-with-glibc2.39",
   "git": {
-    "git_commit": "1aba0898a6ab018097ad131f9d97ba675e36d429",
+    "git_commit": "adb8910a9aa4a0ce3af84efd8183a7cf77e922ca",
     "git_branch": "AVID_EPJ_Patches",
-    "working_tree_clean": true,
+    "working_tree_clean": false,
     "raw_working_tree_clean": false,
-    "dirty_diff_sha256": null
+    "dirty_diff_sha256": "e0e5fb43e3316e299b5aef76a250b48343cd1dfc435a43fd486da4d1ece9b253"
   },
   "toolchain": {
     "python_version": "3.12.3",
@@ -25,6 +25,7 @@
     "configs/avid_dq/gcs_execution.yaml": "079355d5185cf615914fd517c23d6a6ffbc853a7e29ff333d01e353ac755c4f5",
     "configs/avid_dq/power_analysis.yaml": "941a4732874adfbe33b4121cd71cb8f5bc61d4633b97a367e793300fa5272c57",
     "configs/avid_dq/scenario_matrix.yaml": "c2ad6748a5954ea03631e4d1dcf635894f13a597092c0243ec32ea00af5487bf",
+    "configs/avid_dq/six_model_ablation_spec.yaml": "f58ef5569d44a110530de8612661360972bac17aad64c20a18642c0bc4a13e5b",
     "configs/avid_dq/split_policy.yaml": "95677241c9846b7658aa871e3a971fed0b630abeb252b932e2fe8cc32a38bae1",
     "configs/avid_dq/statistical_policy.yaml": "d5fdc0f118b6d34ede0284ffb85cb53bb725b0c071a86fa478c016ec4bd97c23"
   },

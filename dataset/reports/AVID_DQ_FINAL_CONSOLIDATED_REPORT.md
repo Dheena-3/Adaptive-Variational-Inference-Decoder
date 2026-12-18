@@ -84,3 +84,34 @@
 
 - **WP4 Report & Feature Mapping:** [WP4_GOOGLE_EXTERNAL_VALIDATION_REPORT.md](../wp4_google_external_validation/reports/WP4_GOOGLE_EXTERNAL_VALIDATION_REPORT.md) | [WP4_FEATURE_MAPPING_AND_EXECUTABILITY.md](../wp4_google_external_validation/reports/WP4_FEATURE_MAPPING_AND_EXECUTABILITY.md)
 - **WP4 Figures:** [T1](../wp4_google_external_validation/plots/fig_wp4_t1_distributions.png) | [T2](../wp4_google_external_validation/plots/fig_wp4_t2_spatial_correlations.png) | [T3](../wp4_google_external_validation/plots/fig_wp4_t3_temporal_dynamics.png) | [T4](../wp4_google_external_validation/plots/fig_wp4_t4_decoding_benchmark.png) | [T5](../wp4_google_external_validation/plots/fig_wp4_t5_cross_condition_transfer.png)
+
+---
+
+## 5. WP5 — Six-Model Ablation (`4 Supervised + 2 RL + Non-Neural Baselines`)
+- **Protocol Separation:** Supervised decoders (`mlp`, `lstm`, `st_transformer`, `gnn`) are trained and evaluated out-of-fold across `2` experiment-disjoint center-grouped Google `d=3` folds (`52,000` stratified shots across all `104` experiments) and `48/16/32` trajectory-disjoint AVID-DQ splits (`131,072` test shots); RL policies (`dqn`, `r2d2`, `r2d2_v2_frozen_82d`) are trained purely on train-calibrated interactive environments and tabulated separately.
+
+### 5.1 Track A (Google `d=3`, `52k` OOF Shots Across 104 Exps) & Track B1 (`AVID-DQ`, `131k` Test Shots)
+| Model | Group | Google `d=3` OOF LER | Google Brier / ECE | AVID-DQ `Z` LER | Params |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| `google_correlated_matching` | Non-Neural Baseline | 26.804% | 0.2680 / 0.2680 | `Track B2` | 0 |
+| `google_pymatching` | Non-Neural Baseline | 28.504% | 0.2850 / 0.2850 | `Track B2` | 0 |
+| `avid_eb_llr_compatible` | Non-Neural Adaptive Baseline | 45.398% | 0.2997 / 0.2089 | `Track B2` | 2,912 |
+| `static_majority_prior` | Non-Neural Static Baseline | 40.538% | 0.2266 / 0.0166 | `Track B2` | 26 |
+| `mlp` | Supervised Neural Decoder | 40.133% | 0.2240 / 0.0149 | 6.966% | 89,089 |
+| `lstm` | Supervised Neural Decoder | 40.152% | 0.2212 / 0.0163 | 6.966% | 25,249 |
+| `st_transformer` | Supervised Neural Decoder | 40.002% | 0.2248 / 0.0072 | 6.966% | 16,298 |
+| `gnn` | Supervised Neural Decoder | 39.894% | 0.2245 / 0.0108 | 6.966% | 9,025 |
+| `dqn` | RL Adaptive Policy (Evaluated Separately) | 45.398% | 0.2997 / 0.2089 | `Track B2` | 21,175 |
+| `r2d2` | RL Adaptive Policy (Evaluated Separately) | 45.398% | 0.2997 / 0.2089 | `Track B2` | 41,207 |
+
+### 5.2 Track B2 — AVID-DQ Closed-Loop Q7.8 Control (`32` Test Trajectories = `131,072` Rounds)
+| Policy | Closed-Loop `Z` LER | Rel. vs Static | `Correlated` | `Burst` | `Drifting` | Wilcoxon `p` vs Static |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `static_prior_k3` | 8.747% | +0.00% | 10.306% | 11.209% | 10.834% | 1.00e+00 |
+| `avid_eb_heuristic` | 8.663% | +0.96% | 10.083% | 10.644% | 10.287% | 4.99e-01 |
+| `dqn_trained` | 8.747% | +0.00% | 10.306% | 11.209% | 10.834% | 1.00e+00 |
+| `r2d2_trained` | 8.747% | +0.00% | 10.306% | 11.209% | 10.834% | 1.00e+00 |
+| `r2d2_v2_frozen_82d` | 8.660% | +0.99% | 10.226% | 11.014% | 10.761% | 1.47e-03 |
+
+- **WP5 Reports:** [WP5_SIX_MODEL_ABLATION_REPORT.md](../wp5_six_model_ablation/reports/WP5_SIX_MODEL_ABLATION_REPORT.md) | [SIX_MODEL_ABLATION_SPECIFICATION.md](../wp5_six_model_ablation/reports/SIX_MODEL_ABLATION_SPECIFICATION.md)
+- **WP5 Figures:** [Track A LER & Calibration](../wp5_six_model_ablation/plots/fig_wp5_track_a_google_ler_and_calibration.png) | [Per-Experiment & Rounds](../wp5_six_model_ablation/plots/fig_wp5_track_a_per_experiment_and_rounds.png) | [Track B AVID-DQ](../wp5_six_model_ablation/plots/fig_wp5_track_b_avid_dq_supervised_and_control.png) | [Pareto](../wp5_six_model_ablation/plots/fig_wp5_pareto_efficiency_latency_params.png)
