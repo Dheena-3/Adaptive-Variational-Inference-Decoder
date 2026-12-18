@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
 """WP4: Independent External Validation of AVID-DQ vs Google Sycamore Surface-Code Dataset.
 
-Consumes:
-  - Read-only validated AVID-DQ dataset (`dataset/main/`)
-  - Read-only Google Sycamore 2022 ML-ready dataset (`Bauxitiego/surface-code-syndromes`)
-
-Never modifies source datasets and runs strictly decoupled from WP1-WP3 qualification.
+Streams Parquet batches with bounded memory (<250 MB peak RAM on Cloud Shell) across all
+130 Google Sycamore hardware experiments (`1,300,000` test shots + stratified `train` shots)
+and evaluates tests T1-T5 without modifying source datasets.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import gc
 import json
 import logging
-import math
 from pathlib import Path
 import sys
 import urllib.request
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 from scipy import stats
@@ -66,6 +64,7 @@ def ensure_google_dataset_files(cache_dir: Path, logger: logging.Logger) -> Dict
         logger.info(f"[WP4] Downloading {url} -> {dst}")
         try:
             from huggingface_hub import hf_hub_download
+
             downloaded = Path(
                 hf_hub_download(
                     repo_id="Bauxitiego/surface-code-syndromes",
@@ -90,67 +89,177 @@ def ensure_google_dataset_files(cache_dir: Path, logger: logging.Logger) -> Dict
     return targets
 
 
-def _iter_parquet_by_experiment(
+def _stream_load_google_split(
     parquet_path: Path,
-    max_rows_per_exp: Optional[int] = None,
-) -> Dict[str, Dict[str, Any]]:
-    """Load a Parquet split cleanly grouped by `experiment`, capping rows per group cleanly if specified."""
+    max_rows_per_exp: Optional[int],
+    collect_test_stream_stats: bool = False,
+) -> Dict[str, Any]:
+    """Stream Parquet split in small 8,192-row batches storing ONLY compact float32/int8 features."""
     import pyarrow.parquet as pq
 
-    table = pq.read_table(parquet_path)
-    exps = table.column("experiment").to_pylist()
-    bases = table.column("basis").to_pylist()
-    dists = table.column("distance").to_pylist()
-    rounds_col = table.column("rounds").to_pylist()
-    tsteps = table.column("time_steps").to_pylist()
-    widths = table.column("width").to_pylist()
-    rwidths = table.column("round_widths").to_pylist()
-    syns = table.column("syndrome").to_pylist()
-    labels = table.column("label").to_pylist()
-    pyms = table.column("pymatching").to_pylist()
-    corrs = table.column("correlated_matching").to_pylist()
-    tns = table.column("tensor_network").to_pylist()
+    pf = pq.ParquetFile(parquet_path)
+    per_exp: Dict[str, Dict[str, Any]] = {}
 
-    grouped: Dict[str, Dict[str, Any]] = {}
-    for i, exp_name in enumerate(exps):
-        g = grouped.get(exp_name)
-        if g is None:
-            g = {
-                "experiment": str(exp_name),
-                "basis": str(bases[i]),
-                "distance": int(dists[i]),
-                "rounds": int(rounds_col[i]),
-                "time_steps": int(tsteps[i]),
-                "width": int(widths[i]),
-                "round_widths": [int(x) for x in rwidths[i]],
-                "syndrome": [],
-                "label": [],
-                "pymatching": [],
-                "correlated_matching": [],
-                "tensor_network": [],
-            }
-            grouped[exp_name] = g
-        if max_rows_per_exp is None or len(g["label"]) < max_rows_per_exp:
-            g["syndrome"].append(syns[i])
-            g["label"].append(int(labels[i]))
-            g["pymatching"].append(int(pyms[i]))
-            g["correlated_matching"].append(int(corrs[i]))
-            tn_v = tns[i]
-            g["tensor_network"].append(-1 if tn_v is None else int(tn_v))
-    return grouped
+    stream_stats: Dict[str, Any] = {
+        "bnd4_counts": {"X": np.zeros(16, dtype=np.int64), "Z": np.zeros(16, dtype=np.int64)},
+        "bulk_sum": {(3, "X"): 0.0, (3, "Z"): 0.0, (5, "X"): 0.0, (5, "Z"): 0.0},
+        "bulk_cnt": {(3, "X"): 0, (3, "Z"): 0, (5, "X"): 0, (5, "Z"): 0},
+        "d3_bulk_sample": {"X": [], "Z": []},
+        "d5_bulk_sample": {"X": [], "Z": []},
+        "r25_sum": {(3, "X"): np.zeros(26, dtype=np.float64), (3, "Z"): np.zeros(26, dtype=np.float64), (5, "X"): np.zeros(26, dtype=np.float64), (5, "Z"): np.zeros(26, dtype=np.float64)},
+        "r25_cnt": {(3, "X"): 0, (3, "Z"): 0, (5, "X"): 0, (5, "Z"): 0},
+        "r25_acf": {(3, "X"): [], (3, "Z"): [], (5, "X"): [], (5, "Z"): []},
+        "r1_csl": {"X": np.zeros((16, 2), dtype=np.float64), "Z": np.zeros((16, 2), dtype=np.float64)},
+        "r1_pym_err": {"X": 0, "Z": 0},
+        "r1_tot": {"X": 0, "Z": 0},
+    }
+
+    for batch in pf.iter_batches(batch_size=8192):
+        col_exp = batch.column("experiment").to_pylist()
+        col_basis = batch.column("basis").to_pylist()
+        col_dist = batch.column("distance").to_pylist()
+        col_rounds = batch.column("rounds").to_pylist()
+        col_ts = batch.column("time_steps").to_pylist()
+        col_w = batch.column("width").to_pylist()
+        col_rw = batch.column("round_widths").to_pylist()
+        col_syn = batch.column("syndrome").to_pylist()
+        col_lbl = batch.column("label").to_pylist()
+        col_pym = batch.column("pymatching").to_pylist()
+        col_corr = batch.column("correlated_matching").to_pylist()
+        col_tn = batch.column("tensor_network").to_pylist()
+
+        by_exp_idx: Dict[str, List[int]] = {}
+        for idx, ename in enumerate(col_exp):
+            by_exp_idx.setdefault(ename, []).append(idx)
+
+        for ename, idxs in by_exp_idx.items():
+            rec = per_exp.get(ename)
+            i0 = idxs[0]
+            if rec is None:
+                rec = {
+                    "experiment": str(ename),
+                    "basis": str(col_basis[i0]),
+                    "distance": int(col_dist[i0]),
+                    "rounds": int(col_rounds[i0]),
+                    "time_steps": int(col_ts[i0]),
+                    "width": int(col_w[i0]),
+                    "round_widths": [int(x) for x in col_rw[i0]],
+                    "compat12_parts": [],
+                    "xdec_parts": [],
+                    "label_parts": [],
+                    "pym_parts": [],
+                    "corr_parts": [],
+                    "tn_parts": [],
+                    "n_stored": 0,
+                }
+                per_exp[ename] = rec
+
+            # Determine which rows we still need to store for Test 4/5
+            take_idxs = idxs
+            if max_rows_per_exp is not None:
+                rem = max_rows_per_exp - rec["n_stored"]
+                take_idxs = idxs[:max(0, rem)] if rem > 0 else []
+
+            # For test stats, ALWAYS inspect full batch rows; for train split, only taken rows
+            eval_idxs = idxs if collect_test_stream_stats else take_idxs
+            if not eval_idxs:
+                continue
+
+            syns_sub = [col_syn[j] for j in eval_idxs]
+            ext = extract_google_batch_matrices(syns_sub, rec["time_steps"], rec["width"], rec["round_widths"])
+            lbl_arr = np.array([int(col_lbl[j]) for j in eval_idxs], dtype=np.uint8)
+            pym_arr = np.array([int(col_pym[j]) for j in eval_idxs], dtype=np.uint8)
+            corr_arr = np.array([int(col_corr[j]) for j in eval_idxs], dtype=np.uint8)
+            tn_arr = np.array([-1 if col_tn[j] is None else int(col_tn[j]) for j in eval_idxs], dtype=np.int8)
+
+            # Store only requested cap into compact float32/int8 chunks
+            n_store = len(take_idxs) if collect_test_stream_stats else len(eval_idxs)
+            if n_store > 0:
+                rec["compat12_parts"].append(ext["compat12"][:n_store].astype(np.float32))
+                rec["xdec_parts"].append(ext["X_dec"][:n_store].astype(np.float32))
+                rec["label_parts"].append(lbl_arr[:n_store])
+                rec["pym_parts"].append(pym_arr[:n_store])
+                rec["corr_parts"].append(corr_arr[:n_store])
+                rec["tn_parts"].append(tn_arr[:n_store])
+                rec["n_stored"] += n_store
+
+            # Update streaming T1/T2/T3/d3_r1 accumulators cleanly without keeping raw arrays
+            if collect_test_stream_stats:
+                d = rec["distance"]
+                b = rec["basis"]
+                r = rec["rounds"]
+                if d == 3:
+                    b0 = ext["bnd0"]
+                    br = ext["bndR"]
+                    ints0 = sum((b0[:, k].astype(np.int32) << k) for k in range(4))
+                    intsr = sum((br[:, k].astype(np.int32) << k) for k in range(4))
+                    stream_stats["bnd4_counts"][b] += np.bincount(ints0, minlength=16) + np.bincount(intsr, minlength=16)
+                    if r >= 3:
+                        blk_flat = ext["bulk"].reshape(-1, 8)
+                        stream_stats["bulk_sum"][(3, b)] += float(np.sum(blk_flat))
+                        stream_stats["bulk_cnt"][(3, b)] += int(blk_flat.size)
+                        if sum(len(x) for x in stream_stats["d3_bulk_sample"][b]) < 60000:
+                            step_take = max(1, len(blk_flat) // 500)
+                            stream_stats["d3_bulk_sample"][b].append(blk_flat[::step_take][:500])
+                    if r == 1:
+                        np.add.at(stream_stats["r1_csl"][b], (intsr, lbl_arr.astype(np.int32)), 1.0)
+                        stream_stats["r1_pym_err"][b] += int(np.sum(pym_arr != lbl_arr))
+                        stream_stats["r1_tot"][b] += int(len(lbl_arr))
+                elif d == 5 and r >= 3:
+                    blk24 = ext["bulk"].reshape(-1, 24)
+                    stream_stats["bulk_sum"][(5, b)] += float(np.sum(blk24))
+                    stream_stats["bulk_cnt"][(5, b)] += int(blk24.size)
+                    if sum(len(x) for x in stream_stats["d5_bulk_sample"][b]) < 50000:
+                        step_take = max(1, len(blk24) // 400)
+                        stream_stats["d5_bulk_sample"][b].append(blk24[::step_take][:400])
+
+                if r == 25:
+                    dp = ext["dens_per_shot_t"]  # (m, 26)
+                    stream_stats["r25_sum"][(d, b)] += np.sum(dp, axis=0)
+                    stream_stats["r25_cnt"][(d, b)] += int(len(dp))
+                    if len(stream_stats["r25_acf"][(d, b)]) < 4000:
+                        for rv in dp[: min(len(dp), 120)]:
+                            if float(np.var(rv)) > 1e-12:
+                                xc = rv - np.mean(rv)
+                                stream_stats["r25_acf"][(d, b)].append(float(np.dot(xc[:-1], xc[1:]) / float(np.dot(xc, xc))))
+
+        del batch, col_exp, col_basis, col_dist, col_rounds, col_ts, col_w, col_rw, col_syn, col_lbl, col_pym, col_corr, col_tn
+        gc.collect()
+        if (
+            not collect_test_stream_stats
+            and max_rows_per_exp is not None
+            and len(per_exp) >= 130
+            and all(r["n_stored"] >= max_rows_per_exp for r in per_exp.values())
+        ):
+            break
+
+    # Finalize numpy concatenation per experiment
+    for rec in per_exp.values():
+        rec["compat12"] = np.vstack(rec.pop("compat12_parts"))
+        rec["X_dec"] = np.vstack(rec.pop("xdec_parts"))
+        rec["label"] = np.concatenate(rec.pop("label_parts"))
+        rec["pymatching"] = np.concatenate(rec.pop("pym_parts"))
+        rec["correlated_matching"] = np.concatenate(rec.pop("corr_parts"))
+        rec["tensor_network"] = np.concatenate(rec.pop("tn_parts"))
+
+    if collect_test_stream_stats:
+        for b in ("X", "Z"):
+            stream_stats["d3_bulk_sample"][b] = np.vstack(stream_stats["d3_bulk_sample"][b])
+            stream_stats["d5_bulk_sample"][b] = np.vstack(stream_stats["d5_bulk_sample"][b])
+
+    return {"experiments": per_exp, "stats": stream_stats}
 
 
 def _fit_logistic_classifier(X_tr: np.ndarray, y_tr: np.ndarray, C: float = 0.5) -> Tuple[Any, np.ndarray, np.ndarray]:
     from sklearn.linear_model import LogisticRegression
 
-    mu = np.mean(X_tr, axis=0)
-    sd = np.maximum(np.std(X_tr, axis=0), 1e-6)
-    Xs = (X_tr - mu) / sd
+    Xf = np.asarray(X_tr, dtype=np.float64)
+    mu = np.mean(Xf, axis=0)
+    sd = np.maximum(np.std(Xf, axis=0), 1e-6)
+    Xs = (Xf - mu) / sd
     uniq = np.unique(y_tr)
     if len(uniq) < 2:
-        # Degenerate constant target fallback
-        p_const = float(uniq[0])
-        return p_const, mu, sd
+        return float(uniq[0]), mu, sd
     clf = LogisticRegression(C=C, max_iter=500, solver="lbfgs", random_state=2026)
     clf.fit(Xs, y_tr.astype(np.int32))
     return clf, mu, sd
@@ -160,12 +269,10 @@ def _predict_logistic(model_tuple: Tuple[Any, np.ndarray, np.ndarray], X: np.nda
     clf, mu, sd = model_tuple
     if isinstance(clf, float):
         probs = np.full(len(X), clf, dtype=np.float64)
-        preds = (probs >= 0.5).astype(np.uint8)
-        return preds, probs
-    Xs = (X - mu) / sd
+        return (probs >= 0.5).astype(np.uint8), probs
+    Xs = (np.asarray(X, dtype=np.float64) - mu) / sd
     probs = clf.predict_proba(Xs)[:, 1]
-    preds = (probs >= 0.5).astype(np.uint8)
-    return preds, probs
+    return (probs >= 0.5).astype(np.uint8), probs
 
 
 def run_wp4_external_validation(
@@ -174,7 +281,7 @@ def run_wp4_external_validation(
     external_cache_dir: Path,
     logger: Optional[logging.Logger] = None,
 ) -> Dict[str, Any]:
-    """Execute WP4 external validation tests T1-T5 and save all CSV/JSON/PNG/MD outputs."""
+    """Execute WP4 external validation tests T1-T5 cleanly against streamed Parquet splits."""
     configs_dir = wp4_root / "configs"
     results_dir = wp4_root / "results"
     plots_dir = wp4_root / "plots"
@@ -191,40 +298,32 @@ def run_wp4_external_validation(
         fh.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
         logger.addHandler(fh)
 
-    g_cfg = load_yaml(configs_dir / "google_dataset.yaml") if (configs_dir / "google_dataset.yaml").is_file() else {}
     p_cfg = load_yaml(configs_dir / "comparison_policy.yaml") if (configs_dir / "comparison_policy.yaml").is_file() else {}
-
     logger.info("[WP4] Starting Google Sycamore External Validation Suite (T1-T5)")
     prov = collect_dq_provenance(REPO_ROOT, require_clean=False)
 
-    # 1. Read AVID-DQ dataset (read-only) & map to detection events + CompatVec-12
+    # 1. Read AVID-DQ dataset (read-only)
     avid = extract_avid_detection_events(
         shots_csv=main_dir / "avid_dq_inputs_shots.csv",
         truth_csv=main_dir / "avid_dq_truth_targets.csv",
         block_rounds=25,
     )
-    logger.info(
-        f"[WP4] Loaded AVID-DQ: {avid['n_shots']} shots, valid_det={int(np.sum(avid['valid_det_mask']))}, "
-        f"25-round blocks={len(avid['compat12'])}"
-    )
+    logger.info(f"[WP4] Loaded AVID-DQ: {avid['n_shots']} shots, 25-round blocks={len(avid['compat12'])}")
 
-    # 2. Load Google Sycamore dataset splits cleanly
+    # 2. Stream Google Sycamore splits cleanly within bounded memory
     g_files = ensure_google_dataset_files(external_cache_dir, logger=logger)
-    g_manifest = json.loads(g_files["manifest"].read_text(encoding="utf-8"))
-    g_test = _iter_parquet_by_experiment(g_files["test"], max_rows_per_exp=None)
-    # Stratified sample from train (up to 6000 shots/experiment = 780,000 train shots for fast exact fitting)
-    g_train = _iter_parquet_by_experiment(g_files["train"], max_rows_per_exp=6000)
+    test_loaded = _stream_load_google_split(g_files["test"], max_rows_per_exp=None, collect_test_stream_stats=True)
+    g_test = test_loaded["experiments"]
+    st = test_loaded["stats"]
+    logger.info(f"[WP4] Streamed Google test split: {len(g_test)} experiments, {sum(len(v['label']) for v in g_test.values())} shots")
 
-    logger.info(
-        f"[WP4] Loaded Google Sycamore: test_exps={len(g_test)} "
-        f"({sum(len(v['label']) for v in g_test.values())} shots), "
-        f"train_exps={len(g_train)} ({sum(len(v['label']) for v in g_train.values())} sampled shots)"
-    )
+    train_loaded = _stream_load_google_split(g_files["train"], max_rows_per_exp=2500, collect_test_stream_stats=False)
+    g_train = train_loaded["experiments"]
+    logger.info(f"[WP4] Streamed Google train split: {len(g_train)} experiments, {sum(len(v['label']) for v in g_train.values())} sampled shots")
 
     # =========================================================================
     # TEST 1: Detection-Event Distribution Equivalence
     # =========================================================================
-    # Compute AVID-DQ 4-bit 16-state pattern distributions & weight distributions by scenario
     v_mask = avid["valid_det_mask"]
     avid_by_scen: Dict[str, Dict[str, Any]] = {}
     for sc in SCENARIOS:
@@ -232,70 +331,30 @@ def run_wp4_external_validation(
         dx = avid["dx_int"][msc]
         dz = avid["dz_int"][msc]
         d8 = avid["d8_bits"][msc]
-        hx = np.bincount(dx, minlength=16).astype(np.float64) / float(len(dx))
-        hz = np.bincount(dz, minlength=16).astype(np.float64) / float(len(dz))
-        wx = np.bincount(np.sum(d8[:, :4], axis=1), minlength=5).astype(np.float64) / float(len(dx))
-        wz = np.bincount(np.sum(d8[:, 4:], axis=1), minlength=5).astype(np.float64) / float(len(dz))
         avid_by_scen[sc] = {
             "n": int(len(dx)),
             "p_det_mean": float(np.mean(d8)),
             "p_det_x": float(np.mean(d8[:, :4])),
             "p_det_z": float(np.mean(d8[:, 4:])),
-            "hist16_x": hx,
-            "hist16_z": hz,
-            "weight_hist_x": wx,
-            "weight_hist_z": wz,
+            "hist16_x": np.bincount(dx, minlength=16).astype(np.float64) / float(len(dx)),
+            "hist16_z": np.bincount(dz, minlength=16).astype(np.float64) / float(len(dz)),
+            "weight_hist_x": np.bincount(np.sum(d8[:, :4], axis=1), minlength=5).astype(np.float64) / float(len(dx)),
+            "weight_hist_z": np.bincount(np.sum(d8[:, 4:], axis=1), minlength=5).astype(np.float64) / float(len(dz)),
             "d8_bits": d8,
         }
 
-    # Aggregate Google test detection events by (distance, basis, bulk/boundary) and experiment
-    g_test_extracted: Dict[str, Dict[str, Any]] = {}
-    g_d3_bnd_4bit: Dict[str, List[np.ndarray]] = {"X": [], "Z": []}
-    g_d3_bulk_8bit: Dict[str, List[np.ndarray]] = {"X": [], "Z": []}
-    g_d5_bulk_24bit: Dict[str, List[np.ndarray]] = {"X": [], "Z": []}
-    g_compat_by_exp: Dict[str, np.ndarray] = {}
-    g_xdec_by_exp: Dict[str, np.ndarray] = {}
-    g_r25_profiles: Dict[Tuple[int, str], List[np.ndarray]] = {}
-
-    for exp_name, grp in sorted(g_test.items()):
-        ext = extract_google_batch_matrices(
-            grp["syndrome"], grp["time_steps"], grp["width"], grp["round_widths"]
-        )
-        g_test_extracted[exp_name] = ext
-        g_compat_by_exp[exp_name] = ext["compat12"]
-        g_xdec_by_exp[exp_name] = ext["X_dec"]
-        d = grp["distance"]
-        b = grp["basis"]
-        r = grp["rounds"]
-        if d == 3:
-            # Stack t=0 boundary 4 bits + t=R final boundary 4 bits -> 4-bit integers (0..15)
-            bits4_0 = ext["bnd0"]
-            bits4_r = ext["bndR"]
-            ints4 = np.concatenate([
-                sum((bits4_0[:, k].astype(np.int32) << k) for k in range(4)),
-                sum((bits4_r[:, k].astype(np.int32) << k) for k in range(4)),
-            ])
-            g_d3_bnd_4bit[b].append(ints4)
-            if r >= 3:
-                g_d3_bulk_8bit[b].append(ext["bulk"].reshape(-1, 8))
-        elif d == 5 and r >= 3:
-            g_d5_bulk_24bit[b].append(ext["bulk"].reshape(-1, 24))
-        if r == 25:
-            g_r25_profiles.setdefault((d, b), []).append(np.mean(ext["dens_per_shot_t"], axis=0))
-
+    w_lookup = np.array([int(x).bit_count() for x in range(16)], dtype=np.int32)
     t1_rows: List[Dict[str, Any]] = []
     t1_hist_rows: List[Dict[str, Any]] = []
+
     for basis in ("X", "Z"):
-        g_ints = np.concatenate(g_d3_bnd_4bit[basis])
-        g_h16 = np.bincount(g_ints, minlength=16).astype(np.float64) / float(len(g_ints))
-        g_w5 = np.bincount(
-            np.array([int(x).bit_count() for x in range(16)])[g_ints], minlength=5
-        ).astype(np.float64) / float(len(g_ints))
-        g_bulk8 = np.vstack(g_d3_bulk_8bit[basis])
-        # Exact bit unpacking LSB first matching unpack_4bit_le:
-        g_p_det_bnd = float(np.mean(np.column_stack([(g_ints >> k) & 1 for k in range(4)])))
-        g_p_det_bulk = float(np.mean(g_bulk8))
-        g_d5_bulk_rate = float(np.mean(np.vstack(g_d5_bulk_24bit[basis]))) if g_d5_bulk_24bit[basis] else 0.0
+        cnt16 = st["bnd4_counts"][basis].astype(np.float64)
+        tot_bnd = float(np.sum(cnt16))
+        g_h16 = cnt16 / tot_bnd
+        g_w5 = np.bincount(w_lookup, weights=cnt16, minlength=5).astype(np.float64) / tot_bnd
+        g_p_det_bnd = float(np.sum(w_lookup * cnt16) / (4.0 * tot_bnd))
+        g_p_det_bulk = st["bulk_sum"][(3, basis)] / float(max(1, st["bulk_cnt"][(3, basis)]))
+        g_d5_bulk_rate = st["bulk_sum"][(5, basis)] / float(max(1, st["bulk_cnt"][(5, basis)]))
 
         for s in range(16):
             t1_hist_rows.append({
@@ -306,7 +365,6 @@ def run_wp4_external_validation(
             })
 
         for sc in SCENARIOS:
-            # Z-memory compares against AVID X-check sensing (DX); X-memory compares against AVID Z-check sensing (DZ)
             av_h16 = avid_by_scen[sc]["hist16_x"] if basis == "Z" else avid_by_scen[sc]["hist16_z"]
             av_w5 = avid_by_scen[sc]["weight_hist_x"] if basis == "Z" else avid_by_scen[sc]["weight_hist_z"]
             av_p = avid_by_scen[sc]["p_det_x"] if basis == "Z" else avid_by_scen[sc]["p_det_z"]
@@ -314,8 +372,6 @@ def run_wp4_external_validation(
             kl = kl_divergence(g_h16, av_h16)
             jsd_16 = js_divergence(g_h16, av_h16)
             w1_wt = float(stats.wasserstein_distance(np.arange(5), np.arange(5), u_weights=g_w5, v_weights=av_w5))
-            # Overall active-rate difference
-            rate_ratio = av_p / max(1e-9, g_p_det_bulk)
             t1_rows.append({
                 "google_distance": 3,
                 "google_basis": basis,
@@ -324,29 +380,25 @@ def run_wp4_external_validation(
                 "google_bulk_p_det": round(g_p_det_bulk, 6),
                 "google_d5_bulk_p_det": round(g_d5_bulk_rate, 6),
                 "avid_p_det": round(av_p, 6),
-                "rate_ratio_avid_over_google_bulk": round(rate_ratio, 4),
+                "rate_ratio_avid_over_google_bulk": round(av_p / max(1e-9, g_p_det_bulk), 4),
                 "kl_16state_bits": round(kl, 6),
                 "jsd_16state_bits": round(jsd_16, 6),
                 "wasserstein_active_count": round(w1_wt, 6),
             })
 
     with open(results_dir / "t1_detection_distribution_comparison.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(t1_rows[0].keys()), lineterminator="\n")
-        w.writeheader(); w.writerows(t1_rows)
+        w = csv.DictWriter(fh, fieldnames=list(t1_rows[0].keys()), lineterminator="\n"); w.writeheader(); w.writerows(t1_rows)
     with open(results_dir / "t1_16state_boundary_histograms.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(t1_hist_rows[0].keys()), lineterminator="\n")
-        w.writeheader(); w.writerows(t1_hist_rows)
-
-    logger.info("[WP4 T1] Computed KL/JSD/Wasserstein across AVID-DQ scenarios vs Google d=3 bX/bZ")
+        w = csv.DictWriter(fh, fieldnames=list(t1_hist_rows[0].keys()), lineterminator="\n"); w.writeheader(); w.writerows(t1_hist_rows)
+    logger.info("[WP4 T1] Completed distribution comparison")
 
     # =========================================================================
     # TEST 2: Spatial Correlation & Dependency Structure
     # =========================================================================
     t2_rows: List[Dict[str, Any]] = []
     t2_matrices: Dict[str, Any] = {}
-
-    # Compute AVID-DQ 8x8 spatial matrices + trajectory-level CompatVec-12 means (independent unit = trajectory)
     avid_traj_compat_by_scen: Dict[str, np.ndarray] = {}
+
     for sc in SCENARIOS:
         d8 = avid_by_scen[sc]["d8_bits"]
         sub_d8 = d8 if len(d8) <= 60000 else d8[np.linspace(0, len(d8) - 1, 60000, dtype=int)]
@@ -362,27 +414,21 @@ def run_wp4_external_validation(
             for tid in sc_tids
         ])
 
-    # Compute Google d=3 8x8 matrices per basis + experiment-level CompatVec-12 means
     for basis in ("X", "Z"):
-        g_b8 = np.vstack(g_d3_bulk_8bit[basis])
-        sub_g8 = g_b8 if len(g_b8) <= 60000 else g_b8[np.linspace(0, len(g_b8) - 1, 60000, dtype=int)]
-        phi_g, mi_g, cov_g = binary_phi_and_mi(sub_g8)
+        phi_g, mi_g, cov_g = binary_phi_and_mi(st["d3_bulk_sample"][basis])
         t2_matrices[f"google_d3_{basis}_bulk8"] = {
             "phi": np.round(phi_g, 6).tolist(),
             "mi_nats": np.round(mi_g, 6).tolist(),
             "cov": np.round(cov_g, 6).tolist(),
         }
         off_g = phi_g[~np.eye(8, dtype=bool)]
-
-        # Experiment-level CompatVec-12 summaries (strictly respecting experiment grouping!)
         exps_gb = sorted([k for k, v in g_test.items() if v["distance"] == 3 and v["basis"] == basis])
-        g_exp_compat = np.array([np.mean(g_compat_by_exp[e], axis=0) for e in exps_gb])
+        g_exp_compat = np.array([np.mean(g_test[e]["compat12"], axis=0) for e in exps_gb])
 
         for sc in SCENARIOS:
             phi_a = np.array(t2_matrices[f"avid_{sc}_d8"]["phi"])
             mi_a = np.array(t2_matrices[f"avid_{sc}_d8"]["mi_nats"])
             off_a = phi_a[~np.eye(8, dtype=bool)]
-            # Off-diagonal cosine similarity of |phi| pattern
             cos_sim = float(np.dot(np.abs(off_g), np.abs(off_a)) / max(1e-12, np.linalg.norm(off_g) * np.linalg.norm(off_a)))
             frob_diff = float(np.linalg.norm(phi_g - phi_a, ord="fro"))
             mmd2_val, mmd_p = mmd2_permutation(g_exp_compat, avid_traj_compat_by_scen[sc], n_perm=199, seed=2026)
@@ -400,12 +446,9 @@ def run_wp4_external_validation(
                 "compat12_group_mmd_p": round(mmd_p, 6),
             })
 
-    # Google d=5 within-round correlation spectrum summary
     d5_spatial: Dict[str, Any] = {}
     for basis in ("X", "Z"):
-        g_b24 = np.vstack(g_d5_bulk_24bit[basis])
-        sub_24 = g_b24 if len(g_b24) <= 50000 else g_b24[np.linspace(0, len(g_b24) - 1, 50000, dtype=int)]
-        phi_24, mi_24, _ = binary_phi_and_mi(sub_24)
+        phi_24, mi_24, _ = binary_phi_and_mi(st["d5_bulk_sample"][basis])
         off_24 = phi_24[~np.eye(24, dtype=bool)]
         d5_spatial[basis] = {
             "max_abs_phi": round(float(np.max(np.abs(off_24))), 6),
@@ -419,85 +462,70 @@ def run_wp4_external_validation(
     )
 
     with open(results_dir / "t2_spatial_correlation_metrics.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(t2_rows[0].keys()), lineterminator="\n")
-        w.writeheader(); w.writerows(t2_rows)
+        w = csv.DictWriter(fh, fieldnames=list(t2_rows[0].keys()), lineterminator="\n"); w.writeheader(); w.writerows(t2_rows)
     write_json(results_dir / "t2_correlation_matrices_d3.json", t2_matrices)
-    logger.info("[WP4 T2] Computed 8x8 spatial correlation/MI matrices & group-level MMD^2")
+    logger.info("[WP4 T2] Completed spatial correlation analysis")
 
     # =========================================================================
-    # TEST 3: Temporal Noise Dynamics & Non-Stationarity (r=25 matched blocks)
+    # TEST 3: Temporal Noise Dynamics & Non-Stationarity
     # =========================================================================
     t3_round_rows: List[Dict[str, Any]] = []
     t3_summary_rows: List[Dict[str, Any]] = []
 
-    def _temporal_curve_stats(curves_mat: np.ndarray, name: str) -> Dict[str, Any]:
-        # curves_mat: (M_shots_or_blocks, T_steps)
-        mean_curve = np.mean(curves_mat, axis=0)
+    def _summarize_profile(mean_curve: np.ndarray, lag1_acf: float, name: str) -> Dict[str, Any]:
         T = len(mean_curve)
-        # Mean within-shot lag-1 ACF over subsampled individual shots for variance stability
-        sub = curves_mat if len(curves_mat) <= 4000 else curves_mat[np.linspace(0, len(curves_mat) - 1, 4000, dtype=int)]
-        acfs = []
-        for r_v in sub:
-            if float(np.var(r_v)) > 1e-12 and len(r_v) >= 4:
-                xc = r_v - np.mean(r_v)
-                acfs.append(float(np.dot(xc[:-1], xc[1:]) / float(np.dot(xc, xc))))
-        mean_lag1_shot_acf = float(np.mean(acfs)) if acfs else 0.0
-
-        # Bulk drift slope & change-point max step over t=1..T-2 (excluding boundaries)
         bulk_c = mean_curve[1:-1] if T > 4 else mean_curve
         t_x = np.linspace(-1.0, 1.0, len(bulk_c))
         drift_slope = float(np.dot(t_x, bulk_c - np.mean(bulk_c)) / max(1e-12, float(np.dot(t_x, t_x))))
         max_step_jump = float(np.max(np.abs(np.diff(bulk_c)))) if len(bulk_c) > 1 else 0.0
         half = max(1, len(bulk_c) // 2)
         early_late_w1 = float(stats.wasserstein_distance(bulk_c[:half], bulk_c[half:]))
-
         for t_i, val in enumerate(mean_curve):
             t3_round_rows.append({"series_name": name, "round_t": t_i, "mean_detection_rate": round(float(val), 6)})
-
         return {
             "series_name": name,
             "timesteps": T,
             "mean_bulk_rate": round(float(np.mean(bulk_c)), 6),
             "boundary_t0_rate": round(float(mean_curve[0]), 6),
             "boundary_tR_rate": round(float(mean_curve[-1]), 6),
-            "within_sequence_lag1_acf_mean": round(mean_lag1_shot_acf, 6),
+            "within_sequence_lag1_acf_mean": round(lag1_acf, 6),
             "bulk_linear_drift_slope": round(drift_slope, 6),
             "bulk_max_step_jump": round(max_step_jump, 6),
             "early_vs_late_wasserstein": round(early_late_w1, 6),
         }
 
-    # Google r=25 shots (d=3 X, d=3 Z, d=5 X, d=5 Z)
-    for (d, basis), exp_curves in sorted(g_r25_profiles.items()):
-        mats = [g_test_extracted[e]["dens_per_shot_t"] for e, g in g_test.items() if g["distance"] == d and g["basis"] == basis and g["rounds"] == 25]
-        full_mat = np.vstack(mats)
-        t3_summary_rows.append(_temporal_curve_stats(full_mat, f"google_d{d}_{basis}_r25"))
+    for (d, basis) in sorted(st["r25_sum"].keys()):
+        cnt = st["r25_cnt"][(d, basis)]
+        if cnt > 0:
+            mean_c = st["r25_sum"][(d, basis)] / float(cnt)
+            acfs = st["r25_acf"][(d, basis)]
+            t3_summary_rows.append(_summarize_profile(mean_c, float(np.mean(acfs)) if acfs else 0.0, f"google_d{d}_{basis}_r25"))
 
-    # AVID-DQ 25-round blocks per scenario
     for sc in SCENARIOS:
         blk_mat = avid["round_density_blocks_by_scen"][sc]
-        t3_summary_rows.append(_temporal_curve_stats(blk_mat, f"avid_{sc}_r25_block"))
+        sub = blk_mat if len(blk_mat) <= 4000 else blk_mat[np.linspace(0, len(blk_mat) - 1, 4000, dtype=int)]
+        acfs = []
+        for rv in sub:
+            if float(np.var(rv)) > 1e-12 and len(rv) >= 4:
+                xc = rv - np.mean(rv)
+                acfs.append(float(np.dot(xc[:-1], xc[1:]) / float(np.dot(xc, xc))))
+        t3_summary_rows.append(_summarize_profile(np.mean(blk_mat, axis=0), float(np.mean(acfs)) if acfs else 0.0, f"avid_{sc}_r25_block"))
 
     with open(results_dir / "t3_temporal_dynamics_by_round.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(t3_round_rows[0].keys()), lineterminator="\n")
-        w.writeheader(); w.writerows(t3_round_rows)
+        w = csv.DictWriter(fh, fieldnames=list(t3_round_rows[0].keys()), lineterminator="\n"); w.writeheader(); w.writerows(t3_round_rows)
     with open(results_dir / "t3_temporal_summary_metrics.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(t3_summary_rows[0].keys()), lineterminator="\n")
-        w.writeheader(); w.writerows(t3_summary_rows)
-    logger.info("[WP4 T3] Computed round-wise drift, ACF, and change-point step metrics (r=25)")
+        w = csv.DictWriter(fh, fieldnames=list(t3_summary_rows[0].keys()), lineterminator="\n"); w.writeheader(); w.writerows(t3_summary_rows)
+    logger.info("[WP4 T3] Completed temporal dynamics analysis")
 
     # =========================================================================
-    # TEST 4: Logical Decoding Performance on Google Test Split (All 1.3M Shots)
+    # TEST 4: Logical Decoding Performance across all 1.3M Google Test Shots
     # =========================================================================
-    # Train our AVID-Adaptive Empirical-Bayes LLR Decoder per (distance, basis) on train.parquet
     train_xdec_by_db: Dict[Tuple[int, str], List[np.ndarray]] = {}
     train_y_by_db: Dict[Tuple[int, str], List[np.ndarray]] = {}
-    for exp_name, grp in g_train.items():
-        ext_tr = extract_google_batch_matrices(
-            grp["syndrome"], grp["time_steps"], grp["width"], grp["round_widths"]
-        )
+    for grp in g_train.values():
         key_db = (grp["distance"], grp["basis"])
-        train_xdec_by_db.setdefault(key_db, []).append(ext_tr["X_dec"])
-        train_y_by_db.setdefault(key_db, []).append(np.asarray(grp["label"], dtype=np.uint8))
+        train_xdec_by_db.setdefault(key_db, []).append(grp["X_dec"])
+        train_y_by_db.setdefault(key_db, []).append(grp["label"])
 
     avid_decoders_by_db: Dict[Tuple[int, str], Tuple[Any, np.ndarray, np.ndarray]] = {}
     static_rates_by_db: Dict[Tuple[int, str], float] = {}
@@ -511,46 +539,31 @@ def run_wp4_external_validation(
     t4_mcnemar_rows: List[Dict[str, Any]] = []
     pred_store_by_db: Dict[Tuple[int, str], Dict[str, List[np.ndarray]]] = {}
 
-    for exp_name, grp in sorted(g_test.items()):
+    for grp in g_test.values():
         key_db = (grp["distance"], grp["basis"])
-        X_te = g_xdec_by_exp[exp_name]
-        y_te = np.asarray(grp["label"], dtype=np.uint8)
-        pym_te = np.asarray(grp["pymatching"], dtype=np.uint8)
-        corr_te = np.asarray(grp["correlated_matching"], dtype=np.uint8)
-        tn_te = np.asarray(grp["tensor_network"], dtype=np.int32)
-
-        avid_pred, avid_prob = _predict_logistic(avid_decoders_by_db[key_db], X_te)
-        # Static constant prior baseline (predicts majority flip class 0 or 1, matching AVID uncalibrated B0 floor)
+        avid_pred, avid_prob = _predict_logistic(avid_decoders_by_db[key_db], grp["X_dec"])
         maj = 1 if static_rates_by_db[key_db] >= 0.5 else 0
-        stat_pred = np.full(len(y_te), maj, dtype=np.uint8)
-
-        bucket = pred_store_by_db.setdefault(key_db, {
-            "y": [], "pym": [], "corr": [], "tn": [], "avid_eb": [], "avid_prob": [], "static": [], "exp_ler_pym": [], "exp_ler_avid": []
-        })
-        bucket["y"].append(y_te)
-        bucket["pym"].append(pym_te)
-        bucket["corr"].append(corr_te)
-        bucket["tn"].append(tn_te)
+        stat_pred = np.full(len(grp["label"]), maj, dtype=np.uint8)
+        bucket = pred_store_by_db.setdefault(key_db, {"y": [], "pym": [], "corr": [], "tn": [], "avid_eb": [], "avid_prob": [], "static": []})
+        bucket["y"].append(grp["label"])
+        bucket["pym"].append(grp["pymatching"])
+        bucket["corr"].append(grp["correlated_matching"])
+        bucket["tn"].append(grp["tensor_network"])
         bucket["avid_eb"].append(avid_pred)
         bucket["avid_prob"].append(avid_prob)
         bucket["static"].append(stat_pred)
-        bucket["exp_ler_pym"].append(float(np.mean(pym_te != y_te)))
-        bucket["exp_ler_avid"].append(float(np.mean(avid_pred != y_te)))
 
-    # Aggregate Test 4 metrics per (distance, basis)
-    for (d, b), st in sorted(pred_store_by_db.items()):
-        y_all = np.concatenate(st["y"])
-        pym_all = np.concatenate(st["pym"])
-        corr_all = np.concatenate(st["corr"])
-        tn_all = np.concatenate(st["tn"])
-        av_all = np.concatenate(st["avid_eb"])
-        av_p_all = np.concatenate(st["avid_prob"])
-        stat_all = np.concatenate(st["static"])
+    for (d, b), bkt in sorted(pred_store_by_db.items()):
+        y_all = np.concatenate(bkt["y"])
+        pym_all = np.concatenate(bkt["pym"])
+        corr_all = np.concatenate(bkt["corr"])
+        tn_all = np.concatenate(bkt["tn"])
+        av_all = np.concatenate(bkt["avid_eb"])
+        av_p_all = np.concatenate(bkt["avid_prob"])
+        stat_all = np.concatenate(bkt["static"])
         n_tot = len(y_all)
-
-        # Evaluate each decoder cleanly (handle partial tensor_network nulls explicitly!)
         tn_valid = tn_all >= 0
-        dec_defs: List[Tuple[str, np.ndarray, np.ndarray]] = [
+        dec_defs = [
             ("static_majority_prior", stat_all, y_all),
             ("avid_eb_llr_compatible", av_all, y_all),
             ("google_pymatching", pym_all, y_all),
@@ -579,77 +592,41 @@ def run_wp4_external_validation(
                 "ece": round(ece, 6),
             })
 
-        # Paired McNemar comparisons cleanly
-        for name_a, arr_a, name_b, arr_b, yt_sub in [
-            ("avid_eb_llr_compatible", av_all, "static_majority_prior", stat_all, y_all),
-            ("google_pymatching", pym_all, "avid_eb_llr_compatible", av_all, y_all),
-            ("google_correlated_matching", corr_all, "google_pymatching", pym_all, y_all),
+        for name_a, arr_a, name_b, arr_b in [
+            ("avid_eb_llr_compatible", av_all, "static_majority_prior", stat_all),
+            ("google_pymatching", pym_all, "avid_eb_llr_compatible", av_all),
+            ("google_correlated_matching", corr_all, "google_pymatching", pym_all),
         ]:
-            mc = mcnemar_exact_or_chi2(arr_a, arr_b, yt_sub)
-            t4_mcnemar_rows.append({
-                "distance": d,
-                "basis": b,
-                "decoder_a": name_a,
-                "decoder_b": name_b,
-                "shots": int(len(yt_sub)),
-                **mc,
-            })
+            t4_mcnemar_rows.append({"distance": d, "basis": b, "decoder_a": name_a, "decoder_b": name_b, "shots": int(len(y_all)), **mcnemar_exact_or_chi2(arr_a, arr_b, y_all)})
 
-    # Boundary 16-state exact Bayes conditional entropy H(L|S) check on Google d=3 r=1 test shots
     d3_r1_boundary_h: Dict[str, Any] = {}
     for b in ("X", "Z"):
-        exps_r1 = [e for e, g in g_test.items() if g["distance"] == 3 and g["basis"] == b and g["rounds"] == 1]
-        ys_r1 = np.concatenate([np.asarray(g_test[e]["label"], dtype=np.int32) for e in exps_r1])
-        bnd_bits = np.vstack([g_test_extracted[e]["bndR"] for e in exps_r1])
-        ints4 = sum((bnd_bits[:, k].astype(np.int32) << k) for k in range(4))
-        csl = np.zeros((16, 2), dtype=np.float64)
-        np.add.at(csl, (ints4, ys_r1), 1.0)
-        psl = csl / float(len(ys_r1))
+        tot = max(1, st["r1_tot"][b])
+        psl = st["r1_csl"][b] / float(tot)
         pm = np.sum(psl, axis=1, keepdims=True)
         pc = psl / np.maximum(pm, 1e-15)
         nz = psl > 1e-15
-        h_ls = float(-np.sum(psl[nz] * np.log2(np.maximum(pc[nz], 1e-15))))
-        bayes_16_ler = float(np.sum(np.minimum(psl[:, 0], psl[:, 1])))
         d3_r1_boundary_h[b] = {
-            "shots": int(len(ys_r1)),
-            "empirical_h_l_given_s_bits": round(h_ls, 6),
-            "boundary_16state_bayes_floor_ler": round(bayes_16_ler, 6),
-            "pymatching_ler": round(float(np.mean(np.concatenate([np.asarray(g_test[e]["pymatching"], dtype=np.int32) for e in exps_r1]) != ys_r1)), 6),
+            "shots": int(tot),
+            "empirical_h_l_given_s_bits": round(float(-np.sum(psl[nz] * np.log2(np.maximum(pc[nz], 1e-15)))), 6),
+            "boundary_16state_bayes_floor_ler": round(float(np.sum(np.minimum(psl[:, 0], psl[:, 1]))), 6),
+            "pymatching_ler": round(float(st["r1_pym_err"][b]) / float(tot), 6),
         }
 
     with open(results_dir / "t4_logical_decoding_benchmarks.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(t4_bench_rows[0].keys()), lineterminator="\n")
-        w.writeheader(); w.writerows(t4_bench_rows)
+        w = csv.DictWriter(fh, fieldnames=list(t4_bench_rows[0].keys()), lineterminator="\n"); w.writeheader(); w.writerows(t4_bench_rows)
     with open(results_dir / "t4_paired_mcnemar_comparisons.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(t4_mcnemar_rows[0].keys()), lineterminator="\n")
-        w.writeheader(); w.writerows(t4_mcnemar_rows)
-    logger.info("[WP4 T4] Completed Test 4 decoder benchmarking across all 1.3M Google test shots")
+        w = csv.DictWriter(fh, fieldnames=list(t4_mcnemar_rows[0].keys()), lineterminator="\n"); w.writeheader(); w.writerows(t4_mcnemar_rows)
+    logger.info("[WP4 T4] Completed Test 4 logical decoding benchmarks")
 
     # =========================================================================
-    # TEST 5: Cross-Condition Generalization & Bidirectional Transfer (CompatVec-12)
+    # TEST 5: Cross-Condition Generalization & Bidirectional Transfer
     # =========================================================================
-    # Assemble clean train & test arrays over CompatVec-12 (dimensionless!)
-    def _gather_google_compat(group_dict: Dict[str, Dict[str, Any]], pred_ext: Optional[Dict[str, Dict[str, Any]]], pred_fn) -> Tuple[np.ndarray, np.ndarray]:
-        xs: List[np.ndarray] = []
-        ys: List[np.ndarray] = []
-        for en, grp in group_dict.items():
-            if not pred_fn(en, grp):
-                continue
-            ext = pred_ext[en] if pred_ext is not None else extract_google_batch_matrices(
-                grp["syndrome"], grp["time_steps"], grp["width"], grp["round_widths"]
-            )
-            xs.append(ext["compat12"])
-            ys.append(np.asarray(grp["label"], dtype=np.uint8))
+    def _gather_google_compat(group_dict: Dict[str, Dict[str, Any]], pred_fn) -> Tuple[np.ndarray, np.ndarray]:
+        xs = [grp["compat12"] for en, grp in group_dict.items() if pred_fn(en, grp)]
+        ys = [grp["label"] for en, grp in group_dict.items() if pred_fn(en, grp)]
         return np.vstack(xs), np.concatenate(ys)
 
-    t5_rows: List[Dict[str, Any]] = []
-    # Pre-cache train extracted compat12 once cleanly
-    g_train_extracted: Dict[str, Dict[str, Any]] = {
-        en: extract_google_batch_matrices(grp["syndrome"], grp["time_steps"], grp["width"], grp["round_widths"])
-        for en, grp in g_train.items()
-    }
-
-    # AVID-DQ train and test 25-round blocks over CompatVec-12
     av_tr_mask = np.array([m["partition"] == "train" for m in avid["block_meta"]], dtype=bool)
     av_te_mask = np.array([m["partition"] == "test" for m in avid["block_meta"]], dtype=bool)
     X_av_tr = avid["compat12"][av_tr_mask]
@@ -668,42 +645,28 @@ def run_wp4_external_validation(
         ("google_d3_train_to_avid_dq_test", lambda e, g: g["distance"] == 3, None, "google_train", "avid_test"),
     ]
 
+    t5_rows: List[Dict[str, Any]] = []
     for tname, fn_tr, fn_te, src_kind, dst_kind in transfer_specs:
-        if src_kind == "avid_train":
-            X_tr, y_tr = X_av_tr, y_av_tr
-        else:
-            X_tr, y_tr = _gather_google_compat(g_train, g_train_extracted, fn_tr)
-
+        X_tr, y_tr = (X_av_tr, y_av_tr) if src_kind == "avid_train" else _gather_google_compat(g_train, fn_tr)
         if dst_kind == "avid_test":
             X_te, y_te = X_av_te, y_av_te
-            # In-domain reference baseline trained on AVID-DQ train
             X_in, y_in = X_av_tr, y_av_tr
         else:
-            X_te, y_te = _gather_google_compat(g_test, g_test_extracted, fn_te)
-            # In-domain reference baseline trained on target Google condition in train split
-            X_in, y_in = _gather_google_compat(g_train, g_train_extracted, fn_te)
+            X_te, y_te = _gather_google_compat(g_test, fn_te)
+            X_in, y_in = _gather_google_compat(g_train, fn_te)
 
-        # Subsample evenly for fast balanced logistic calibration (max 120k shots)
         if len(X_tr) > 120000:
-            idx_s = np.linspace(0, len(X_tr) - 1, 120000, dtype=int)
-            X_tr, y_tr = X_tr[idx_s], y_tr[idx_s]
+            idx_s = np.linspace(0, len(X_tr) - 1, 120000, dtype=int); X_tr, y_tr = X_tr[idx_s], y_tr[idx_s]
         if len(X_in) > 120000:
-            idx_i = np.linspace(0, len(X_in) - 1, 120000, dtype=int)
-            X_in, y_in = X_in[idx_i], y_in[idx_i]
+            idx_i = np.linspace(0, len(X_in) - 1, 120000, dtype=int); X_in, y_in = X_in[idx_i], y_in[idx_i]
 
         mdl_tr = _fit_logistic_classifier(X_tr, y_tr, C=0.5)
         mdl_in = _fit_logistic_classifier(X_in, y_in, C=0.5)
-
         pr_tr, pb_tr = _predict_logistic(mdl_tr, X_te)
         pr_in, pb_in = _predict_logistic(mdl_in, X_te)
 
-        err_tr = int(np.sum(pr_tr != y_te))
-        err_in = int(np.sum(pr_in != y_te))
-        ler_tr, ci_lo, ci_hi = wilson_ci(err_tr, len(y_te))
-        ler_in = float(err_in) / float(len(y_te))
-        ece_tr = expected_calibration_error(y_te, pb_tr)
-        ece_in = expected_calibration_error(y_te, pb_in)
-        brier_tr = float(np.mean((pb_tr - y_te.astype(np.float64)) ** 2))
+        ler_tr, ci_lo, ci_hi = wilson_ci(int(np.sum(pr_tr != y_te)), len(y_te))
+        ler_in = float(np.sum(pr_in != y_te)) / float(len(y_te))
         t5_rows.append({
             "transfer_task": tname,
             "train_shots_or_blocks": int(len(X_tr)),
@@ -713,111 +676,86 @@ def run_wp4_external_validation(
             "transfer_ci95_hi": round(ci_hi, 6),
             "in_domain_ler": round(ler_in, 6),
             "transfer_gap_ler": round(ler_tr - ler_in, 6),
-            "transfer_ece": round(ece_tr, 6),
-            "in_domain_ece": round(ece_in, 6),
-            "transfer_brier": round(brier_tr, 6),
+            "transfer_ece": round(expected_calibration_error(y_te, pb_tr), 6),
+            "in_domain_ece": round(expected_calibration_error(y_te, pb_in), 6),
+            "transfer_brier": round(float(np.mean((pb_tr - y_te.astype(np.float64)) ** 2)), 6),
         })
 
     with open(results_dir / "t5_cross_condition_generalization.csv", "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(t5_rows[0].keys()), lineterminator="\n")
-        w.writeheader(); w.writerows(t5_rows)
-    logger.info("[WP4 T5] Completed bidirectional & cross-condition generalization evaluation")
+        w = csv.DictWriter(fh, fieldnames=list(t5_rows[0].keys()), lineterminator="\n"); w.writeheader(); w.writerows(t5_rows)
+    logger.info("[WP4 T5] Completed cross-condition generalization")
 
     # =========================================================================
-    # Render 5 High-Resolution 300-DPI Publication Plots
+    # Plots (5 x 300 DPI)
     # =========================================================================
-    # Fig 1: Detection-event rates + 16-state pattern JSD
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.6), dpi=300)
     x_sc = np.arange(len(SCENARIOS))
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.6), dpi=300)
     axes[0].bar(x_sc, [avid_by_scen[s]["p_det_mean"] for s in SCENARIOS], width=0.5, color="#2a9d8f", label="AVID-DQ D_8 Rate")
-    g_z_bulk = [r for r in t1_rows if r["google_basis"] == "Z"][0]["google_bulk_p_det"]
-    g_x_bulk = [r for r in t1_rows if r["google_basis"] == "X"][0]["google_bulk_p_det"]
-    axes[0].axhline(g_z_bulk, color="#e76f51", linestyle="--", linewidth=1.8, label=f"Google d=3 bZ Bulk ({g_z_bulk:.3f})")
-    axes[0].axhline(g_x_bulk, color="#264653", linestyle=":", linewidth=1.8, label=f"Google d=3 bX Bulk ({g_x_bulk:.3f})")
+    gz_b = [r for r in t1_rows if r["google_basis"] == "Z"][0]["google_bulk_p_det"]
+    gx_b = [r for r in t1_rows if r["google_basis"] == "X"][0]["google_bulk_p_det"]
+    axes[0].axhline(gz_b, color="#e76f51", linestyle="--", linewidth=1.8, label=f"Google d=3 bZ Bulk ({gz_b:.3f})")
+    axes[0].axhline(gx_b, color="#264653", linestyle=":", linewidth=1.8, label=f"Google d=3 bX Bulk ({gx_b:.3f})")
     axes[0].set_xticks(x_sc); axes[0].set_xticklabels([s.title() for s in SCENARIOS])
     axes[0].set_ylabel("Mean Detector Activation Rate"); axes[0].set_title("WP4 Test 1: Detection-Event Rate Equivalence")
     axes[0].legend(frameon=False, fontsize=8); axes[0].grid(axis="y", alpha=0.3)
 
-    jsd_z = [r["jsd_16state_bits"] for r in t1_rows if r["google_basis"] == "Z"]
-    jsd_x = [r["jsd_16state_bits"] for r in t1_rows if r["google_basis"] == "X"]
-    axes[1].bar(x_sc - 0.18, jsd_z, width=0.35, label="vs Google bZ (d=3 boundary)", color="#e76f51")
-    axes[1].bar(x_sc + 0.18, jsd_x, width=0.35, label="vs Google bX (d=3 boundary)", color="#264653")
+    axes[1].bar(x_sc - 0.18, [r["jsd_16state_bits"] for r in t1_rows if r["google_basis"] == "Z"], width=0.35, label="vs Google bZ (d=3 boundary)", color="#e76f51")
+    axes[1].bar(x_sc + 0.18, [r["jsd_16state_bits"] for r in t1_rows if r["google_basis"] == "X"], width=0.35, label="vs Google bX (d=3 boundary)", color="#264653")
     axes[1].set_xticks(x_sc); axes[1].set_xticklabels([s.title() for s in SCENARIOS])
     axes[1].set_ylabel("16-State Pattern JSD (bits)"); axes[1].set_title("WP4 Test 1: 4-Check Pattern Divergence")
     axes[1].legend(frameon=False, fontsize=8); axes[1].grid(axis="y", alpha=0.3)
     fig.tight_layout(); fig.savefig(plots_dir / "fig_wp4_t1_detection_distributions.png", dpi=300); plt.close(fig)
 
-    # Fig 2: Spatial Phi Heatmaps (Google d=3 bZ vs AVID Correlated) + Cosine Similarity / MMD^2
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), dpi=300)
     im0 = axes[0].imshow(np.array(t2_matrices["google_d3_Z_bulk8"]["phi"]), vmin=-0.1, vmax=0.5, cmap="RdBu_r")
     axes[0].set_title("Google Sycamore d=3 (bZ Bulk-8 Phi)"); fig.colorbar(im0, ax=axes[0], fraction=0.046)
     im1 = axes[1].imshow(np.array(t2_matrices["avid_correlated_d8"]["phi"]), vmin=-0.1, vmax=0.5, cmap="RdBu_r")
     axes[1].set_title("AVID-DQ Correlated (D_8 Phi)"); fig.colorbar(im1, ax=axes[1], fraction=0.046)
-    t2_z = [r for r in t2_rows if r["google_basis"] == "Z"]
-    t2_x = [r for r in t2_rows if r["google_basis"] == "X"]
-    axes[2].bar(x_sc - 0.18, [r["phi_pattern_cosine_sim"] for r in t2_z], width=0.35, label="Cosine Sim vs bZ", color="#2a9d8f")
-    axes[2].bar(x_sc + 0.18, [r["phi_pattern_cosine_sim"] for r in t2_x], width=0.35, label="Cosine Sim vs bX", color="#2e86ab")
+    axes[2].bar(x_sc - 0.18, [r["phi_pattern_cosine_sim"] for r in t2_rows if r["google_basis"] == "Z"], width=0.35, label="Cosine Sim vs bZ", color="#2a9d8f")
+    axes[2].bar(x_sc + 0.18, [r["phi_pattern_cosine_sim"] for r in t2_rows if r["google_basis"] == "X"], width=0.35, label="Cosine Sim vs bX", color="#2e86ab")
     axes[2].set_xticks(x_sc); axes[2].set_xticklabels([s.title() for s in SCENARIOS], rotation=15)
     axes[2].set_ylabel("Off-Diagonal |Phi| Cosine Similarity"); axes[2].set_title("WP4 Test 2: Spatial Structure Alignment")
     axes[2].legend(frameon=False, fontsize=8); axes[2].grid(axis="y", alpha=0.3)
     fig.tight_layout(); fig.savefig(plots_dir / "fig_wp4_t2_spatial_correlations_and_mi.png", dpi=300); plt.close(fig)
 
-    # Fig 3: Temporal round-by-round profile & ACF/Drift summary
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.5), dpi=300)
     by_s: Dict[str, Tuple[List[int], List[float]]] = {}
     for rr in t3_round_rows:
         t_list, v_list = by_s.setdefault(rr["series_name"], ([], []))
         t_list.append(rr["round_t"]); v_list.append(rr["mean_detection_rate"])
-    for nm, col, ls in [
-        ("google_d3_Z_r25", "#e76f51", "-o"),
-        ("google_d3_X_r25", "#e9c46a", "-s"),
-        ("google_d5_Z_r25", "#c0392b", "--^"),
-        ("avid_correlated_r25_block", "#2a9d8f", "-"),
-        ("avid_burst_r25_block", "#2e86ab", "--"),
-    ]:
+    for nm, ls in [("google_d3_Z_r25", "-o"), ("google_d3_X_r25", "-s"), ("google_d5_Z_r25", "--^"), ("avid_correlated_r25_block", "-"), ("avid_burst_r25_block", "--")]:
         if nm in by_s:
             axes[0].plot(by_s[nm][0], by_s[nm][1], ls, markersize=3, label=nm)
-    axes[0].set_xlabel("Round Index t"); axes[0].set_ylabel("Mean Detection Fraction")
-    axes[0].set_title("WP4 Test 3: 25-Round Temporal Detection Profiles"); axes[0].legend(frameon=False, fontsize=7); axes[0].grid(alpha=0.3)
-
+    axes[0].set_xlabel("Round Index t"); axes[0].set_ylabel("Mean Detection Fraction"); axes[0].set_title("WP4 Test 3: 25-Round Detection Profiles")
+    axes[0].legend(frameon=False, fontsize=7); axes[0].grid(alpha=0.3)
     names_3 = [r["series_name"].replace("_r25", "").replace("_block", "") for r in t3_summary_rows]
-    acfs_3 = [r["within_sequence_lag1_acf_mean"] for r in t3_summary_rows]
-    axes[1].barh(range(len(names_3)), acfs_3, color="#264653")
+    axes[1].barh(range(len(names_3)), [r["within_sequence_lag1_acf_mean"] for r in t3_summary_rows], color="#264653")
     axes[1].set_yticks(range(len(names_3))); axes[1].set_yticklabels(names_3, fontsize=8)
-    axes[1].set_xlabel("Mean Lag-1 Within-Shot ACF"); axes[1].set_title("WP4 Test 3: Temporal Lag-1 Autocorrelation")
-    axes[1].grid(axis="x", alpha=0.3)
+    axes[1].set_xlabel("Mean Lag-1 Within-Shot ACF"); axes[1].set_title("WP4 Test 3: Lag-1 Autocorrelation"); axes[1].grid(axis="x", alpha=0.3)
     fig.tight_layout(); fig.savefig(plots_dir / "fig_wp4_t3_temporal_dynamics_and_acf.png", dpi=300); plt.close(fig)
 
-    # Fig 4: Test 4 Logical Decoding LER Comparison (with 95% CIs)
     fig, ax = plt.subplots(figsize=(10.5, 4.8), dpi=300)
     conds = [(3, "Z"), (3, "X"), (5, "Z"), (5, "X")]
     decs = ["static_majority_prior", "avid_eb_llr_compatible", "google_pymatching", "google_correlated_matching"]
     cols_d = ["#8d99ae", "#2a9d8f", "#2e86ab", "#e76f51"]
     x_c = np.arange(len(conds))
-    w_bar = 0.19
     for idx_d, (dn, col) in enumerate(zip(decs, cols_d)):
-        vals = []
-        for (d_v, b_v) in conds:
-            match = [r for r in t4_bench_rows if r["distance"] == d_v and r["basis"] == b_v and r["decoder"] == dn]
-            vals.append(100.0 * match[0]["ler"] if match else 0.0)
-        ax.bar(x_c + (idx_d - 1.5) * w_bar, vals, width=w_bar, label=dn, color=col)
+        vals = [100.0 * ([r for r in t4_bench_rows if r["distance"] == dv and r["basis"] == bv and r["decoder"] == dn][0]["ler"]) for dv, bv in conds]
+        ax.bar(x_c + (idx_d - 1.5) * 0.19, vals, width=0.19, label=dn, color=col)
     ax.set_xticks(x_c); ax.set_xticklabels([f"d={d} b{b}" for d, b in conds])
-    ax.set_ylabel("Experimental Test LER (%)"); ax.set_title("WP4 Test 4: Compatible Logical Decoding Performance on Google Test Split (1.3M Shots)")
+    ax.set_ylabel("Experimental Test LER (%)"); ax.set_title("WP4 Test 4: Compatible Logical Decoding on Google Test Split (1.3M Shots)")
     ax.legend(frameon=False, fontsize=8); ax.grid(axis="y", alpha=0.3)
     fig.tight_layout(); fig.savefig(plots_dir / "fig_wp4_t4_decoder_ler_comparison.png", dpi=300); plt.close(fig)
 
-    # Fig 5: Test 5 Cross-Condition & Bidirectional Transfer
     fig, ax = plt.subplots(figsize=(11.5, 5.0), dpi=300)
-    tnames = [r["transfer_task"] for r in t5_rows]
-    y_pos = np.arange(len(tnames))
+    y_pos = np.arange(len(t5_rows))
     ax.barh(y_pos - 0.18, [100.0 * r["transfer_ler"] for r in t5_rows], height=0.35, label="Cross-Condition Transfer LER (%)", color="#e76f51")
     ax.barh(y_pos + 0.18, [100.0 * r["in_domain_ler"] for r in t5_rows], height=0.35, label="In-Domain Target LER (%)", color="#2a9d8f")
-    ax.set_yticks(y_pos); ax.set_yticklabels(tnames, fontsize=8)
-    ax.set_xlabel("Held-Out Logical Error Rate (%)"); ax.set_title("WP4 Test 5: Cross-Condition & AVID-DQ <-> Google Generalization")
+    ax.set_yticks(y_pos); ax.set_yticklabels([r["transfer_task"] for r in t5_rows], fontsize=8)
+    ax.set_xlabel("Held-Out Logical Error Rate (%)"); ax.set_title("WP4 Test 5: Cross-Condition & Bidirectional Transfer")
     ax.legend(frameon=False); ax.grid(axis="x", alpha=0.3)
     fig.tight_layout(); fig.savefig(plots_dir / "fig_wp4_t5_cross_condition_transfer.png", dpi=300); plt.close(fig)
 
-    # Consolidate Summary JSON & Markdown Report
     summary = {
         "schema_version": "avid-dq-wp4-v1.0.0",
         "git_commit": prov["git"]["git_commit"],
@@ -841,73 +779,53 @@ def run_wp4_external_validation(
         "# WP4 Report: External Validation of AVID-DQ vs. Google Sycamore Surface-Code Dataset",
         "",
         f"- **Git Commit (`C_code`):** `{prov['git']['git_commit']}`",
-        f"- **External Hardware Benchmark:** `Bauxitiego/surface-code-syndromes` (Zenodo `6804040` ML-ready Sycamore release; `{len(g_test)}` experiments, `{summary['google_test_shots_total']}` held-out `test` shots across `d=3,5` and bases `X,Z`)",
+        f"- **External Hardware Benchmark:** `Bauxitiego/surface-code-syndromes` (Zenodo `6804040`; `{len(g_test)}` experiments, `{summary['google_test_shots_total']}` held-out `test` shots across `d=3,5` and bases `X,Z`)",
         f"- **AVID-DQ Source (Read-Only):** `dataset/main/` (`{avid['n_shots']}` continuous shots across `96` trajectories)",
         "- **Feature Alignment Spec:** [WP4_FEATURE_MAPPING_AND_EXECUTABILITY.md](WP4_FEATURE_MAPPING_AND_EXECUTABILITY.md)",
         "",
-        "## Test 1 — Detection-Event Distribution Equivalence (`d=3` & `d=5` Marginals)",
+        "## Test 1 — Detection-Event Distribution Equivalence",
         "| Google Basis (`d=3`) | AVID Scenario | Google Bulk `p_det` | AVID `p_det` | 16-State JSD (bits) | Active-Count W1 |",
         "| :--- | :--- | ---: | ---: | ---: | ---: |",
     ]
     for r in t1_rows:
-        report_lines.append(
-            f"| `{r['google_basis']}` | `{r['avid_scenario']}` | {r['google_bulk_p_det']:.4f} | {r['avid_p_det']:.4f} | {r['jsd_16state_bits']:.5f} | {r['wasserstein_active_count']:.5f} |"
-        )
+        report_lines.append(f"| `{r['google_basis']}` | `{r['avid_scenario']}` | {r['google_bulk_p_det']:.4f} | {r['avid_p_det']:.4f} | {r['jsd_16state_bits']:.5f} | {r['wasserstein_active_count']:.5f} |")
     report_lines += [
-        "",
-        "- **Plot:** [fig_wp4_t1_detection_distributions.png](../plots/fig_wp4_t1_detection_distributions.png)",
-        "",
-        "## Test 2 — Spatial Correlation & Dependency Structure (`D_8` / `CompatVec-12` Group MMD²)",
+        "", "- **Plot:** [fig_wp4_t1_detection_distributions.png](../plots/fig_wp4_t1_detection_distributions.png)", "",
+        "## Test 2 — Spatial Correlation & Dependency Structure",
         "| Google Basis (`d=3`) | AVID Scenario | Google max `|phi|` | AVID max `|phi|` | `|Phi|` Cosine Sim | Group `MMD^2` (`p`) |",
         "| :--- | :--- | ---: | ---: | ---: | ---: |",
     ]
     for r in t2_rows:
-        report_lines.append(
-            f"| `{r['google_basis']}` | `{r['avid_scenario']}` | {r['google_max_abs_phi']:.4f} | {r['avid_max_abs_phi']:.4f} | {r['phi_pattern_cosine_sim']:.4f} | {r['compat12_group_mmd2']:.4f} (`p={r['compat12_group_mmd_p']:.3f}`) |"
-        )
+        report_lines.append(f"| `{r['google_basis']}` | `{r['avid_scenario']}` | {r['google_max_abs_phi']:.4f} | {r['avid_max_abs_phi']:.4f} | {r['phi_pattern_cosine_sim']:.4f} | {r['compat12_group_mmd2']:.4f} (`p={r['compat12_group_mmd_p']:.3f}`) |")
     report_lines += [
-        "",
-        "- **Limitation Enforced:** Detector correlations (`phi`, MI) capture statistical co-occurrence induced by multi-qubit circuits and drift, not direct physical `XX/XZ/ZZ` hardware crosstalk.",
-        "- **Plot:** [fig_wp4_t2_spatial_correlations_and_mi.png](../plots/fig_wp4_t2_spatial_correlations_and_mi.png)",
-        "",
+        "", "- **Limitation:** Detector correlations (`phi`, MI) capture statistical co-occurrence induced by multi-qubit circuits and drift, not direct physical `XX/XZ/ZZ` crosstalk.",
+        "- **Plot:** [fig_wp4_t2_spatial_correlations_and_mi.png](../plots/fig_wp4_t2_spatial_correlations_and_mi.png)", "",
         "## Test 3 — Temporal Noise Dynamics (`r=25` Sequences)",
         "| Series | Timesteps | Mean Bulk Rate | Boundary `t=0` / `t=R` | Lag-1 Shot ACF | Linear Drift Slope |",
         "| :--- | ---: | ---: | :---: | ---: | ---: |",
     ]
     for r in t3_summary_rows:
-        report_lines.append(
-            f"| `{r['series_name']}` | {r['timesteps']} | {r['mean_bulk_rate']:.4f} | {r['boundary_t0_rate']:.4f} / {r['boundary_tR_rate']:.4f} | {r['within_sequence_lag1_acf_mean']:.4f} | {r['bulk_linear_drift_slope']:.5f} |"
-        )
+        report_lines.append(f"| `{r['series_name']}` | {r['timesteps']} | {r['mean_bulk_rate']:.4f} | {r['boundary_t0_rate']:.4f} / {r['boundary_tR_rate']:.4f} | {r['within_sequence_lag1_acf_mean']:.4f} | {r['bulk_linear_drift_slope']:.5f} |")
     report_lines += [
-        "",
-        "- **Plot:** [fig_wp4_t3_temporal_dynamics_and_acf.png](../plots/fig_wp4_t3_temporal_dynamics_and_acf.png)",
-        "",
+        "", "- **Plot:** [fig_wp4_t3_temporal_dynamics_and_acf.png](../plots/fig_wp4_t3_temporal_dynamics_and_acf.png)", "",
         "## Test 4 — Logical Decoding Performance on Google Test Split",
         "| Condition | Decoder | Coverage | Test LER (95% Wilson CI) | Rel vs PyMatching |",
         "| :--- | :--- | ---: | :--- | ---: |",
     ]
     for r in t4_bench_rows:
-        report_lines.append(
-            f"| `d={r['distance']} b{r['basis']}` | `{r['decoder']}` | {100*r['coverage_fraction']:.1f}% | {100*r['ler']:.3f}% [{100*r['wilson_ci95_lo']:.3f}%, {100*r['wilson_ci95_hi']:.3f}%] | {r['rel_ler_reduction_vs_pymatching_pct']:+.2f}% |"
-        )
+        report_lines.append(f"| `d={r['distance']} b{r['basis']}` | `{r['decoder']}` | {100*r['coverage_fraction']:.1f}% | {100*r['ler']:.3f}% [{100*r['wilson_ci95_lo']:.3f}%, {100*r['wilson_ci95_hi']:.3f}%] | {r['rel_ler_reduction_vs_pymatching_pct']:+.2f}% |")
     report_lines += [
         "",
-        f"- **`d=3, r=1` 16-State Exact Boundary Floor:** `bZ` `H(L|S)={d3_r1_boundary_h['Z']['empirical_h_l_given_s_bits']}` bits (`Bayes Floor={100*d3_r1_boundary_h['Z']['boundary_16state_bayes_floor_ler']:.3f}%` vs `PyMatching={100*d3_r1_boundary_h['Z']['pymatching_ler']:.3f}%`), `bX` `H(L|S)={d3_r1_boundary_h['X']['empirical_h_l_given_s_bits']}` bits (`Bayes Floor={100*d3_r1_boundary_h['X']['boundary_16state_bayes_floor_ler']:.3f}%` vs `PyMatching={100*d3_r1_boundary_h['X']['pymatching_ler']:.3f}%`).",
-        "- **Scope Caveat:** `avid_eb_llr_compatible` runs AVID's empirical-Bayes adaptive weighting rule cleanly over compatible detector summary features without requiring physical Stim `.dem` qubit lattices; direct raw single-round `[[9,1,3]]` `aa_qec_top` RTL execution is excluded on multi-round space-time Sycamore streams.",
-        "- **Plot:** [fig_wp4_t4_decoder_ler_comparison.png](../plots/fig_wp4_t4_decoder_ler_comparison.png)",
-        "",
+        f"- **`d=3, r=1` 16-State Boundary Floor:** `bZ` `H(L|S)={d3_r1_boundary_h['Z']['empirical_h_l_given_s_bits']}` bits (`Bayes Floor={100*d3_r1_boundary_h['Z']['boundary_16state_bayes_floor_ler']:.3f}%` vs `PyMatching={100*d3_r1_boundary_h['Z']['pymatching_ler']:.3f}%`), `bX` `H(L|S)={d3_r1_boundary_h['X']['empirical_h_l_given_s_bits']}` bits (`Bayes Floor={100*d3_r1_boundary_h['X']['boundary_16state_bayes_floor_ler']:.3f}%` vs `PyMatching={100*d3_r1_boundary_h['X']['pymatching_ler']:.3f}%`).",
+        "- **Plot:** [fig_wp4_t4_decoder_ler_comparison.png](../plots/fig_wp4_t4_decoder_ler_comparison.png)", "",
         "## Test 5 — Cross-Condition Generalization & Bidirectional `AVID-DQ <-> Google` Transfer",
         "| Transfer Task | Transfer LER | In-Domain LER | Transfer Gap | Transfer ECE |",
         "| :--- | ---: | ---: | ---: | ---: |",
     ]
     for r in t5_rows:
-        report_lines.append(
-            f"| `{r['transfer_task']}` | {100*r['transfer_ler']:.3f}% | {100*r['in_domain_ler']:.3f}% | {100*r['transfer_gap_ler']:+.3f} pp | {r['transfer_ece']:.4f} |"
-        )
+        report_lines.append(f"| `{r['transfer_task']}` | {100*r['transfer_ler']:.3f}% | {100*r['in_domain_ler']:.3f}% | {100*r['transfer_gap_ler']:+.3f} pp | {r['transfer_ece']:.4f} |")
     report_lines += [
-        "",
-        "- **Plot:** [fig_wp4_t5_cross_condition_transfer.png](../plots/fig_wp4_t5_cross_condition_transfer.png)",
-        "",
+        "", "- **Plot:** [fig_wp4_t5_cross_condition_transfer.png](../plots/fig_wp4_t5_cross_condition_transfer.png)", "",
         "## Mandatory Scientific Limitations",
         "1. Detector correlations (`phi`, MI) do not establish direct physical `XX`, `XZ`, or `ZZ` qubit crosstalk.",
         "2. Google Sycamore hardware runs do not contain controlled labels corresponding to AVID-DQ synthetic burst or drift regimes.",
