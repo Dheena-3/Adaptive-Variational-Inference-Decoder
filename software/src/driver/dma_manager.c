@@ -27,14 +27,20 @@ static inline void dma_memory_barrier(void) {
 }
 
 static inline void dma_reg_write(void *base, uint32_t off, uint32_t val) {
-    volatile uint32_t *r = (volatile uint32_t *)((uint8_t *)base + off);
-    *r = val;
+    if ((base == NULL) || ((off & 0x3U) != 0U) || (off >= (uint32_t)DMA_MAP_SIZE)) {
+        return;
+    }
+    volatile uint32_t *regs = base;
+    regs[off >> 2U] = val;
     dma_memory_barrier();
 }
 
-static inline uint32_t dma_reg_read(void *base, uint32_t off) {
-    volatile uint32_t *r = (volatile uint32_t *)((uint8_t *)base + off);
-    uint32_t v = *r;
+static inline uint32_t dma_reg_read(const void *base, uint32_t off) {
+    if ((base == NULL) || ((off & 0x3U) != 0U) || (off >= (uint32_t)DMA_MAP_SIZE)) {
+        return 0U;
+    }
+    const volatile uint32_t *regs = base;
+    uint32_t v = regs[off >> 2U];
     dma_memory_barrier();
     return v;
 }

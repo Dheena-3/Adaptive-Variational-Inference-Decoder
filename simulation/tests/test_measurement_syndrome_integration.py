@@ -180,8 +180,8 @@ def test_measurement_noise_changes_observations_without_changing_physical_faults
 
 def test_syndrome_calculations_match_canonical_css_matrices():
     code = build_rotated_d3_code()
-    hx = np.asarray(code.hx, dtype=np.uint8)
-    hz = np.asarray(code.hz, dtype=np.uint8)
+    hx = np.asarray(code.Hx, dtype=np.uint8)
+    hz = np.asarray(code.Hz, dtype=np.uint8)
     encoder = SampleEncoder(rounds_per_composite_sample=1)
     samples = _make_composite_samples(
         30,

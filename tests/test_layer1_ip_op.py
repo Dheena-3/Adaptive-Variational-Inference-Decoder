@@ -18,8 +18,8 @@ from simulation.stimulus.packet_codec import pack_packet_u64, unpack_packet_u64
 def test_layer1_ip_to_op_end_to_end():
     # IP 1: Code Geometry (Rotated d=3 CSS)
     code = build_rotated_d3_code()
-    assert code.hx.shape == (4, 9) and code.hz.shape == (4, 9)
-    assert np.all(((code.hx @ code.hz.T) % 2) == 0)
+    assert code.Hx.shape == (4, 9) and code.Hz.shape == (4, 9)
+    assert np.all(((code.Hx @ code.Hz.T) % 2) == 0)
 
     # IP 2: 16-PD Registry & Active Generators
     pd_reg = PDRegistry().load()

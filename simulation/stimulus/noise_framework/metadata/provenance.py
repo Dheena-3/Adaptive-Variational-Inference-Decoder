@@ -34,8 +34,8 @@ def sha256_file_bytes(path: str | Path) -> str:
 def compute_code_geometry_hash() -> str:
     code = build_rotated_d3_code()
     payload = {
-        "hx": code.hx.tolist(),
-        "hz": code.hz.tolist(),
+        "hx": code.Hx.tolist(),
+        "hz": code.Hz.tolist(),
         "logical_x": code.logical_X.tolist(),
         "logical_z": code.logical_Z.tolist(),
     }

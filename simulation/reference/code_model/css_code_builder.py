@@ -64,11 +64,11 @@ class RotatedSurfaceCode:
     zz_edges: List[Tuple[int, int]]
 
     @property
-    def hx(self) -> np.ndarray:
+    def hx_matrix(self) -> np.ndarray:
         return self.Hx
 
     @property
-    def hz(self) -> np.ndarray:
+    def hz_matrix(self) -> np.ndarray:
         return self.Hz
 
     def build_tanner_tables(self, max_deg: int = 4, basis: str = "X") -> Dict[str, object]:
