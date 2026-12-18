@@ -8,3 +8,4 @@
 - **Conditioning & Rank:** Obs-82 sample condition number `1.15e+15` -> Ledoit-Wolf shrinkage (`rho=0.0039`) reduces `cond` to `9482.60`; Obs-82 effective rank `r_eff=20.18` / `PR=12.28`.
 - **Separated ESS & Power:** Kish clustering ESS `= 143.5` epochs; Geyer autocorrelation ESS `= 1234.9` epochs; Cohen overall MDE (`90%` power) `= 1.2145%`.
 - **Identifiability Boundary:** 16-state structural rank `9/21` vs 32-state calibration rank `13/21`.
+- **WP4 External Validation (`Bauxitiego/surface-code-syndromes`):** Evaluated `130` Sycamore experiments (`1,300,000` test shots + `325,000` sampled train shots) against `393,216` AVID-DQ shots — `T1` 16-state JSD `0.02983-0.07475` bits; `T2` `|Phi|` cosine `0.5486-0.5692`, CompatVec-12 `MMD^2 = 1.5380-1.7115`; `T4` `d=3 Z` `avid_eb` `40.247%` vs `PyMatching` `28.470%`; `T5` transfer `AVID->Google d=3` `39.755%`, `Google d=3->AVID` `48.417%`.

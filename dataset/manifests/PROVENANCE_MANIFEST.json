@@ -1,10 +1,10 @@
 {
   "schema_version": "avid-dq-provenance-v1",
-  "timestamp_utc": "2026-12-17T20:56:03Z",
+  "timestamp_utc": "2026-12-18T07:40:40Z",
   "execution_environment": "gcs_cloud_shell",
   "platform": "Linux-6.18.66+-x86_64-with-glibc2.39",
   "git": {
-    "git_commit": "861a84881c3115a3256c075b4849d86b733557cf",
+    "git_commit": "1aba0898a6ab018097ad131f9d97ba675e36d429",
     "git_branch": "AVID_EPJ_Patches",
     "working_tree_clean": true,
     "raw_working_tree_clean": false,
@@ -12,8 +12,8 @@
   },
   "toolchain": {
     "python_version": "3.12.3",
-    "numpy_version": "2.5.5",
-    "scipy_version": "1.18.1",
+    "numpy_version": "2.4.6",
+    "scipy_version": "1.17.1",
     "hostname": "cs-198042033213-default"
   },
   "config_sha256": {

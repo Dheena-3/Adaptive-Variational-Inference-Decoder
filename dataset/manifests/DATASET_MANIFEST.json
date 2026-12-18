@@ -2,11 +2,11 @@
   "dataset_version": "avid-dq-v1.0.0",
   "source_layer": "layer1_canonical_stimulus_only",
   "git_commit": "861a84881c3115a3256c075b4849d86b733557cf",
-  "artifact_count": 108,
+  "artifact_count": 133,
   "artifacts": {
     "README.md": {
-      "bytes": 1368,
-      "sha256": "2945be9c501d1f47116d7b68b2c5f8754518325880acd42f3cc4319892d646e5"
+      "bytes": 1712,
+      "sha256": "6bb85b10dd35b6d8753d9c6dc81602a14ab12f2cda69b80fe617252b35be7f8f"
     },
     "logs/pipeline_execution.log": {
       "bytes": 440,
@@ -57,12 +57,12 @@
       "sha256": "09cbbb94ee78d4b76af02df82ec5f4807a38269ab3bf1d8551150d251ae87ee9"
     },
     "reports/AVID_DQ_EXECUTIVE_SUMMARY.md": {
-      "bytes": 1128,
-      "sha256": "888470793cbaa596470961d1398f90ea2d090d94e0af232814919acd273dd6c7"
+      "bytes": 1578,
+      "sha256": "f6511c1e9dc9047d5488009a85946c69f49d7a3448b308022f5e534a5435bec9"
     },
     "reports/AVID_DQ_FINAL_CONSOLIDATED_REPORT.md": {
-      "bytes": 2416,
-      "sha256": "70ab6f997608a84d2af076323a54c4dd70ccdc0fd559d111ced2464bbc39666f"
+      "bytes": 6825,
+      "sha256": "0f61698ec2ae6a345e3d58e143d72381de18e32dedb6f2d249381cc9f94582d3"
     },
     "reports/AVID_DQ_PROTOCOL_AND_CORRECTIONS.md": {
       "bytes": 11370,
@@ -435,6 +435,106 @@
     "wp3_complexity/tests/test_wp3_complexity.py": {
       "bytes": 2142,
       "sha256": "3e5d3e1e715f6fb6f0c70b290067fc74d73304eaaf19ef5c1b00f0eecc9a8eff"
+    },
+    "wp4_google_external_validation/configs/comparison_policy.yaml": {
+      "bytes": 1298,
+      "sha256": "ff06222548dd5d36d3c990c4c949c523e8d1678a1a6bfee33ad9fd1ebba5f31d"
+    },
+    "wp4_google_external_validation/configs/google_dataset.yaml": {
+      "bytes": 1037,
+      "sha256": "c30bf35f3a0f6406edc9bde00ed1bee0b501ca48f6b2c3bc381b0c4692ad6893"
+    },
+    "wp4_google_external_validation/logs/wp4_google_validation.log": {
+      "bytes": 2167,
+      "sha256": "2ae06ce5cd9a09ae7944c28921288e07cada993ceb9a203b29ea92cb91d8ff6e"
+    },
+    "wp4_google_external_validation/plots/fig_wp4_t1_detection_distributions.png": {
+      "bytes": 183161,
+      "sha256": "0ecbf31cec7f99758a2015f9024e48dcfec96b78d28ad47fb5e2b4264a7d7779"
+    },
+    "wp4_google_external_validation/plots/fig_wp4_t2_spatial_correlations_and_mi.png": {
+      "bytes": 199137,
+      "sha256": "1560621865396fdb273f8ef576023217a50943b0e6d955ff124d9340213a6dc5"
+    },
+    "wp4_google_external_validation/plots/fig_wp4_t3_temporal_dynamics_and_acf.png": {
+      "bytes": 297467,
+      "sha256": "198be52613920c2c8e89d24ed30638142f63174bc6424d2587eabf69904136a1"
+    },
+    "wp4_google_external_validation/plots/fig_wp4_t4_decoder_ler_comparison.png": {
+      "bytes": 113224,
+      "sha256": "58e1c8155f49b48165ebf4b4032da527dde5a9cde74b5eb967ba8d5479d7fc4c"
+    },
+    "wp4_google_external_validation/plots/fig_wp4_t5_cross_condition_transfer.png": {
+      "bytes": 148713,
+      "sha256": "0225937cc683a542306e04cfb2be7734358adfe0d665a5a13805428e3d82e7ca"
+    },
+    "wp4_google_external_validation/reports/WP4_FEATURE_MAPPING_AND_EXECUTABILITY.md": {
+      "bytes": 6606,
+      "sha256": "14dfc9b22297f619af0f1819694e80a7d83522527fa56fef5cc5fbe659dd7bac"
+    },
+    "wp4_google_external_validation/reports/WP4_GOOGLE_EXTERNAL_VALIDATION_REPORT.md": {
+      "bytes": 6755,
+      "sha256": "05623970279ab5e9a963242c2081fb1a1e6670800df747875922b082f0f4bb04"
+    },
+    "wp4_google_external_validation/results/t1_16state_boundary_histograms.csv": {
+      "bytes": 1693,
+      "sha256": "bbc30ea2e50ec98b37f7d15332b5c5a95ec2b82e065c895193755fc8439d968f"
+    },
+    "wp4_google_external_validation/results/t1_detection_distribution_comparison.csv": {
+      "bytes": 864,
+      "sha256": "dbf6d4091597757c652c02f0ebcdf8f3e98f258b71014c15b2ef41714c1a62cb"
+    },
+    "wp4_google_external_validation/results/t2_correlation_matrices_d3.json": {
+      "bytes": 23300,
+      "sha256": "615e5ce62c9b1bcc29a868416db904cb08cb50161d1347e5139257d25af520d3"
+    },
+    "wp4_google_external_validation/results/t2_spatial_correlation_metrics.csv": {
+      "bytes": 852,
+      "sha256": "b46949891777a3ead52e8e05112aa7a6404b4bb9c71f682fc3cf45360e3a6776"
+    },
+    "wp4_google_external_validation/results/t3_temporal_dynamics_by_round.csv": {
+      "bytes": 6478,
+      "sha256": "4b01686deae8e52ac1cf06f07f9e9e015b9ef9640a36bad9fbeab1bd671b9e46"
+    },
+    "wp4_google_external_validation/results/t3_temporal_summary_metrics.csv": {
+      "bytes": 854,
+      "sha256": "1609baaa42aa4740f3dc0d7e4280f443474591a9a6ea59277b0c9fdb7cd11d8c"
+    },
+    "wp4_google_external_validation/results/t4_logical_decoding_benchmarks.csv": {
+      "bytes": 1510,
+      "sha256": "dcdcb2e8ce6025ebc5bbfeefa6e8e10b4c2daf534009a72dc2e5ba8c25e9cc39"
+    },
+    "wp4_google_external_validation/results/t4_paired_mcnemar_comparisons.csv": {
+      "bytes": 1071,
+      "sha256": "ff84f673767a4e23b8fc8f11601240f874edb232ca16c45dfbc39cc5863265a3"
+    },
+    "wp4_google_external_validation/results/t5_cross_condition_generalization.csv": {
+      "bytes": 1085,
+      "sha256": "35eb4d3b4e54c482435600278ddb540a291832adc49677eecc5af6a22e33c627"
+    },
+    "wp4_google_external_validation/results/wp4_validation_summary.json": {
+      "bytes": 22798,
+      "sha256": "59b1fc4b9e0c7d98a6d84d1f03d74751ac0b1ce9994071343e324b944372dcab"
+    },
+    "wp4_google_external_validation/tests/test_cross_condition_generalization.py": {
+      "bytes": 1625,
+      "sha256": "48ce7b8ef4911a7076dd9ec7c611987f069a17ca66c4af4549456dc289238e52"
+    },
+    "wp4_google_external_validation/tests/test_detection_distribution.py": {
+      "bytes": 2181,
+      "sha256": "f703c3419dd6814ab520d28e9d1155677719305148ceacd3d6b89a148036b2e6"
+    },
+    "wp4_google_external_validation/tests/test_logical_decoder_performance.py": {
+      "bytes": 1659,
+      "sha256": "3f61ae905f127d87c4fbead9e066b2879d7398bdb6d7b5725cde63d2858ad246"
+    },
+    "wp4_google_external_validation/tests/test_spatial_correlations.py": {
+      "bytes": 1862,
+      "sha256": "fa60fa6b0d90540cf3819388ee03c114bcc990e02ba3333e9a29e9bcca4dd6f2"
+    },
+    "wp4_google_external_validation/tests/test_temporal_dynamics.py": {
+      "bytes": 1706,
+      "sha256": "1d9ab313b414e28622f87977eaec67353e72529a496154c67bb0822ddacb303c"
     }
   }
 }
