@@ -32,4 +32,4 @@ def test_wp5_statistical_metric_primitives() -> None:
     ece = expected_calibration_error(np.array([0, 0, 1, 1]), np.array([0.1, 0.1, 0.9, 0.9]), n_bins=5)
     assert abs(ece - 0.1) < 1e-6
     mc = mcnemar_exact_or_chi2(np.array([1, 1, 1, 0]), np.array([0, 0, 1, 1]), np.array([1, 1, 1, 1]))
-    assert mc["n01_a_better"] == 1 and mc["n10_b_better"] == 1
+    assert mc["n01_a_better"] == 2 and mc["n10_b_better"] == 1
