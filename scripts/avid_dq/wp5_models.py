@@ -117,7 +117,7 @@ class MLPDecoder(nn.Module):
         node_feat_dim: int,
         meta_dim: int,
         out_dim: int = 1,
-        hidden: Tuple[int, int, int] = (192, 128, 64),
+        hidden: Tuple[int, int] = (128, 64),
         dropout: float = 0.10,
     ) -> None:
         super().__init__()
@@ -130,11 +130,7 @@ class MLPDecoder(nn.Module):
             nn.Linear(hidden[0], hidden[1]),
             nn.LayerNorm(hidden[1]),
             nn.GELU(),
-            nn.Dropout(dropout),
-            nn.Linear(hidden[1], hidden[2]),
-            nn.LayerNorm(hidden[2]),
-            nn.GELU(),
-            nn.Linear(hidden[2], out_dim),
+            nn.Linear(hidden[1], out_dim),
         )
 
     def forward(
@@ -160,8 +156,8 @@ class LSTMDecoder(nn.Module):
         node_feat_dim: int,
         meta_dim: int,
         out_dim: int = 1,
-        hidden_dim: int = 64,
-        num_layers: int = 2,
+        hidden_dim: int = 48,
+        num_layers: int = 1,
         dropout: float = 0.10,
     ) -> None:
         super().__init__()
@@ -271,9 +267,9 @@ class SpatiotemporalTransformerDecoder(nn.Module):
         node_feat_dim: int,
         meta_dim: int,
         out_dim: int = 1,
-        d_model: int = 32,
+        d_model: int = 24,
         n_heads: int = 4,
-        n_layers: int = 2,
+        n_layers: int = 1,
         dropout: float = 0.10,
     ) -> None:
         super().__init__()
@@ -372,8 +368,8 @@ class GNNDecoder(nn.Module):
         meta_dim: int,
         topology: str = "google_d3",
         out_dim: int = 1,
-        d_model: int = 40,
-        n_layers: int = 3,
+        d_model: int = 24,
+        n_layers: int = 2,
         dropout: float = 0.10,
     ) -> None:
         super().__init__()

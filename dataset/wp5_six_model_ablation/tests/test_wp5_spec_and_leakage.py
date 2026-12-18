@@ -20,7 +20,7 @@ def test_wp5_frozen_specification_structure() -> None:
     rl = cfg["shortlist_4_plus_2"]["reinforcement_learning_controllers"]
     assert [m["id"] for m in sup] == ["mlp", "lstm", "st_transformer", "gnn"]
     assert [m["id"] for m in rl] == ["dqn", "r2d2"]
-    assert cfg["track_a_google_d3"]["split_protocol"] == "4_fold_leave_one_center_out_experiment_disjoint"
+    assert cfg["track_a_google_d3"]["split_protocol"] == "2_fold_center_grouped_experiment_disjoint"
     assert cfg["track_b_avid_dq"]["split_protocol"] == "trajectory_disjoint_48_train_16_val_32_test"
     assert cfg["track_a_google_d3"]["rl_budget"]["simulator_calibration_source"] == "fold_train_centers_only"
 

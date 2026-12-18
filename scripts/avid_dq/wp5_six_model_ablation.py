@@ -198,27 +198,20 @@ def _load_google_d3_split(
 
         n = len(sel_idx)
         buf_syn = np.zeros((n, GOOGLE_T_MAX, GOOGLE_W_MAX), dtype=np.uint8)
-        lbl = np.empty(n, dtype=np.uint8)
-        pym = np.empty(n, dtype=np.uint8)
-        cor = np.empty(n, dtype=np.uint8)
-        tn = np.empty(n, dtype=np.int8)
-        rnds = np.empty(n, dtype=np.int32)
-        bas = np.empty(n, dtype=np.uint8)
+        lbl = np.array([int(d["label"][i]) for i in sel_idx], dtype=np.uint8)
+        pym = np.array([int(d["pymatching"][i]) for i in sel_idx], dtype=np.uint8)
+        cor = np.array([int(d["correlated_matching"][i]) for i in sel_idx], dtype=np.uint8)
+        tn = np.array([-1 if d["tensor_network"][i] is None else int(d["tensor_network"][i]) for i in sel_idx], dtype=np.int8)
+        rnds = np.array([int(d["rounds"][i]) for i in sel_idx], dtype=np.int32)
+        bas = np.array([1 if str(d["basis"][i]) == "Z" else 0 for i in sel_idx], dtype=np.uint8)
         eids = np.empty(n, dtype=np.int32)
         cids = np.empty(n, dtype=np.int32)
 
+        by_shape: Dict[Tuple[int, int], List[Tuple[int, int]]] = {}
         for k, i in enumerate(sel_idx):
             ts = int(d["time_steps"][i])
             w = int(d["width"][i])
-            arr = np.asarray(d["syndrome"][i], dtype=np.uint8).reshape(ts, w)
-            buf_syn[k, :ts, :w] = arr
-            lbl[k] = int(d["label"][i])
-            pym[k] = int(d["pymatching"][i])
-            cor[k] = int(d["correlated_matching"][i])
-            tn_v = d["tensor_network"][i]
-            tn[k] = -1 if tn_v is None else int(tn_v)
-            rnds[k] = int(d["rounds"][i])
-            bas[k] = 1 if str(d["basis"][i]) == "Z" else 0
+            by_shape.setdefault((ts, w), []).append((k, i))
             en = str(d["experiment"][i])
             if en not in exp_to_id:
                 exp_to_id[en] = len(exp_names)
@@ -226,6 +219,12 @@ def _load_google_d3_split(
                 exp_centers.append(_parse_center(en))
             eids[k] = exp_to_id[en]
             cids[k] = ctr_to_id.get(_parse_center(en), -1)
+
+        syns_col = d["syndrome"]
+        for (ts, w), pairs in by_shape.items():
+            ks = np.array([p[0] for p in pairs], dtype=np.int32)
+            mat = np.array([syns_col[p[1]] for p in pairs], dtype=np.uint8).reshape(len(pairs), ts, w)
+            buf_syn[ks, :ts, :w] = mat
 
         chunks_syn.append(buf_syn)
         chunks_lbl.append(lbl)
@@ -373,8 +372,8 @@ def _run_google_supervised_fold(
         probs_list: List[np.ndarray] = []
         t0 = time.perf_counter()
         with torch.no_grad():
-            for s in range(0, len(indices), 2048):
-                b_idx = indices[s : s + 2048]
+            for s in range(0, len(indices), 4096):
+                b_idx = indices[s : s + 4096]
                 nf, vm, rid, meta = _prepare_google_batch_tensors(
                     src_d["syn"][b_idx], src_d["rounds"][b_idx], src_d["basis_z"][b_idx], device
                 )
@@ -503,7 +502,7 @@ def run_track_a_google_d3(
     logger: logging.Logger,
     device: torch.device,
 ) -> Dict[str, Any]:
-    logger.info("=== Track A: Google Sycamore d=3 Experiment-Disjoint 4-Fold LOCO Ablation ===")
+    logger.info("=== Track A: Google Sycamore d=3 Experiment-Disjoint 2-Fold Center-Grouped Ablation ===")
     paths = ensure_google_dataset_files(cache_dir, logger)
     budget = cfg["track_a_google_d3"]["supervised_budget"]
     rl_budget = cfg["track_a_google_d3"]["rl_budget"]
@@ -521,16 +520,18 @@ def run_track_a_google_d3(
     model_meta_acc: Dict[str, List[Dict[str, Any]]] = {m: [] for m in SUPERVISED_IDS + ("dqn", "r2d2")}
     sim_rl_rows: List[Dict[str, Any]] = []
 
-    for fold_id, test_center in enumerate(CENTERS):
-        val_center = CENTERS[(fold_id + 1) % 4]
-        te_cid = CENTERS.index(test_center)
-        va_cid = CENTERS.index(val_center)
-        tr_cids = [i for i in range(4) if i not in (te_cid, va_cid)]
-
+    folds = [
+        ([0], 1, [2, 3]),  # Fold 0: train=3_5, val=5_3, test={5_7, 7_5}
+        ([2], 3, [0, 1]),  # Fold 1: train=5_7, val=7_5, test={3_5, 5_3}
+    ]
+    for fold_id, (tr_cids, va_cid, te_cids) in enumerate(folds):
         tr_idx = np.where(np.isin(train_d["center_id"], tr_cids))[0]
         va_idx = np.where(val_d["center_id"] == va_cid)[0]
-        te_idx = np.where(test_d["center_id"] == te_cid)[0]
-        logger.info(f"[Fold {fold_id}] train_c={[CENTERS[c] for c in tr_cids]} ({len(tr_idx)}), val_c={val_center} ({len(va_idx)}), test_c={test_center} ({len(te_idx)})")
+        te_idx = np.where(np.isin(test_d["center_id"], te_cids))[0]
+        logger.info(
+            f"[Fold {fold_id}] train_c={[CENTERS[c] for c in tr_cids]} ({len(tr_idx)}), "
+            f"val_c={CENTERS[va_cid]} ({len(va_idx)}), test_c={[CENTERS[c] for c in te_cids]} ({len(te_idx)})"
+        )
 
         # Leakage guard assertions
         tr_exps = {train_d["exp_names"][eid] for eid in np.unique(train_d["exp_id"][tr_idx])}
@@ -1388,7 +1389,7 @@ def _write_reports(out_dir: Path, cfg: Dict[str, Any], git_commit: str, ta: Dict
         f"- **Schema:** `{cfg['schema_version']}` | **Seed:** `{cfg['seed']}` | **Execution:** `{cfg['execution_context']}`",
         "- **Shortlist (4 Supervised + 2 RL):** MLP (`mlp`), LSTM (`lstm`), AlphaQubit-Inspired Spatiotemporal Transformer (`st_transformer`), Surface-Code Topology GNN (`gnn`), Dueling Double DQN (`dqn`), and R2D2 (`r2d2`).",
         "- **Non-Neural Baselines:** `google_pymatching`, `google_correlated_matching`, `google_tensor_network` (coverage-audited), `avid_eb_llr_compatible`, `static_majority_prior`, and `avid_dq_static_lut_z`.",
-        "- **Track A Split Contract:** Experiment-disjoint 4-Fold Leave-One-Center-Out (`3_5`, `5_3`, `5_7`, `7_5`) across `test.parquet` (`1,040,000` held-out OOF `d=3` shots: `520,000` X + `520,000` Z), zero experiment overlap between train, val, and test.",
+        "- **Track A Split Contract:** Experiment-disjoint 2-Fold Center-Grouped Split (`Fold 0: train=3_5, val=5_3, test={5_7, 7_5}`; `Fold 1: train=5_7, val=7_5, test={3_5, 5_3}`) across `test.parquet` (`1,040,000` held-out OOF `d=3` shots: `520,000` X + `520,000` Z), zero experiment overlap between train, val, and test.",
         "- **Track B Split Contract:** Strictly trajectory-disjoint AVID-DQ splits (`48 train / 16 val / 32 test = 131,072` held-out shots across `stationary`, `correlated`, `burst`, `drifting`), evaluating both causal supervised decoding (`B1`) and closed-loop Q7.8 adaptive control (`B2`, including `r2d2_v2_frozen_82d`).",
         "- **RL Anti-Leakage Separation:** DQN and R2D2 NEVER train on static Google test labels; Track A calibrates interactive environments strictly on fold-`train` centers and evaluates RL policies separately from supervised classifiers.",
     ]
@@ -1400,7 +1401,7 @@ def _write_reports(out_dir: Path, cfg: Dict[str, Any], git_commit: str, ta: Dict
     lines = [
         "# WP5 Six-Model Ablation Report (Google Sycamore `d=3` & AVID-DQ)",
         "",
-        f"- **Git Commit:** `{git_commit}` | **Google Held-Out `d=3` Shots:** `1,040,000` (`520,000 X + 520,000 Z`, `104` experiments, 4-Fold LOCO) | **Peak RSS:** `{ta['peak_rss_mb']:.1f} MB`",
+        f"- **Git Commit:** `{git_commit}` | **Google Held-Out `d=3` Shots:** `1,040,000` (`520,000 X + 520,000 Z`, `104` experiments, 2-Fold Center-Grouped) | **Peak RSS:** `{ta['peak_rss_mb']:.1f} MB`",
         "",
         "## 1. Track A — Google Sycamore `d=3` Supervised Decoders vs Non-Neural Baselines",
         "| Model | Category | LER | Exp-Clustered 95% CI | X LER | Z LER | Brier | ECE | Worst Exp LER | Params | Latency (`ms/shot`) |",
