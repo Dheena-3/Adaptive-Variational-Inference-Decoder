@@ -1292,8 +1292,9 @@ def _write_csv(path: Path, rows: List[Dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if not rows:
         return
+    fieldnames = list(dict.fromkeys(k for r in rows for k in r.keys()))
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), lineterminator="\n")
+        w = csv.DictWriter(fh, fieldnames=fieldnames, restval="", lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 
