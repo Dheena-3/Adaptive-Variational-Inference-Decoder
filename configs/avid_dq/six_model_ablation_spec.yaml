@@ -60,11 +60,11 @@ track_a_google_d3:
     max_width: 8
     fields: [det_events_26x8, valid_mask_26x8, role_mask_boundary_bulk_26x8, metadata_basis_normrounds_rate_3]
   supervised_budget:
-    train_shots_per_experiment: 300
+    train_shots_per_experiment: 250
     val_shots_per_experiment: 100
     test_shots_per_experiment: 500
     batch_size: 256
-    epochs: 4
+    epochs: 3
     early_stopping_patience: 3
     lr: 0.0035
     weight_decay: 0.0001
@@ -86,10 +86,10 @@ track_b_avid_dq:
     causal_window_rounds: 16
     feature_dim_per_round: 18
     targets: [logical_z, logical_x]
-    train_shots_max: 8192
-    val_shots_max: 4096
+    train_shots_max: 6144
+    val_shots_max: 3072
     test_shots_all: 131072
-    epochs: 4
+    epochs: 3
     batch_size: 512
     lr: 0.0035
   rl_closed_loop_control:

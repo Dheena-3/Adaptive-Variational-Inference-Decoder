@@ -955,7 +955,7 @@ class AVIDDQControlEnv:
         post0 = self.adapter.step_from_syndrome_windows(win0["sx"], win0["sz"], recalibrate=False)
         return self.obs_builder.build_from_posterior_and_syndromes(
             post0, syndromes_x=win0["sx"], syndromes_z=win0["sz"]
-        )["obs"].astype(np.float32)
+        )["observation_82"].astype(np.float32)
 
     def step(
         self, action_id: int, qubit_gains: Optional[np.ndarray] = None
@@ -1012,7 +1012,7 @@ class AVIDDQControlEnv:
             post_n = self.adapter.step_from_syndrome_windows(nxt_win["sx"], nxt_win["sz"], recalibrate=False)
             nobs = self.obs_builder.build_from_posterior_and_syndromes(
                 post_n, syndromes_x=nxt_win["sx"], syndromes_z=nxt_win["sz"]
-            )["obs"].astype(np.float32)
+            )["observation_82"].astype(np.float32)
         else:
             nobs = np.zeros(self.obs_dim, dtype=np.float32)
         return nobs, rew, done, {
