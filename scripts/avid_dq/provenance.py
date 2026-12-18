@@ -117,6 +117,7 @@ def collect_dq_provenance(
         "dataset/wp1_covariance/results/", "dataset/wp1_covariance/plots/", "dataset/wp1_covariance/logs/", "dataset/wp1_covariance/WP1_REPORT.md",
         "dataset/wp2_benchmarking/results/", "dataset/wp2_benchmarking/plots/", "dataset/wp2_benchmarking/logs/", "dataset/wp2_benchmarking/WP2_REPORT.md",
         "dataset/wp3_complexity/results/", "dataset/wp3_complexity/plots/", "dataset/wp3_complexity/logs/", "dataset/wp3_complexity/WP3_REPORT.md",
+        "dataset/wp4_google_external_validation/results/", "dataset/wp4_google_external_validation/plots/", "dataset/wp4_google_external_validation/logs/", "dataset/wp4_google_external_validation/reports/",
         "datasets/avid_dq_v1/raw/", "datasets/avid_dq_v1/manifests/", "datasets/avid_dq_v1/metadata/collection_log.json",
     )
     source_dirty = [p for p in dirty_paths if not p.startswith(generated_prefixes)]

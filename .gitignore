@@ -19,6 +19,7 @@ datasets/*.npz
 datasets/seven_stage_v1/train/
 datasets/seven_stage_v1/val/
 datasets/seven_stage_v1/test/
+datasets/external/
 *.tmp
 *.vcd
 !research_tests/results/waveforms/*.vcd

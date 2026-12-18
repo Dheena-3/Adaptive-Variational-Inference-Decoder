@@ -17,3 +17,4 @@
 `bash run_scripts/collect_v2_logs_and_plots.sh` -> Collects all main Dec 6 V2 and Sachin V2 logs and 300-DPI plots into `V2-logs/`.
 `bash run_scripts/run_g5_dual_repro.sh` -> Runs G5 sealed-seed dual clean-clone (`T1..T5`) matrix evaluation and verifies byte-identical `results.jsonl` SHA-256 hashes.
 `bash run_scripts/run_avid_dq.sh` -> Runs the 31m pure Layer-1 96-trajectory AVID-DQ pipeline, WP1-WP3 suite, and all 43 pytest suites on GCS.
+`bash run_scripts/run_wp4_google_validation.sh` -> Runs independent WP4 external validation tests T1-T5 comparing AVID-DQ against Google Sycamore on GCS.
