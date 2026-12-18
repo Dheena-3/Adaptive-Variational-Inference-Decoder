@@ -1,0 +1,18 @@
+2026-12-18 06:48:36,797 [WP4] Starting Google Sycamore External Validation Suite (T1-T5)
+2026-12-18 06:48:44,967 [WP4] Loaded AVID-DQ: 393216 shots, 25-round blocks=3876
+2026-12-18 06:48:44,967 [WP4] Downloading https://huggingface.co/datasets/Bauxitiego/surface-code-syndromes/resolve/main/manifest.json -> /home/tirthahaque/wp4_gcs/Adaptive-Variational-Inference-Decoder/datasets/external/google_sycamore/manifest.json
+2026-12-18 06:48:46,331 [WP4] Ready manifest.json (62896 B, sha256=926823a498cf)
+2026-12-18 06:48:46,332 [WP4] Downloading https://huggingface.co/datasets/Bauxitiego/surface-code-syndromes/resolve/main/test.parquet -> /home/tirthahaque/wp4_gcs/Adaptive-Variational-Inference-Decoder/datasets/external/google_sycamore/test.parquet
+2026-12-18 06:48:48,887 [WP4] Ready test.parquet (20720091 B, sha256=1a831fe06738)
+2026-12-18 06:48:48,887 [WP4] Downloading https://huggingface.co/datasets/Bauxitiego/surface-code-syndromes/resolve/main/validation.parquet -> /home/tirthahaque/wp4_gcs/Adaptive-Variational-Inference-Decoder/datasets/external/google_sycamore/validation.parquet
+2026-12-18 06:48:50,545 [WP4] Ready validation.parquet (9997370 B, sha256=c6fcbe5338af)
+2026-12-18 06:48:50,545 [WP4] Downloading https://huggingface.co/datasets/Bauxitiego/surface-code-syndromes/resolve/main/train.parquet -> /home/tirthahaque/wp4_gcs/Adaptive-Variational-Inference-Decoder/datasets/external/google_sycamore/train.parquet
+2026-12-18 06:48:53,182 [WP4] Ready train.parquet (69924757 B, sha256=39478024a5d9)
+2026-12-18 06:49:37,104 [WP4] Streamed Google test split: 130 experiments, 1300000 shots
+2026-12-18 06:51:05,661 [WP4] Streamed Google train split: 130 experiments, 325000 sampled shots
+2026-12-18 06:51:05,758 [WP4 T1] Completed distribution comparison
+2026-12-18 06:51:06,198 [WP4 T2] Completed spatial correlation analysis
+2026-12-18 06:51:06,336 [WP4 T3] Completed temporal dynamics analysis
+2026-12-18 06:51:11,369 [WP4 T4] Completed Test 4 logical decoding benchmarks
+2026-12-18 06:51:16,987 [WP4 T5] Completed cross-condition generalization
+2026-12-18 06:51:20,805 [WP4 PASS] Completed all T1-T5 deliverables, plots, tables, and final report.
