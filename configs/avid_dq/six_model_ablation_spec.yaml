@@ -54,19 +54,19 @@ track_a_google_d3:
   centers: ["3_5", "5_3", "5_7", "7_5"]
   rounds_included: [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25]
   split_protocol: 2_fold_center_grouped_experiment_disjoint
-  leakage_rule: "zero shared experiments between train, validation, and test folds; test evaluated strictly on test.parquet of held-out center pairs (1,000 shots/exp x 104 exps = 104,000 OOF shots total = 52,000 X + 52,000 Z)"
+  leakage_rule: "zero shared experiments between train, validation, and test folds; test evaluated strictly on test.parquet of held-out center pairs (500 shots/exp x 104 exps = 52,000 OOF shots total = 26,000 X + 26,000 Z)"
   common_input:
     max_time_steps: 26
     max_width: 8
     fields: [det_events_26x8, valid_mask_26x8, role_mask_boundary_bulk_26x8, metadata_basis_normrounds_rate_3]
   supervised_budget:
-    train_shots_per_experiment: 500
-    val_shots_per_experiment: 120
-    test_shots_per_experiment: 1000
+    train_shots_per_experiment: 300
+    val_shots_per_experiment: 100
+    test_shots_per_experiment: 500
     batch_size: 256
-    epochs: 5
+    epochs: 4
     early_stopping_patience: 3
-    lr: 0.003
+    lr: 0.0035
     weight_decay: 0.0001
   rl_budget:
     simulator_calibration_source: fold_train_centers_only
@@ -86,12 +86,12 @@ track_b_avid_dq:
     causal_window_rounds: 16
     feature_dim_per_round: 18
     targets: [logical_z, logical_x]
-    train_shots_max: 16384
-    val_shots_max: 6144
+    train_shots_max: 8192
+    val_shots_max: 4096
     test_shots_all: 131072
-    epochs: 5
+    epochs: 4
     batch_size: 512
-    lr: 0.003
+    lr: 0.0035
   rl_closed_loop_control:
     train_trajectories: 48
     eval_trajectories: 32

@@ -790,7 +790,7 @@ def run_track_a_google_d3(
     for a, b in (("st_transformer", "mlp"), ("st_transformer", "lstm"), ("st_transformer", "gnn"), ("gnn", "mlp"), ("lstm", "mlp"), ("r2d2", "dqn")):
         pairs.append((a, b))
     for a, b in pairs:
-        mc = mcnemar_exact_or_chi2(preds_map[a] == y_all, preds_map[b] == y_all)
+        mc = mcnemar_exact_or_chi2(preds_map[a], preds_map[b], y_all)
         mcnemar_rows.append(
             {
                 "model_a": a,
@@ -1318,7 +1318,7 @@ def _generate_plots(out_dir: Path, ta: Dict[str, Any], tb: Dict[str, Any]) -> No
     ax1.bar(x_p, x_l, width=w, label="X-basis LER", color="#ff7f0e")
     ax1.bar(x_p + w, z_l, width=w, label="Z-basis LER", color="#2ca02c")
     ax1.set_xticks(x_p); ax1.set_xticklabels(names, rotation=32, ha="right", fontsize=8)
-    ax1.set_ylabel("Logical Error Rate (%)"); ax1.set_title("Track A (Google d=3, 104k OOF Shots): LER by Basis")
+    ax1.set_ylabel("Logical Error Rate (%)"); ax1.set_title("Track A (Google d=3, 52k OOF Shots): LER by Basis")
     ax1.legend(fontsize=8); ax1.grid(axis="y", alpha=0.3)
 
     ax2.bar(x_p - 0.18, briers, width=0.35, label="Brier Score", color="#9467bd")
@@ -1389,7 +1389,7 @@ def _write_reports(out_dir: Path, cfg: Dict[str, Any], git_commit: str, ta: Dict
         f"- **Schema:** `{cfg['schema_version']}` | **Seed:** `{cfg['seed']}` | **Execution:** `{cfg['execution_context']}`",
         "- **Shortlist (4 Supervised + 2 RL):** MLP (`mlp`), LSTM (`lstm`), AlphaQubit-Inspired Spatiotemporal Transformer (`st_transformer`), Surface-Code Topology GNN (`gnn`), Dueling Double DQN (`dqn`), and R2D2 (`r2d2`).",
         "- **Non-Neural Baselines:** `google_pymatching`, `google_correlated_matching`, `google_tensor_network` (coverage-audited), `avid_eb_llr_compatible`, `static_majority_prior`, and `avid_dq_static_lut_z`.",
-        "- **Track A Split Contract:** Experiment-disjoint 2-Fold Center-Grouped Split (`Fold 0: train=3_5, val=5_3, test={5_7, 7_5}`; `Fold 1: train=5_7, val=7_5, test={3_5, 5_3}`) across `test.parquet` (`104,000` held-out OOF `d=3` shots: `52,000` X + `52,000` Z across all `104` experiments), zero experiment overlap between train, val, and test.",
+        "- **Track A Split Contract:** Experiment-disjoint 2-Fold Center-Grouped Split (`Fold 0: train=3_5, val=5_3, test={5_7, 7_5}`; `Fold 1: train=5_7, val=7_5, test={3_5, 5_3}`) across `test.parquet` (`52,000` held-out OOF `d=3` shots: `26,000` X + `26,000` Z across all `104` experiments), zero experiment overlap between train, val, and test.",
         "- **Track B Split Contract:** Strictly trajectory-disjoint AVID-DQ splits (`48 train / 16 val / 32 test = 131,072` held-out shots across `stationary`, `correlated`, `burst`, `drifting`), evaluating both causal supervised decoding (`B1`) and closed-loop Q7.8 adaptive control (`B2`, including `r2d2_v2_frozen_82d`).",
         "- **RL Anti-Leakage Separation:** DQN and R2D2 NEVER train on static Google test labels; Track A calibrates interactive environments strictly on fold-`train` centers and evaluates RL policies separately from supervised classifiers.",
     ]

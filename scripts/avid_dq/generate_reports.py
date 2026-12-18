@@ -211,9 +211,9 @@ def _format_wp5_report_section(wp5: Dict[str, Any]) -> List[str]:
         "---",
         "",
         "## 5. WP5 — Six-Model Ablation (`4 Supervised + 2 RL + Non-Neural Baselines`)",
-        "- **Protocol Separation:** Supervised decoders (`mlp`, `lstm`, `st_transformer`, `gnn`) are trained and evaluated out-of-fold across `2` experiment-disjoint center-grouped Google `d=3` folds (`104,000` stratified shots across all `104` experiments) and `48/16/32` trajectory-disjoint AVID-DQ splits (`131,072` test shots); RL policies (`dqn`, `r2d2`, `r2d2_v2_frozen_82d`) are trained purely on train-calibrated interactive environments and tabulated separately.",
+        "- **Protocol Separation:** Supervised decoders (`mlp`, `lstm`, `st_transformer`, `gnn`) are trained and evaluated out-of-fold across `2` experiment-disjoint center-grouped Google `d=3` folds (`52,000` stratified shots across all `104` experiments) and `48/16/32` trajectory-disjoint AVID-DQ splits (`131,072` test shots); RL policies (`dqn`, `r2d2`, `r2d2_v2_frozen_82d`) are trained purely on train-calibrated interactive environments and tabulated separately.",
         "",
-        "### 5.1 Track A (Google `d=3`, `104k` OOF Shots Across 104 Exps) & Track B1 (`AVID-DQ`, `131k` Test Shots)",
+        "### 5.1 Track A (Google `d=3`, `52k` OOF Shots Across 104 Exps) & Track B1 (`AVID-DQ`, `131k` Test Shots)",
         "| Model | Group | Google `d=3` OOF LER | Google Brier / ECE | AVID-DQ `Z` LER | Params |",
         "| :--- | :--- | ---: | ---: | ---: | ---: |",
     ]
@@ -386,7 +386,7 @@ def write_all_reports_and_manifest(
         "- `wp2_benchmarking/` — WP2 integrity `DQ-01..10`, `DB-01..08`, `LAB-01..08`, rare-event CIs, power & ESS, `WP2_REPORT.md`, `results/`, `plots/`, `logs/`, and `tests/` (`11` test suites).",
         "- `wp3_complexity/` — WP3 hierarchical variance/ICC, FIM + Raue profile likelihood, DoF, Kish vs Geyer ESS, separated CV, learning curves, `WP3_REPORT.md`, `results/`, `plots/`, `logs/`, and `tests/` (`13` test suites).",
         "- `wp4_google_external_validation/` — WP4 external validation against Google Sycamore (`Bauxitiego/surface-code-syndromes`, `130` experiments, `1.3M` test shots) across `T1..T5`, `WP4_GOOGLE_EXTERNAL_VALIDATION_REPORT.md`, `WP4_FEATURE_MAPPING_AND_EXECUTABILITY.md`, `configs/`, `results/`, `plots/`, `logs/`, and `tests/` (`5` test suites).",
-        "- `wp5_six_model_ablation/` — WP5 frozen six-model ablation (`MLP`, `LSTM`, `ST-Transformer`, `GNN`, `DQN`, `R2D2` + baselines) across Google `d=3` 2-fold center-grouped (`104k` OOF shots across `104` exps) and AVID-DQ (`131k` test shots & `32`-trajectory closed-loop Q7.8 control), `reports/`, `results/`, `plots/`, `logs/`, and `tests/` (`4` test suites).",
+        "- `wp5_six_model_ablation/` — WP5 frozen six-model ablation (`MLP`, `LSTM`, `ST-Transformer`, `GNN`, `DQN`, `R2D2` + baselines) across Google `d=3` 2-fold center-grouped (`52k` OOF shots across `104` exps) and AVID-DQ (`131k` test shots & `32`-trajectory closed-loop Q7.8 control), `reports/`, `results/`, `plots/`, `logs/`, and `tests/` (`4` test suites).",
         "- `reports/` — `AVID_DQ_FINAL_CONSOLIDATED_REPORT.md`, `AVID_DQ_EXECUTIVE_SUMMARY.md`, `AVID_DQ_PROTOCOL_AND_CORRECTIONS.md`, `AVID_DQ_STATISTICAL_EVIDENCE_MATRIX.md`.",
         "- `manifests/` — `DATASET_MANIFEST.json`, `PROVENANCE_MANIFEST.json`, `SHA256SUMS.txt`, `TEST_EXECUTION_MANIFEST.json`.",
     ]
