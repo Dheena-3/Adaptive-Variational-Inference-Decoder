@@ -108,6 +108,87 @@ The objective of **AVID-DQ** is to deliver one consolidated statistical evidence
 """
 
 
+def _format_wp4_exec_bullet(wp4: Dict[str, Any]) -> str:
+    t1_jsds = [r["jsd_16state_bits"] for r in wp4["t1_distribution_comparison"]]
+    t2_cos = [r["phi_pattern_cosine_sim"] for r in wp4["t2_spatial_correlation"]]
+    t2_mmd = [r["compat12_group_mmd2"] for r in wp4["t2_spatial_correlation"]]
+    t4_by_key = {(r["distance"], r["basis"], r["decoder"]): r for r in wp4["t4_logical_decoding"]}
+    d3z_eb = 100.0 * t4_by_key[(3, "Z", "avid_eb_llr_compatible")]["ler"]
+    d3z_pm = 100.0 * t4_by_key[(3, "Z", "google_pymatching")]["ler"]
+    t5_map = {r["transfer_task"]: r for r in wp4["t5_cross_condition_generalization"]}
+    avid_to_d3 = 100.0 * t5_map["avid_dq_train_to_google_d3_test"]["transfer_ler"]
+    g_to_avid = 100.0 * t5_map["google_d3_train_to_avid_dq_test"]["transfer_ler"]
+    return (
+        f"- **WP4 External Validation (`{wp4['google_dataset']}`):** Evaluated `{wp4['google_experiments_count']}` Sycamore experiments "
+        f"(`{wp4['google_test_shots_total']:,}` test shots + `{wp4['google_train_shots_sampled']:,}` sampled train shots) against `{wp4['avid_dq_shots_total']:,}` AVID-DQ shots — "
+        f"`T1` 16-state JSD `{min(t1_jsds):.5f}-{max(t1_jsds):.5f}` bits; `T2` `|Phi|` cosine `{min(t2_cos):.4f}-{max(t2_cos):.4f}`, CompatVec-12 `MMD^2 = {min(t2_mmd):.4f}-{max(t2_mmd):.4f}`; "
+        f"`T4` `d=3 Z` `avid_eb` `{d3z_eb:.3f}%` vs `PyMatching` `{d3z_pm:.3f}%`; `T5` transfer `AVID->Google d=3` `{avid_to_d3:.3f}%`, `Google d=3->AVID` `{g_to_avid:.3f}%`."
+    )
+
+
+def _format_wp4_report_section(wp4: Dict[str, Any]) -> List[str]:
+    t4_by_key = {(r["distance"], r["basis"], r["decoder"]): r for r in wp4["t4_logical_decoding"]}
+    b16 = wp4["t4_d3_r1_boundary_16state"]
+    google_t3 = [r for r in wp4["t3_temporal_summary"] if r["series_name"].startswith("google_")]
+    avid_t3 = [r for r in wp4["t3_temporal_summary"] if r["series_name"].startswith("avid_")]
+    out: List[str] = [
+        "",
+        "---",
+        "",
+        f"## 4. WP4 — Google Sycamore External Validation (`{wp4['google_dataset']}`)",
+        f"- **Scope & Scale:** `{wp4['google_experiments_count']}` Sycamore experiments (`{wp4['google_test_shots_total']:,}` held-out test shots + `{wp4['google_train_shots_sampled']:,}` sampled train shots) compared against `{wp4['avid_dq_shots_total']:,}` AVID-DQ shots (`WP4 C_code`: `{wp4['git_commit']}`).",
+        "",
+        "### 4.1 T1 & T2 — Detection-Event Distributions and Spatial Correlations (`d=3`)",
+        "| Basis | AVID Scenario | Google Bulk `p_det` | AVID `p_det` | 16-State `KL` (bits) | 16-State `JSD` (bits) | `W1` | `|Phi|` Cosine | CompatVec-12 `MMD^2` (`p`) |",
+        "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    t2_by_key = {(r["google_basis"], r["avid_scenario"]): r for r in wp4["t2_spatial_correlation"]}
+    for r in wp4["t1_distribution_comparison"]:
+        t2r = t2_by_key[(r["google_basis"], r["avid_scenario"])]
+        out.append(
+            f"| `{r['google_basis']}` | `{r['avid_scenario']}` | {r['google_bulk_p_det']:.4f} | {r['avid_p_det']:.4f} | "
+            f"{r['kl_16state_bits']:.5f} | {r['jsd_16state_bits']:.5f} | {r['wasserstein_active_count']:.5f} | "
+            f"{t2r['phi_pattern_cosine_sim']:.4f} | {t2r['compat12_group_mmd2']:.4f} ({t2r['compat12_group_mmd_p']:.3f}) |"
+        )
+    out += [
+        "",
+        f"- **T3 Temporal Dynamics (`r=25`):** Google `d=3/d=5` bulk rates `= {min(r['mean_bulk_rate'] for r in google_t3):.4f}-{max(r['mean_bulk_rate'] for r in google_t3):.4f}`, within-sequence lag-1 ACF `= {min(r['within_sequence_lag1_acf_mean'] for r in google_t3):.4f}-{max(r['within_sequence_lag1_acf_mean'] for r in google_t3):.4f}`, linear drift slopes `= {min(r['bulk_linear_drift_slope'] for r in google_t3):.5f}-{max(r['bulk_linear_drift_slope'] for r in google_t3):.5f}`; AVID 25-round blocks show lag-1 ACF `= {min(r['within_sequence_lag1_acf_mean'] for r in avid_t3):.4f}-{max(r['within_sequence_lag1_acf_mean'] for r in avid_t3):.4f}`.",
+        "",
+        "### 4.2 T4 — Logical Decoding Performance (`1,300,000` Test Shots) & `d=3, r=1` Boundary Floor",
+        "| Config | `static_majority_prior` LER | `avid_eb_llr_compatible` LER | `google_pymatching` LER | `google_correlated_matching` LER |",
+        "| :--- | ---: | ---: | ---: | ---: |",
+    ]
+    for d in (3, 5):
+        for basis in ("X", "Z"):
+            st = 100.0 * t4_by_key[(d, basis, "static_majority_prior")]["ler"]
+            eb = 100.0 * t4_by_key[(d, basis, "avid_eb_llr_compatible")]["ler"]
+            pm = 100.0 * t4_by_key[(d, basis, "google_pymatching")]["ler"]
+            cm = 100.0 * t4_by_key[(d, basis, "google_correlated_matching")]["ler"]
+            out.append(f"| `d={d}, {basis}` | {st:.3f}% | {eb:.3f}% | {pm:.3f}% | {cm:.3f}% |")
+    out += [
+        "",
+        f"- **`d=3, r=1` 16-State Boundary Bayes Floor:** `bX` `H(L|S) = {b16['X']['empirical_h_l_given_s_bits']:.6f}` bits (`Bayes = {100*b16['X']['boundary_16state_bayes_floor_ler']:.3f}%` vs `PyMatching = {100*b16['X']['pymatching_ler']:.3f}%`); `bZ` `H(L|S) = {b16['Z']['empirical_h_l_given_s_bits']:.6f}` bits (`Bayes = {100*b16['Z']['boundary_16state_bayes_floor_ler']:.3f}%` vs `PyMatching = {100*b16['Z']['pymatching_ler']:.3f}%`). Paired McNemar `google_pymatching` vs `avid_eb_llr_compatible` is `p < 1e-300` across all 4 `(d, basis)` strata.",
+        "",
+        "### 4.3 T5 — Cross-Condition Generalization",
+        "| Transfer Task | Transfer LER (95% CI) | Transfer Gap (`pp`) | Transfer ECE |",
+        "| :--- | ---: | ---: | ---: |",
+    ]
+    for r in wp4["t5_cross_condition_generalization"]:
+        out.append(
+            f"| `{r['transfer_task']}` | {100*r['transfer_ler']:.3f}% ({100*r['transfer_ci95_lo']:.3f}%-{100*r['transfer_ci95_hi']:.3f}%) | "
+            f"{100*r['transfer_gap_ler']:+.3f} | {r['transfer_ece']:.4f} |"
+        )
+    out += ["", "### 4.4 WP4 Methodological Limitations"]
+    for lim in wp4["limitations"]:
+        out.append(f"- {lim}")
+    out += [
+        "",
+        "- **WP4 Report & Feature Mapping:** [WP4_GOOGLE_EXTERNAL_VALIDATION_REPORT.md](../wp4_google_external_validation/reports/WP4_GOOGLE_EXTERNAL_VALIDATION_REPORT.md) | [WP4_FEATURE_MAPPING_AND_EXECUTABILITY.md](../wp4_google_external_validation/reports/WP4_FEATURE_MAPPING_AND_EXECUTABILITY.md)",
+        "- **WP4 Figures:** [T1](../wp4_google_external_validation/plots/fig_wp4_t1_distributions.png) | [T2](../wp4_google_external_validation/plots/fig_wp4_t2_spatial_correlations.png) | [T3](../wp4_google_external_validation/plots/fig_wp4_t3_temporal_dynamics.png) | [T4](../wp4_google_external_validation/plots/fig_wp4_t4_decoding_benchmark.png) | [T5](../wp4_google_external_validation/plots/fig_wp4_t5_cross_condition_transfer.png)",
+    ]
+    return out
+
+
 def write_all_reports_and_manifest(
     dataset_root: Path,
     main_manifest: Dict[str, Any],
@@ -115,11 +196,21 @@ def write_all_reports_and_manifest(
     wp2: Dict[str, Any],
     wp3: Dict[str, Any],
     test_summary: Optional[Dict[str, Any]] = None,
+    wp4: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     reports_dir = dataset_root / "reports"
     manifests_dir = dataset_root / "manifests"
     reports_dir.mkdir(parents=True, exist_ok=True)
     manifests_dir.mkdir(parents=True, exist_ok=True)
+
+    if wp4 is None:
+        wp4_summary_path = dataset_root / "wp4_google_external_validation" / "results" / "wp4_validation_summary.json"
+        if wp4_summary_path.is_file():
+            wp4 = json.loads(wp4_summary_path.read_text(encoding="utf-8"))
+
+    existing_test_manifest = manifests_dir / "TEST_EXECUTION_MANIFEST.json"
+    if test_summary is None and existing_test_manifest.is_file():
+        test_summary = json.loads(existing_test_manifest.read_text(encoding="utf-8"))
 
     sp = wp1["structural_profile"]
     bcov = wp1["binary_syndrome_cov"]
@@ -146,6 +237,8 @@ def write_all_reports_and_manifest(
         f"- **Separated ESS & Power:** Kish clustering ESS `= {dof['ess_kish_design_effect']['epoch_level']['kish_ess']:.1f}` epochs; Geyer autocorrelation ESS `= {dof['ess_geyer_autocorrelation']['epoch_ler']['geyer_ess']:.1f}` epochs; Cohen overall MDE (`90%` power) `= {100*dof['cohen_power_summary']['mde_overall_power90']:.4f}%`.",
         f"- **Identifiability Boundary:** 16-state structural rank `{pid['par03_jacobian_rank_16state']}/21` vs 32-state calibration rank `{pid['par03_jacobian_rank_32state_calibrated']}/21`.",
     ]
+    if wp4 is not None:
+        exec_lines.append(_format_wp4_exec_bullet(wp4))
     (reports_dir / "AVID_DQ_EXECUTIVE_SUMMARY.md").write_text("\n".join(exec_lines) + "\n", encoding="utf-8")
 
     # 3. AVID_DQ_STATISTICAL_EVIDENCE_MATRIX.md
@@ -213,6 +306,8 @@ def write_all_reports_and_manifest(
         f"- **Separated CV ([R20], [R21], [R22]):** Grouped RMSE `= {min(dof['cv_strategies_separated']['grouped_4fold_trajectory_cv_rmse_by_lambda'].values()):.5f}`, Nested RMSE `= {dof['cv_strategies_separated']['nested_cv_outer_rmse_mean']:.5f}`, LOSO max RMSE `= {max(dof['cv_strategies_separated']['leave_one_scenario_out_rmse'].values()):.5f}`.",
         "- **WP3 Report & Evidence Matrix:** [WP3_REPORT.md](../wp3_complexity/WP3_REPORT.md) | [AVID_DQ_STATISTICAL_EVIDENCE_MATRIX.md](AVID_DQ_STATISTICAL_EVIDENCE_MATRIX.md)",
     ]
+    if wp4 is not None:
+        lines.extend(_format_wp4_report_section(wp4))
     (reports_dir / "AVID_DQ_FINAL_CONSOLIDATED_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     # 5. Root dataset/README.md
@@ -228,6 +323,7 @@ def write_all_reports_and_manifest(
         "- `wp1_covariance/` — WP1 `COV-01..10`, X/Z dependency, `TMP-01..07`, 21-D parameter covariance, `WP1_REPORT.md`, `results/`, `plots/`, `logs/`, and `tests/` (`9` test suites).",
         "- `wp2_benchmarking/` — WP2 integrity `DQ-01..10`, `DB-01..08`, `LAB-01..08`, rare-event CIs, power & ESS, `WP2_REPORT.md`, `results/`, `plots/`, `logs/`, and `tests/` (`11` test suites).",
         "- `wp3_complexity/` — WP3 hierarchical variance/ICC, FIM + Raue profile likelihood, DoF, Kish vs Geyer ESS, separated CV, learning curves, `WP3_REPORT.md`, `results/`, `plots/`, `logs/`, and `tests/` (`13` test suites).",
+        "- `wp4_google_external_validation/` — WP4 external validation against Google Sycamore (`Bauxitiego/surface-code-syndromes`, `130` experiments, `1.3M` test shots) across `T1..T5`, `WP4_GOOGLE_EXTERNAL_VALIDATION_REPORT.md`, `WP4_FEATURE_MAPPING_AND_EXECUTABILITY.md`, `configs/`, `results/`, `plots/`, `logs/`, and `tests/` (`5` test suites).",
         "- `reports/` — `AVID_DQ_FINAL_CONSOLIDATED_REPORT.md`, `AVID_DQ_EXECUTIVE_SUMMARY.md`, `AVID_DQ_PROTOCOL_AND_CORRECTIONS.md`, `AVID_DQ_STATISTICAL_EVIDENCE_MATRIX.md`.",
         "- `manifests/` — `DATASET_MANIFEST.json`, `PROVENANCE_MANIFEST.json`, `SHA256SUMS.txt`, `TEST_EXECUTION_MANIFEST.json`.",
     ]
@@ -243,6 +339,8 @@ def write_all_reports_and_manifest(
         "TEST_EXECUTION_MANIFEST.json",
         "avid_dq_junit.xml",
         "pytest_summary.json",
+        "wp4_junit.xml",
+        "wp4_pytest_summary.json",
     }
     for p in sorted(dataset_root.rglob("*")):
         if not p.is_file() or p.name in skip_names:
