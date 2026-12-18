@@ -39,6 +39,20 @@ def _row_normalize(mat: np.ndarray) -> np.ndarray:
     return np.divide(mat, np.maximum(row_sum, 1.0), dtype=np.float32)
 
 
+def build_spatial_8x8_adjacency(topology: str = "google_d3") -> torch.Tensor:
+    """Build exact 8x8 row-normalized spatial adjacency matrix (O(W^2) message passing)."""
+    edges = GOOGLE_D3_SPATIAL_EDGES if topology == "google_d3" else AVID_D3_SPATIAL_EDGES
+    a_sp = np.zeros((8, 8), dtype=np.float32)
+    for u, v in edges:
+        a_sp[u, v] = 1.0
+        a_sp[v, u] = 1.0
+    for u in range(4):
+        for v in range(u + 1, 4):
+            a_sp[u, v] = 1.0
+            a_sp[v, u] = 1.0
+    return torch.from_numpy(_row_normalize(a_sp))
+
+
 def build_spacetime_adjacency(
     time_steps: int,
     width: int = 8,
@@ -103,7 +117,7 @@ class MLPDecoder(nn.Module):
         node_feat_dim: int,
         meta_dim: int,
         out_dim: int = 1,
-        hidden: Tuple[int, int, int] = (256, 192, 128),
+        hidden: Tuple[int, int, int] = (192, 128, 64),
         dropout: float = 0.10,
     ) -> None:
         super().__init__()
@@ -146,7 +160,7 @@ class LSTMDecoder(nn.Module):
         node_feat_dim: int,
         meta_dim: int,
         out_dim: int = 1,
-        hidden_dim: int = 96,
+        hidden_dim: int = 64,
         num_layers: int = 2,
         dropout: float = 0.10,
     ) -> None:
@@ -209,7 +223,7 @@ class _SpatiotemporalBlock(nn.Module):
         self.temp_attn = nn.MultiheadAttention(d_model, n_heads, dropout=dropout, batch_first=True)
         self.norm_tm = nn.LayerNorm(d_model)
 
-        self.gru = nn.GRUCell(d_model, d_model)
+        self.gru = nn.GRU(d_model, d_model, num_layers=1, batch_first=True)
         self.ffn = nn.Sequential(
             nn.Linear(d_model, d_model * 2),
             nn.GELU(),
@@ -230,29 +244,19 @@ class _SpatiotemporalBlock(nn.Module):
         # 2. Spatial attention across W detectors per round
         xs = x.reshape(bsz * t_steps, width, d_model)
         vm_s = valid_mask.reshape(bsz * t_steps, width)
-        # Ensure rows with 0 valid slots do not attend over all-masked keys (produces NaNs otherwise)
         row_has_valid = vm_s.sum(dim=1, keepdim=True) > 0
         key_pad_s = torch.where(row_has_valid, vm_s <= 0.5, torch.zeros_like(vm_s, dtype=torch.bool))
         attn_s, _ = self.spatial_attn(xs, xs, xs, key_padding_mask=key_pad_s, need_weights=False)
         attn_s = attn_s * vm_s.unsqueeze(-1)
         x = self.norm_sp(x + attn_s.reshape(bsz, t_steps, width, d_model))
 
-        # 3. Temporal attention across rounds on spatially pooled round summary + residual GRU state
+        # 3. Temporal attention across rounds on spatially pooled summary + C++ GRU recurrent update
         w_cnt = torch.clamp(valid_mask.sum(dim=2, keepdim=True), min=1.0)
         round_tok = (x * valid_mask.unsqueeze(-1)).sum(dim=2) / w_cnt  # (B, T, D)
         t_valid = valid_mask.sum(dim=2) > 0.5  # (B, T)
-        t_kpm = ~t_valid
-        attn_t, _ = self.temp_attn(round_tok, round_tok, round_tok, key_padding_mask=t_kpm, need_weights=False)
-        # Causal GRU state update refined with temporal attention residual
-        h = torch.zeros(bsz, d_model, device=x.device, dtype=x.dtype)
-        gru_outs = []
-        for t in range(t_steps):
-            h_next = self.gru(round_tok[:, t, :] + attn_t[:, t, :], h)
-            mask_t = t_valid[:, t].unsqueeze(-1).float()
-            h = torch.where(mask_t > 0.5, h_next, h)
-            gru_outs.append(h)
-        round_refined = torch.stack(gru_outs, dim=1)
-        round_delta = self.norm_tm(round_tok + attn_t + round_refined).unsqueeze(2)
+        attn_t, _ = self.temp_attn(round_tok, round_tok, round_tok, key_padding_mask=(~t_valid), need_weights=False)
+        gru_out, _ = self.gru(round_tok + attn_t)
+        round_delta = self.norm_tm(round_tok + attn_t + gru_out).unsqueeze(2)
         x = self.norm_ffn(x + self.ffn(x + round_delta)) * valid_mask.unsqueeze(-1)
         return x
 
@@ -267,7 +271,7 @@ class SpatiotemporalTransformerDecoder(nn.Module):
         node_feat_dim: int,
         meta_dim: int,
         out_dim: int = 1,
-        d_model: int = 48,
+        d_model: int = 32,
         n_heads: int = 4,
         n_layers: int = 2,
         dropout: float = 0.10,
@@ -325,7 +329,7 @@ class SpatiotemporalTransformerDecoder(nn.Module):
 
 
 class _TypedMPNNLayer(nn.Module):
-    """Typed space-time message passing layer over (spatial, temp_fwd, temp_bwd, diag) edges."""
+    """Factored O(T * W^2) typed message passing over (spatial, temp_fwd, temp_bwd, diag) edges."""
 
     def __init__(self, d_model: int, dropout: float = 0.10) -> None:
         super().__init__()
@@ -340,16 +344,21 @@ class _TypedMPNNLayer(nn.Module):
     def forward(
         self,
         h: torch.Tensor,
-        valid_flat: torch.Tensor,
-        adj: Dict[str, torch.Tensor],
+        valid_mask: torch.Tensor,
+        a_spatial: torch.Tensor,
     ) -> torch.Tensor:
-        m_sp = torch.einsum("ij,bjd->bid", adj["spatial"], h)
-        m_tf = torch.einsum("ij,bjd->bid", adj["temp_fwd"], h)
-        m_tb = torch.einsum("ij,bjd->bid", adj["temp_bwd"], h)
-        m_dg = torch.einsum("ij,bjd->bid", adj["diag"], h)
+        # h: (B, T, W, D)
+        m_sp = torch.einsum("uv,btvd->btud", a_spatial, h)
+        m_tf = torch.zeros_like(h)
+        m_tf[:, 1:] = h[:, :-1]
+        m_tb = torch.zeros_like(h)
+        m_tb[:, :-1] = h[:, 1:]
+        m_dg = torch.zeros_like(h)
+        m_dg[:, 1:] += 0.5 * m_sp[:, :-1]
+        m_dg[:, :-1] += 0.5 * m_sp[:, 1:]
         upd = self.w_self(h) + self.w_sp(m_sp) + self.w_tf(m_tf) + self.w_tb(m_tb) + self.w_dg(m_dg)
         h_next = self.norm(h + self.drop(F.gelu(upd)))
-        return h_next * valid_flat.unsqueeze(-1)
+        return h_next * valid_mask.unsqueeze(-1)
 
 
 class GNNDecoder(nn.Module):
@@ -363,16 +372,13 @@ class GNNDecoder(nn.Module):
         meta_dim: int,
         topology: str = "google_d3",
         out_dim: int = 1,
-        d_model: int = 48,
+        d_model: int = 40,
         n_layers: int = 3,
         dropout: float = 0.10,
     ) -> None:
         super().__init__()
-        adj = build_spacetime_adjacency(time_steps=time_steps, width=width, topology=topology)
-        self.register_buffer("adj_spatial", adj["spatial"])
-        self.register_buffer("adj_temp_fwd", adj["temp_fwd"])
-        self.register_buffer("adj_temp_bwd", adj["temp_bwd"])
-        self.register_buffer("adj_diag", adj["diag"])
+        del time_steps
+        self.register_buffer("a_spatial", build_spatial_8x8_adjacency(topology=topology))
 
         self.node_enc = nn.Linear(node_feat_dim, d_model)
         self.spatial_emb = nn.Embedding(width, d_model)
@@ -395,7 +401,7 @@ class GNNDecoder(nn.Module):
         role_ids: torch.Tensor,
         meta: torch.Tensor,
     ) -> torch.Tensor:
-        bsz, t_steps, width, c_in = node_feats.shape
+        bsz, t_steps, width, _ = node_feats.shape
         dev = node_feats.device
         s_ids = torch.arange(width, device=dev).view(1, 1, width).expand(bsz, t_steps, width)
         t_pos = torch.linspace(0.0, 1.0, t_steps, device=dev).view(1, t_steps, 1, 1).expand(bsz, t_steps, width, 1)
@@ -406,22 +412,15 @@ class GNNDecoder(nn.Module):
             + self.role_emb(role_ids.long())
             + self.t_proj(t_pos)
         )
-        valid_flat = valid_mask.reshape(bsz, t_steps * width)
-        h = self.in_norm(h).reshape(bsz, t_steps * width, -1) * valid_flat.unsqueeze(-1)
-
-        adj = {
-            "spatial": self.adj_spatial,
-            "temp_fwd": self.adj_temp_fwd,
-            "temp_bwd": self.adj_temp_bwd,
-            "diag": self.adj_diag,
-        }
+        h = self.in_norm(h) * valid_mask.unsqueeze(-1)
         for lyr in self.layers:
-            h = lyr(h, valid_flat, adj)
+            h = lyr(h, valid_mask, self.a_spatial)
 
+        valid_flat = valid_mask.reshape(bsz, t_steps * width)
+        h_flat = h.reshape(bsz, t_steps * width, -1)
         denom = torch.clamp(valid_flat.sum(dim=1, keepdim=True), min=1.0)
-        mean_h = h.sum(dim=1) / denom
-        h_max_in = h.masked_fill(valid_flat.unsqueeze(-1) <= 0.5, -1e9)
-        max_h = h_max_in.max(dim=1).values
+        mean_h = h_flat.sum(dim=1) / denom
+        max_h = h_flat.masked_fill(valid_flat.unsqueeze(-1) <= 0.5, -1e9).max(dim=1).values
         return self.head(torch.cat([mean_h, max_h, meta], dim=-1))
 
 

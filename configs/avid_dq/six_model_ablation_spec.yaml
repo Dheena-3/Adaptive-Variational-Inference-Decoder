@@ -60,18 +60,18 @@ track_a_google_d3:
     max_width: 8
     fields: [det_events_26x8, valid_mask_26x8, role_mask_boundary_bulk_26x8, metadata_basis_normrounds_rate_3]
   supervised_budget:
-    train_shots_per_experiment: 1600
-    val_shots_per_experiment: 600
+    train_shots_per_experiment: 400
+    val_shots_per_experiment: 200
     test_shots_per_experiment: 10000
-    batch_size: 512
-    epochs: 12
-    early_stopping_patience: 4
-    lr: 0.0015
+    batch_size: 1024
+    epochs: 8
+    early_stopping_patience: 3
+    lr: 0.0025
     weight_decay: 0.0001
   rl_budget:
     simulator_calibration_source: fold_train_centers_only
-    train_episodes_per_fold: 240
-    eval_sim_episodes_per_fold: 80
+    train_episodes_per_fold: 160
+    eval_sim_episodes_per_fold: 60
     episode_rounds: 25
     burn_in_steps: 5
     replay_capacity: 4000
@@ -86,12 +86,12 @@ track_b_avid_dq:
     causal_window_rounds: 16
     feature_dim_per_round: 18
     targets: [logical_z, logical_x]
-    train_shots_max: 65536
-    val_shots_max: 24576
+    train_shots_max: 24576
+    val_shots_max: 8192
     test_shots_all: 131072
-    epochs: 14
-    batch_size: 512
-    lr: 0.0015
+    epochs: 8
+    batch_size: 1024
+    lr: 0.0025
   rl_closed_loop_control:
     train_trajectories: 48
     eval_trajectories: 32

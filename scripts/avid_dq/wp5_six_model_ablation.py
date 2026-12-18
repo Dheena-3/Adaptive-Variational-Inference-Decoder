@@ -373,8 +373,8 @@ def _run_google_supervised_fold(
         probs_list: List[np.ndarray] = []
         t0 = time.perf_counter()
         with torch.no_grad():
-            for s in range(0, len(indices), 1024):
-                b_idx = indices[s : s + 1024]
+            for s in range(0, len(indices), 2048):
+                b_idx = indices[s : s + 2048]
                 nf, vm, rid, meta = _prepare_google_batch_tensors(
                     src_d["syn"][b_idx], src_d["rounds"][b_idx], src_d["basis_z"][b_idx], device
                 )
@@ -556,6 +556,7 @@ def run_track_a_google_d3(
 
         # 4 Supervised models
         for mid in SUPERVISED_IDS:
+            t_m0 = time.perf_counter()
             out = _run_google_supervised_fold(
                 model_id=mid,
                 train_d=train_d,
@@ -570,6 +571,7 @@ def run_track_a_google_d3(
             )
             oof_probs[mid][te_idx] = out["te_probs"]
             model_meta_acc[mid].append(out)
+            logger.info(f"[Fold {fold_id}] {mid} done in {time.perf_counter()-t_m0:.1f}s (fold_ler={np.mean((out['te_probs']>=0.5)!=test_d['label'][te_idx]):.4f})")
             gc.collect()
 
         # Train-only Google statistics for RL simulator calibration (zero val/test data!)
@@ -1118,8 +1120,8 @@ def run_track_b_avid_dq(
         probs_all = []
         t0 = time.perf_counter()
         with torch.no_grad():
-            for s in range(0, len(te_idx), 1024):
-                bi = te_idx[s : s + 1024]
+            for s in range(0, len(te_idx), 2048):
+                bi = te_idx[s : s + 2048]
                 nf = torch.from_numpy(splits["test"]["node_feats"][bi]).to(device)
                 vm = torch.from_numpy(splits["test"]["valid"][bi]).to(device)
                 rl = torch.from_numpy(splits["test"]["role"][bi]).to(device)
