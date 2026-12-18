@@ -4,9 +4,11 @@
 
 This branch (`AVID_EPJ_Patches`) hosts the complete **synthesizable `250 MHz` SystemVerilog RTL decoder (`aa_qec_top`)**, the **closed-loop full-system zero-skip 13-stage publication-gate suite, VCD waveforms, tables & 300-DPI figures (`research_tests/results/`, `V2-logs/`)**, the **canonical test suites (`simulation/tests/`, `tests/`, `research_tests/`, `verification/sachin/roadmap/`)**, and the **unified end-to-end runners (`run_publication_gate.sh`, `run_end_to_end.sh`, `run_scripts/`)**.
 
-- **Current Frozen Tag / Verified Clean Gate (`C_code` -> `C_results`):** `avid-v2-s1-s8-sachin-pr20-2026-12-10` (`d79a3e9` -> `cab84bf`, merged cleanly on `AVID_EPJ_Patches`)
+- **Current Milestone & Release Candidate (`M2`, Dec 14–18, 2026):** `AVID_UNIFIED_RC_2026-12-18` (bundle: [`release/AVID_UNIFIED_RC_2026-12-18/`](release/AVID_UNIFIED_RC_2026-12-18/README_FIRST.md); dataset/WP1–WP5 verified at `d20b623`)
+- **Prior Baseline Milestone (`M1`, Dec 5–11, 2026):** `AVID_UNIFIED_RC_2026-12-11` (`dbe08b9`; 13-stage RTL/QEMU gate & G5 dual clean-clone proof, atop `d79a3e9` / `cab84bf`)
 - **Frozen R2D2 V2 Checkpoint (`310,720 B`) SHA-256:** `4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da`
-- **Publication Gate Report:** [`research_tests/results/AVID_Publication_Gate_Report.md`](research_tests/results/AVID_Publication_Gate_Report.md)
+- **Week 14–18 Dataset & Qualification Reports (`M2`):** [`dataset/README.md`](dataset/README.md), [`AVID_DQ_FINAL_CONSOLIDATED_REPORT.md`](dataset/reports/AVID_DQ_FINAL_CONSOLIDATED_REPORT.md), [`WP4_GOOGLE_EXTERNAL_VALIDATION_REPORT.md`](dataset/wp4_google_external_validation/reports/WP4_GOOGLE_EXTERNAL_VALIDATION_REPORT.md), [`WP5_SIX_MODEL_ABLATION_REPORT.md`](dataset/wp5_six_model_ablation/reports/WP5_SIX_MODEL_ABLATION_REPORT.md)
+- **Publication Gate Report (`M1`):** [`research_tests/results/AVID_Publication_Gate_Report.md`](research_tests/results/AVID_Publication_Gate_Report.md)
 - **Statistical & Confirmatory S1–S8 Reports:** [`research_tests/results/reports/AVID_Statistical_Report.md`](research_tests/results/reports/AVID_Statistical_Report.md), [`research_tests/results/reports/AVID_Statistical_Acceptance_Report.md`](research_tests/results/reports/AVID_Statistical_Acceptance_Report.md), [`research_tests/results/tables/campaign_statistical_table.csv`](research_tests/results/tables/campaign_statistical_table.csv)
 - **End-to-End Runner & V2 Archive Index:** [`run_scripts/README.md`](run_scripts/README.md), [`V2-logs/v2_logs_manifest.json`](V2-logs/v2_logs_manifest.json)
 - **Dedicated Layer 5 RTL Architecture Doc:** [`docs/traceability/LAYER5_RTL_README.md`](docs/traceability/LAYER5_RTL_README.md)
@@ -109,7 +111,7 @@ bash run_scripts/run_long_soak_31m.sh
 
 ### 3.2 Modular & Benchmark Suite Wrappers (`run_scripts/`, `research_tests/`, `verification/sachin/`)
 
-See [`run_scripts/README.md`](run_scripts/README.md) for the complete 16-script one-line index:
+See [`run_scripts/README.md`](run_scripts/README.md) for the complete 21-script one-line index:
 
 ```bash
 # ── Stage-by-stage publication & statistical runners ──
@@ -126,6 +128,22 @@ python3 verification/sachin/roadmap/pipeline_tests/matrix.py --repo . --frozen-c
 # ── Closed-loop publication gate & 5-layer master bundler ──
 bash research_tests/run_research_tests.sh --rebuild-rtl
 bash scripts/run_all_5_layers.sh --clean
+```
+
+### 3.3 Week 14–18 Dataset Qualification, Google Validation & 6-Model Ablation (`M2` / GCS)
+
+```bash
+# 1. Pure Layer-1 AVID-DQ dataset (96 trajectories x 4,096 rounds; 31m GCS run) + WP1-WP3 + pytest
+bash run_scripts/run_avid_dq.sh
+
+# 2. WP4 external validation against Google Sycamore (Bauxitiego/surface-code-syndromes, T1-T5)
+bash run_scripts/run_wp4_google_validation.sh
+
+# 3. WP5 frozen 6-model ablation (MLP, LSTM, ST-Transformer, GNN, DQN, R2D2 + baselines)
+bash run_scripts/run_wp5_six_model_ablation.sh
+
+# 4. Rebuild AVID_UNIFIED_RC_2026-12-18 SHA-256 release manifests
+python3 scripts/package_unified_rc.py --release-tag AVID_UNIFIED_RC_2026-12-18 --code-commit <C_CODE_SHA> --results-commit <C_RESULTS_SHA>
 ```
 
 ---
@@ -171,6 +189,16 @@ bash scripts/run_all_5_layers.sh --clean
 - **Deterministic RTL Latency & Zero-Stall Live Commits (`E11`, `E12`):** Across 1,500 pre/during/post live AXI4-Lite shadow-to-active weight commits, fast-loop decode latency shift is **`0.0 ns`** ($\max|\Delta t_{\mathrm{decode}}| = 0$). Cycle-derived latency at nominal `250 MHz` (`4.0 ns`/cycle) for isolated decodes with no queued input is **`88.0 ns`** (`22` AXI cycles @ $K=3$, Mode 1) and **`136.0 ns <= 300.0 ns`** worst-case (`34` cycles @ $K=5$, Mode 2, isolated decode with empty RX queue).
 - **Honest Dual-Timescale Separation & Dropout Safety (`F4`, `F5`, `F7`):** Isolated `60 μs` (`60`-round) micro-bursts inside a `10 ms` slow-loop window trigger **`0` slow-loop commits** (`F4`) and are absorbed purely by the fast RTL core; sustained multi-epoch shifts achieve **`-35.36%`** adapted burst LER ($p=4.44\times 10^{-7}$) and recover within `1–2` windows (`F5`). Under **`80%` readout dropout** (`F7`), `W_min = 64` gating and the 4-state safety FSM maintain zero crashes and bounded fallback weights.
 - **Simulation vs. Physical Hardware Scope:** All cycle counts and nanosecond figures are measured via cycle-accurate native Verilator SystemVerilog RTL simulation (`aa_qec_top.sv` + SVA) and QEMU ARM/ARM64 co-simulation under code-capacity/phenomenological noise; physical FPGA post-route static timing sign-off (Vivado WNS/TNS) and cryogenic QPU deployment remain future hardware steps.
+
+### 4.4 Week 14–18 Deliverables Summary (`M2` — `AVID-DQ` `WP1–WP5`, verified at `d20b623`)
+
+- **Archive & Zero-Skip Verification:** `152` SHA-256-indexed artifacts under [`dataset/`](dataset/README.md) ([`DATASET_MANIFEST.json`](dataset/DATASET_MANIFEST.json)), **`72 / 72` pytest passed** (`0` skipped) on Google Cloud Shell across `dataset/main/tests`, `wp1..wp5`, and `tests/avid_dq`, and **5/5** GitHub Actions CI workflows green.
+
+| Work Package | Scope / Evaluation Set | Key Verified Metric | Primary Report |
+| :--- | :--- | :--- | :--- |
+| **`WP1–WP3`** (`avid-dq-v1.0.0`) | Pure Layer-1 `96` trajectories x `4,096` rounds (`393,216` canonical + `17,281,024` sustained 31m shots) | Zero truth leakage; Obs-82 LW `cond = 9,482.60`; `16/32`-state rank `9/21` vs `13/21`; Kish ESS `143.5` / Geyer ESS `1234.9` | [`AVID_DQ_FINAL_CONSOLIDATED_REPORT.md`](dataset/reports/AVID_DQ_FINAL_CONSOLIDATED_REPORT.md) |
+| **`WP4`** (Google Sycamore) | `130` hardware experiments (`1,300,000` test + `325,000` train shots, `Bauxitiego/surface-code-syndromes`) | `T1` JSD `0.02983–0.07475` bits; `T2` `\|Phi\|` cosine `0.5486–0.5692`; `T4` `d=3 Z` `avid_eb` `40.247%` vs `PyMatching` `28.470%` | [`WP4_GOOGLE_EXTERNAL_VALIDATION_REPORT.md`](dataset/wp4_google_external_validation/reports/WP4_GOOGLE_EXTERNAL_VALIDATION_REPORT.md) |
+| **`WP5`** (6-Model Ablation) | Track A: Google `d=3` `52,000` OOF shots (`104` exps); Track B: AVID-DQ `131,072` test shots & `32`-traj Q7.8 control | Track B2 **`r2d2_v2_frozen_82d`: `8.660%`** vs `8.747%` static/DQN (**`-0.99%`**, Wilcoxon `p = 1.47e-03`); Track A neural best `gnn` `39.894%` / `st_transformer` `40.002%` (ECE `0.0072`) vs `PyMatching` `28.504%` / `Correlated-Matching` `26.804%` | [`WP5_SIX_MODEL_ABLATION_REPORT.md`](dataset/wp5_six_model_ablation/reports/WP5_SIX_MODEL_ABLATION_REPORT.md) |
 
 ---
 
