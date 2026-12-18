@@ -44,6 +44,7 @@ jobs:
             dataset/wp2_benchmarking/tests \
             dataset/wp3_complexity/tests \
             dataset/wp4_google_external_validation/tests \
+            dataset/wp5_six_model_ablation/tests \
             tests/avid_dq
 
       - name: Enforce zero skipped or failed tests in JUnit XML

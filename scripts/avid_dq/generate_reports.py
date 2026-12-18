@@ -189,6 +189,59 @@ def _format_wp4_report_section(wp4: Dict[str, Any]) -> List[str]:
     return out
 
 
+def _format_wp5_exec_bullet(wp5: Dict[str, Any]) -> str:
+    ta_rows = {r["model"]: r for r in wp5["track_a"]["summary_rows"] if r["ler"] is not None}
+    b2_rows = {r["policy"]: r for r in wp5["track_b"]["b2_closed_loop_rows"]}
+    best_sup = min(("mlp", "lstm", "st_transformer", "gnn"), key=lambda m: ta_rows[m]["ler"])
+    return (
+        f"- **WP5 Six-Model Ablation (`4 Supervised + 2 RL`):** Google `d=3` 4-fold LOCO (`1,040,000` OOF shots): "
+        f"best supervised `{best_sup}` LER `= {100*ta_rows[best_sup]['ler']:.3f}%` (vs `PyMatching` `{100*ta_rows['google_pymatching']['ler']:.3f}%`, `Correlated-Matching` `{100*ta_rows['google_correlated_matching']['ler']:.3f}%`); "
+        f"AVID-DQ `32`-trajectory closed-loop control (`131,072` rounds): `static` `{100*b2_rows['static_prior_k3']['closed_loop_z_ler']:.3f}%`, "
+        f"`dqn_trained` `{100*b2_rows['dqn_trained']['closed_loop_z_ler']:.3f}%`, `r2d2_trained` `{100*b2_rows['r2d2_trained']['closed_loop_z_ler']:.3f}%`, "
+        f"`r2d2_v2_frozen_82d` `{100*b2_rows['r2d2_v2_frozen_82d']['closed_loop_z_ler']:.3f}%`."
+    )
+
+
+def _format_wp5_report_section(wp5: Dict[str, Any]) -> List[str]:
+    ta_rows = {r["model"]: r for r in wp5["track_a"]["summary_rows"]}
+    tb1 = {r["model"]: r for r in wp5["track_b"]["b1_supervised_rows"]}
+    tb2 = {r["policy"]: r for r in wp5["track_b"]["b2_closed_loop_rows"]}
+    out: List[str] = [
+        "",
+        "---",
+        "",
+        "## 5. WP5 — Six-Model Ablation (`4 Supervised + 2 RL + Non-Neural Baselines`)",
+        "- **Protocol Separation:** Supervised decoders (`mlp`, `lstm`, `st_transformer`, `gnn`) are trained and evaluated out-of-fold across `4` experiment-disjoint Leave-One-Center-Out Google `d=3` folds (`1,040,000` shots) and `48/16/32` trajectory-disjoint AVID-DQ splits (`131,072` test shots); RL policies (`dqn`, `r2d2`, `r2d2_v2_frozen_82d`) are trained purely on train-calibrated interactive environments and tabulated separately.",
+        "",
+        "### 5.1 Track A (Google `d=3`, `1.04M` OOF Shots) & Track B1 (`AVID-DQ`, `131k` Test Shots)",
+        "| Model | Group | Google `d=3` OOF LER | Google Brier / ECE | AVID-DQ `Z` LER | Params |",
+        "| :--- | :--- | ---: | ---: | ---: | ---: |",
+    ]
+    for m in ("google_correlated_matching", "google_pymatching", "avid_eb_llr_compatible", "static_majority_prior", "mlp", "lstm", "st_transformer", "gnn", "dqn", "r2d2"):
+        r = ta_rows[m]
+        b_e = f"{r['brier_score']:.4f} / {r['ece_10bins']:.4f}"
+        av_z = f"{100*tb1[m]['z_ler']:.3f}%" if m in tb1 else "`Track B2`"
+        out.append(f"| `{m}` | {r['category']} | {100*r['ler']:.3f}% | {b_e} | {av_z} | {r['params']:,} |")
+    out += [
+        "",
+        "### 5.2 Track B2 — AVID-DQ Closed-Loop Q7.8 Control (`32` Test Trajectories = `131,072` Rounds)",
+        "| Policy | Closed-Loop `Z` LER | Rel. vs Static | `Correlated` | `Burst` | `Drifting` | Wilcoxon `p` vs Static |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for pol in ("static_prior_k3", "avid_eb_heuristic", "dqn_trained", "r2d2_trained", "r2d2_v2_frozen_82d"):
+        r = tb2[pol]
+        out.append(
+            f"| `{pol}` | {100*r['closed_loop_z_ler']:.3f}% | {r['rel_reduction_vs_static_pct']:+.2f}% | "
+            f"{100*r['correlated_ler']:.3f}% | {100*r['burst_ler']:.3f}% | {100*r['drifting_ler']:.3f}% | {r['wilcoxon_p_vs_static']:.2e} |"
+        )
+    out += [
+        "",
+        "- **WP5 Reports:** [WP5_SIX_MODEL_ABLATION_REPORT.md](../wp5_six_model_ablation/reports/WP5_SIX_MODEL_ABLATION_REPORT.md) | [SIX_MODEL_ABLATION_SPECIFICATION.md](../wp5_six_model_ablation/reports/SIX_MODEL_ABLATION_SPECIFICATION.md)",
+        "- **WP5 Figures:** [Track A LER & Calibration](../wp5_six_model_ablation/plots/fig_wp5_track_a_google_ler_and_calibration.png) | [Per-Experiment & Rounds](../wp5_six_model_ablation/plots/fig_wp5_track_a_per_experiment_and_rounds.png) | [Track B AVID-DQ](../wp5_six_model_ablation/plots/fig_wp5_track_b_avid_dq_supervised_and_control.png) | [Pareto](../wp5_six_model_ablation/plots/fig_wp5_pareto_efficiency_latency_params.png)",
+    ]
+    return out
+
+
 def write_all_reports_and_manifest(
     dataset_root: Path,
     main_manifest: Dict[str, Any],
@@ -197,6 +250,7 @@ def write_all_reports_and_manifest(
     wp3: Dict[str, Any],
     test_summary: Optional[Dict[str, Any]] = None,
     wp4: Optional[Dict[str, Any]] = None,
+    wp5: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     reports_dir = dataset_root / "reports"
     manifests_dir = dataset_root / "manifests"
@@ -207,6 +261,10 @@ def write_all_reports_and_manifest(
         wp4_summary_path = dataset_root / "wp4_google_external_validation" / "results" / "wp4_validation_summary.json"
         if wp4_summary_path.is_file():
             wp4 = json.loads(wp4_summary_path.read_text(encoding="utf-8"))
+    if wp5 is None:
+        wp5_summary_path = dataset_root / "wp5_six_model_ablation" / "results" / "wp5_ablation_summary.json"
+        if wp5_summary_path.is_file():
+            wp5 = json.loads(wp5_summary_path.read_text(encoding="utf-8"))
 
     existing_test_manifest = manifests_dir / "TEST_EXECUTION_MANIFEST.json"
     if test_summary is None and existing_test_manifest.is_file():
@@ -239,6 +297,8 @@ def write_all_reports_and_manifest(
     ]
     if wp4 is not None:
         exec_lines.append(_format_wp4_exec_bullet(wp4))
+    if wp5 is not None:
+        exec_lines.append(_format_wp5_exec_bullet(wp5))
     (reports_dir / "AVID_DQ_EXECUTIVE_SUMMARY.md").write_text("\n".join(exec_lines) + "\n", encoding="utf-8")
 
     # 3. AVID_DQ_STATISTICAL_EVIDENCE_MATRIX.md
@@ -308,6 +368,8 @@ def write_all_reports_and_manifest(
     ]
     if wp4 is not None:
         lines.extend(_format_wp4_report_section(wp4))
+    if wp5 is not None:
+        lines.extend(_format_wp5_report_section(wp5))
     (reports_dir / "AVID_DQ_FINAL_CONSOLIDATED_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     # 5. Root dataset/README.md
@@ -324,6 +386,7 @@ def write_all_reports_and_manifest(
         "- `wp2_benchmarking/` — WP2 integrity `DQ-01..10`, `DB-01..08`, `LAB-01..08`, rare-event CIs, power & ESS, `WP2_REPORT.md`, `results/`, `plots/`, `logs/`, and `tests/` (`11` test suites).",
         "- `wp3_complexity/` — WP3 hierarchical variance/ICC, FIM + Raue profile likelihood, DoF, Kish vs Geyer ESS, separated CV, learning curves, `WP3_REPORT.md`, `results/`, `plots/`, `logs/`, and `tests/` (`13` test suites).",
         "- `wp4_google_external_validation/` — WP4 external validation against Google Sycamore (`Bauxitiego/surface-code-syndromes`, `130` experiments, `1.3M` test shots) across `T1..T5`, `WP4_GOOGLE_EXTERNAL_VALIDATION_REPORT.md`, `WP4_FEATURE_MAPPING_AND_EXECUTABILITY.md`, `configs/`, `results/`, `plots/`, `logs/`, and `tests/` (`5` test suites).",
+        "- `wp5_six_model_ablation/` — WP5 frozen six-model ablation (`MLP`, `LSTM`, `ST-Transformer`, `GNN`, `DQN`, `R2D2` + baselines) across Google `d=3` 4-fold LOCO (`1.04M` OOF shots) and AVID-DQ (`131k` test shots & `32`-trajectory closed-loop Q7.8 control), `reports/`, `results/`, `plots/`, `logs/`, and `tests/` (`4` test suites).",
         "- `reports/` — `AVID_DQ_FINAL_CONSOLIDATED_REPORT.md`, `AVID_DQ_EXECUTIVE_SUMMARY.md`, `AVID_DQ_PROTOCOL_AND_CORRECTIONS.md`, `AVID_DQ_STATISTICAL_EVIDENCE_MATRIX.md`.",
         "- `manifests/` — `DATASET_MANIFEST.json`, `PROVENANCE_MANIFEST.json`, `SHA256SUMS.txt`, `TEST_EXECUTION_MANIFEST.json`.",
     ]
@@ -341,6 +404,8 @@ def write_all_reports_and_manifest(
         "pytest_summary.json",
         "wp4_junit.xml",
         "wp4_pytest_summary.json",
+        "wp5_junit.xml",
+        "wp5_pytest_summary.json",
     }
     for p in sorted(dataset_root.rglob("*")):
         if not p.is_file() or p.name in skip_names:

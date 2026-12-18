@@ -1,0 +1,134 @@
+schema_version: avid-dq-wp5-v1.0.0
+campaign_name: AVID-DQ & Google Sycamore d=3 Six-Model Ablation Campaign
+seed: 20261218
+execution_context: gcs_cloud_shell
+predetermined_ranking_prohibited: false
+
+shortlist_4_plus_2:
+  supervised_decoders:
+    - id: mlp
+      name: MLP Decoder
+      family: Supervised Feedforward Neural Baseline
+      priority: Essential
+      purpose: Non-sequential flattened spatiotemporal reference
+    - id: lstm
+      name: LSTM Decoder
+      family: Supervised Recurrent Neural Network
+      priority: High
+      purpose: Causal temporal syndrome memory across rounds
+    - id: st_transformer
+      name: Spatiotemporal Transformer
+      family: AlphaQubit-Inspired Recurrent Spatiotemporal Transformer
+      priority: Highest
+      purpose: Spatial detector attention + Conv1d neighbor interaction + temporal attention/GRU updates
+    - id: gnn
+      name: Graph Neural Network Decoder
+      family: Surface-Code Topology Message-Passing GNN
+      priority: High
+      purpose: Explicit spatial stabilizer adjacency + temporal measurement edges + spacetime decoding
+  reinforcement_learning_controllers:
+    - id: dqn
+      name: Dueling Double DQN
+      family: Off-Policy Feedforward Q-Learning
+      priority: Exploratory
+      purpose: Sequential decoder adaptation/action selection without recurrent state or sequence burn-in
+    - id: r2d2
+      name: R2D2 Adaptive Controller
+      family: Recurrent Replay Distributed DQN
+      priority: Exploratory
+      purpose: Extends DQN with LSTM state, sequence burn-in, prioritized sequence replay, and h(z) value rescaling
+
+non_neural_baselines:
+  - google_pymatching
+  - google_correlated_matching
+  - google_tensor_network
+  - avid_eb_llr_compatible
+  - static_majority_prior
+  - avid_dq_static_lut
+  - avid_dq_bayes_floor_32state
+
+track_a_google_d3:
+  dataset: Bauxitiego/surface-code-syndromes
+  distance: 3
+  bases: [X, Z]
+  centers: ["3_5", "5_3", "5_7", "7_5"]
+  rounds_included: [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25]
+  split_protocol: 4_fold_leave_one_center_out_experiment_disjoint
+  leakage_rule: "zero shared experiments between train, validation, and test folds; test evaluated strictly on test.parquet of held-out center (1,040,000 OOF shots total = 520,000 X + 520,000 Z)"
+  common_input:
+    max_time_steps: 26
+    max_width: 8
+    fields: [det_events_26x8, valid_mask_26x8, role_mask_boundary_bulk_26x8, metadata_basis_normrounds_rate_3]
+  supervised_budget:
+    train_shots_per_experiment: 1600
+    val_shots_per_experiment: 600
+    test_shots_per_experiment: 10000
+    batch_size: 512
+    epochs: 12
+    early_stopping_patience: 4
+    lr: 0.0015
+    weight_decay: 0.0001
+  rl_budget:
+    simulator_calibration_source: fold_train_centers_only
+    train_episodes_per_fold: 240
+    eval_sim_episodes_per_fold: 80
+    episode_rounds: 25
+    burn_in_steps: 5
+    replay_capacity: 4000
+    batch_sequences: 32
+    gamma: 0.96
+
+track_b_avid_dq:
+  dataset_dir: dataset/main
+  split_protocol: trajectory_disjoint_48_train_16_val_32_test
+  scenarios: [stationary, correlated, burst, drifting]
+  supervised_window:
+    causal_window_rounds: 16
+    feature_dim_per_round: 18
+    targets: [logical_z, logical_x]
+    train_shots_max: 65536
+    val_shots_max: 24576
+    test_shots_all: 131072
+    epochs: 14
+    batch_size: 512
+    lr: 0.0015
+  rl_closed_loop_control:
+    train_trajectories: 48
+    eval_trajectories: 32
+    rounds_per_trajectory: 4096
+    window_rounds: 256
+    epochs_per_trajectory: 16
+    policies_compared:
+      - static_prior_k3
+      - avid_eb_heuristic
+      - dqn_trained_on_avid_train
+      - r2d2_trained_on_avid_train
+      - r2d2_v2_frozen_82d_checkpoint
+
+metrics:
+  primary_classification:
+    - ler
+    - ler_wilson_ci95
+    - ler_exp_clustered_ci95
+    - brier_score
+    - ece_10bins
+    - per_experiment_ler_mean_std_iqr_worst
+    - x_basis_ler
+    - z_basis_ler
+    - generalization_gap_train_minus_test
+  paired_significance:
+    - mcnemar_vs_google_pymatching
+    - mcnemar_vs_google_correlated_matching
+    - mcnemar_vs_avid_eb_llr
+  systems_efficiency:
+    - inference_latency_ms_per_shot
+    - throughput_shots_per_sec
+    - parameter_count
+    - state_dict_memory_mb
+    - peak_eval_rss_mb
+  rl_specific:
+    - simulator_closed_loop_ler
+    - cumulative_noise_aware_reward
+    - switch_rate
+    - trajectory_paired_wilcoxon_p_vs_static
+    - trajectory_paired_wilcoxon_p_vs_dqn

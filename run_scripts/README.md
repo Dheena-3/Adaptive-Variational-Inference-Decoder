@@ -18,3 +18,4 @@
 `bash run_scripts/run_g5_dual_repro.sh` -> Runs G5 sealed-seed dual clean-clone (`T1..T5`) matrix evaluation and verifies byte-identical `results.jsonl` SHA-256 hashes.
 `bash run_scripts/run_avid_dq.sh` -> Runs the 31m pure Layer-1 96-trajectory AVID-DQ pipeline, WP1-WP3 suite, and all 43 pytest suites on GCS.
 `bash run_scripts/run_wp4_google_validation.sh` -> Runs independent WP4 external validation tests T1-T5 comparing AVID-DQ against Google Sycamore on GCS.
+`bash run_scripts/run_wp5_six_model_ablation.sh` -> Runs the frozen WP5 six-model ablation (4 supervised + 2 RL + baselines) on Google Sycamore d=3 and AVID-DQ on GCS.

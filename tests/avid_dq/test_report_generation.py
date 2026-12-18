@@ -39,6 +39,13 @@ def test_consolidated_reports_and_hygiene() -> None:
         assert "## 4. WP4" in final_txt
         assert "WP4 External Validation" in exec_txt
 
+    wp5_summary = ds_root / "wp5_six_model_ablation" / "results" / "wp5_ablation_summary.json"
+    if wp5_summary.is_file():
+        final_txt = (ds_root / "reports" / "AVID_DQ_FINAL_CONSOLIDATED_REPORT.md").read_text(encoding="utf-8")
+        exec_txt = (ds_root / "reports" / "AVID_DQ_EXECUTIVE_SUMMARY.md").read_text(encoding="utf-8")
+        assert "## 5. WP5" in final_txt
+        assert "WP5 Six-Model Ablation" in exec_txt
+
     for wp_dir_key, rp_name in (("wp1_dir", "WP1_REPORT.md"), ("wp2_dir", "WP2_REPORT.md"), ("wp3_dir", "WP3_REPORT.md")):
         wp_rp = ctx[wp_dir_key] / rp_name
         assert wp_rp.is_file()
