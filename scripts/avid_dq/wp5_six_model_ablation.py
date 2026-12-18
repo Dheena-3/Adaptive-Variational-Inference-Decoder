@@ -120,12 +120,12 @@ def _prepare_google_batch_tensors(
     role_ids[(t_idx == 0)[:, :, None] & (valid > 0.5)] = 1
     role_ids[((t_idx == (max_t - 1)) & (t_idx > 0))[:, :, None] & (valid > 0.5)] = 3
 
-    det = syns_raw.astype(np.float32) * valid
+    det = (2.0 * syns_raw.astype(np.float32) - 1.0) * valid
     is_bnd = is_bnd_t[:, :, None].astype(np.float32) * valid
     node_feats = np.stack([det, valid, is_bnd], axis=-1)
 
     valid_cnt = np.maximum(1.0, valid.sum(axis=(1, 2)))
-    mean_rate = det.sum(axis=(1, 2)) / valid_cnt
+    mean_rate = (syns_raw.astype(np.float32) * valid).sum(axis=(1, 2)) / valid_cnt
     meta = np.stack(
         [
             basis_arr.astype(np.float32),
@@ -509,7 +509,7 @@ def run_track_a_google_d3(
 
     train_d = _load_google_d3_split(paths["train"], int(budget["train_shots_per_experiment"]), logger)
     val_d = _load_google_d3_split(paths["validation"], int(budget["val_shots_per_experiment"]), logger)
-    test_d = _load_google_d3_split(paths["test"], None, logger)  # ALL 1,040,000 d=3 test shots!
+    test_d = _load_google_d3_split(paths["test"], int(budget["test_shots_per_experiment"]), logger)
 
     n_test = len(test_d["label"])
     tn_cov = float(np.mean(test_d["tn"] >= 0))
@@ -1318,7 +1318,7 @@ def _generate_plots(out_dir: Path, ta: Dict[str, Any], tb: Dict[str, Any]) -> No
     ax1.bar(x_p, x_l, width=w, label="X-basis LER", color="#ff7f0e")
     ax1.bar(x_p + w, z_l, width=w, label="Z-basis LER", color="#2ca02c")
     ax1.set_xticks(x_p); ax1.set_xticklabels(names, rotation=32, ha="right", fontsize=8)
-    ax1.set_ylabel("Logical Error Rate (%)"); ax1.set_title("Track A (Google d=3, 1.04M OOF Shots): LER by Basis")
+    ax1.set_ylabel("Logical Error Rate (%)"); ax1.set_title("Track A (Google d=3, 104k OOF Shots): LER by Basis")
     ax1.legend(fontsize=8); ax1.grid(axis="y", alpha=0.3)
 
     ax2.bar(x_p - 0.18, briers, width=0.35, label="Brier Score", color="#9467bd")
@@ -1389,7 +1389,7 @@ def _write_reports(out_dir: Path, cfg: Dict[str, Any], git_commit: str, ta: Dict
         f"- **Schema:** `{cfg['schema_version']}` | **Seed:** `{cfg['seed']}` | **Execution:** `{cfg['execution_context']}`",
         "- **Shortlist (4 Supervised + 2 RL):** MLP (`mlp`), LSTM (`lstm`), AlphaQubit-Inspired Spatiotemporal Transformer (`st_transformer`), Surface-Code Topology GNN (`gnn`), Dueling Double DQN (`dqn`), and R2D2 (`r2d2`).",
         "- **Non-Neural Baselines:** `google_pymatching`, `google_correlated_matching`, `google_tensor_network` (coverage-audited), `avid_eb_llr_compatible`, `static_majority_prior`, and `avid_dq_static_lut_z`.",
-        "- **Track A Split Contract:** Experiment-disjoint 2-Fold Center-Grouped Split (`Fold 0: train=3_5, val=5_3, test={5_7, 7_5}`; `Fold 1: train=5_7, val=7_5, test={3_5, 5_3}`) across `test.parquet` (`1,040,000` held-out OOF `d=3` shots: `520,000` X + `520,000` Z), zero experiment overlap between train, val, and test.",
+        "- **Track A Split Contract:** Experiment-disjoint 2-Fold Center-Grouped Split (`Fold 0: train=3_5, val=5_3, test={5_7, 7_5}`; `Fold 1: train=5_7, val=7_5, test={3_5, 5_3}`) across `test.parquet` (`104,000` held-out OOF `d=3` shots: `52,000` X + `52,000` Z across all `104` experiments), zero experiment overlap between train, val, and test.",
         "- **Track B Split Contract:** Strictly trajectory-disjoint AVID-DQ splits (`48 train / 16 val / 32 test = 131,072` held-out shots across `stationary`, `correlated`, `burst`, `drifting`), evaluating both causal supervised decoding (`B1`) and closed-loop Q7.8 adaptive control (`B2`, including `r2d2_v2_frozen_82d`).",
         "- **RL Anti-Leakage Separation:** DQN and R2D2 NEVER train on static Google test labels; Track A calibrates interactive environments strictly on fold-`train` centers and evaluates RL policies separately from supervised classifiers.",
     ]
@@ -1401,7 +1401,7 @@ def _write_reports(out_dir: Path, cfg: Dict[str, Any], git_commit: str, ta: Dict
     lines = [
         "# WP5 Six-Model Ablation Report (Google Sycamore `d=3` & AVID-DQ)",
         "",
-        f"- **Git Commit:** `{git_commit}` | **Google Held-Out `d=3` Shots:** `1,040,000` (`520,000 X + 520,000 Z`, `104` experiments, 2-Fold Center-Grouped) | **Peak RSS:** `{ta['peak_rss_mb']:.1f} MB`",
+        f"- **Git Commit:** `{git_commit}` | **Google Held-Out `d=3` Shots:** `{ta['summary_rows'][0]['shots']:,}` (`{ta['summary_rows'][0]['shots']//2:,} X + {ta['summary_rows'][0]['shots']//2:,} Z`, `104` experiments, 2-Fold Center-Grouped) | **Peak RSS:** `{ta['peak_rss_mb']:.1f} MB`",
         "",
         "## 1. Track A — Google Sycamore `d=3` Supervised Decoders vs Non-Neural Baselines",
         "| Model | Category | LER | Exp-Clustered 95% CI | X LER | Z LER | Brier | ECE | Worst Exp LER | Params | Latency (`ms/shot`) |",

@@ -205,18 +205,47 @@ class LSTMDecoder(nn.Module):
         return self.head(torch.cat([last_h, mean_h, meta], dim=-1))
 
 
+class _FastMHSABlock(nn.Module):
+    """Lightweight vectorized multi-head self-attention without nn.MultiheadAttention CPU overhead."""
+
+    def __init__(self, d_model: int, n_heads: int) -> None:
+        super().__init__()
+        self.n_heads = n_heads
+        self.d_head = d_model // n_heads
+        self.qkv = nn.Linear(d_model, d_model * 3, bias=False)
+        self.out = nn.Linear(d_model, d_model)
+
+    def forward(self, x: torch.Tensor, valid_mask: torch.Tensor) -> torch.Tensor:
+        # x: (..., L, D), valid_mask: (..., L)
+        prefix = x.shape[:-2]
+        seq_len, d_model = x.shape[-2], x.shape[-1]
+        qkv = self.qkv(x).reshape(*prefix, seq_len, 3, self.n_heads, self.d_head)
+        q, k, v = qkv.unbind(dim=-3)
+        q = q.transpose(-3, -2)  # (..., H, L, dh)
+        k = k.transpose(-3, -2)
+        v = v.transpose(-3, -2)
+        scores = torch.matmul(q, k.transpose(-2, -1)) * (self.d_head ** -0.5)
+        m = (valid_mask > 0.5).unsqueeze(-2).unsqueeze(-2)
+        has_any = valid_mask.sum(dim=-1, keepdim=True) > 0.5
+        m_safe = torch.where(has_any.unsqueeze(-2).unsqueeze(-2), m, torch.ones_like(m))
+        scores = scores.masked_fill(~m_safe, -1e4)
+        attn = torch.softmax(scores, dim=-1)
+        out = torch.matmul(attn, v).transpose(-3, -2).reshape(*prefix, seq_len, d_model)
+        return self.out(out) * valid_mask.unsqueeze(-1)
+
+
 class _SpatiotemporalBlock(nn.Module):
-    """AlphaQubit-inspired block: local temporal Conv1d + spatial MHSA + temporal MHSA + GRU gate."""
+    """AlphaQubit-inspired block: local temporal Conv1d + vectorized spatial MHSA + temporal MHSA + GRU."""
 
     def __init__(self, d_model: int, n_heads: int, dropout: float = 0.10) -> None:
         super().__init__()
-        self.conv_t = nn.Conv1d(d_model, d_model, kernel_size=3, padding=1, groups=1)
+        self.conv_t = nn.Conv1d(d_model, d_model, kernel_size=3, padding=1)
         self.norm_conv = nn.LayerNorm(d_model)
 
-        self.spatial_attn = nn.MultiheadAttention(d_model, n_heads, dropout=dropout, batch_first=True)
+        self.spatial_attn = _FastMHSABlock(d_model, n_heads)
         self.norm_sp = nn.LayerNorm(d_model)
 
-        self.temp_attn = nn.MultiheadAttention(d_model, n_heads, dropout=dropout, batch_first=True)
+        self.temp_attn = _FastMHSABlock(d_model, n_heads)
         self.norm_tm = nn.LayerNorm(d_model)
 
         self.gru = nn.GRU(d_model, d_model, num_layers=1, batch_first=True)
@@ -229,7 +258,6 @@ class _SpatiotemporalBlock(nn.Module):
         self.norm_ffn = nn.LayerNorm(d_model)
 
     def forward(self, x: torch.Tensor, valid_mask: torch.Tensor) -> torch.Tensor:
-        # x: (B, T, W, D), valid_mask: (B, T, W)
         bsz, t_steps, width, d_model = x.shape
 
         # 1. Local temporal 1D convolution per spatial detector
@@ -237,20 +265,14 @@ class _SpatiotemporalBlock(nn.Module):
         xc = F.gelu(self.conv_t(xc)).reshape(bsz, width, d_model, t_steps).permute(0, 3, 1, 2)
         x = self.norm_conv(x + xc)
 
-        # 2. Spatial attention across W detectors per round
-        xs = x.reshape(bsz * t_steps, width, d_model)
-        vm_s = valid_mask.reshape(bsz * t_steps, width)
-        row_has_valid = vm_s.sum(dim=1, keepdim=True) > 0
-        key_pad_s = torch.where(row_has_valid, vm_s <= 0.5, torch.zeros_like(vm_s, dtype=torch.bool))
-        attn_s, _ = self.spatial_attn(xs, xs, xs, key_padding_mask=key_pad_s, need_weights=False)
-        attn_s = attn_s * vm_s.unsqueeze(-1)
-        x = self.norm_sp(x + attn_s.reshape(bsz, t_steps, width, d_model))
+        # 2. Vectorized spatial attention across W detectors inside every round
+        x = self.norm_sp(x + self.spatial_attn(x, valid_mask))
 
-        # 3. Temporal attention across rounds on spatially pooled summary + C++ GRU recurrent update
+        # 3. Temporal attention across rounds + C++ GRU recurrent update
         w_cnt = torch.clamp(valid_mask.sum(dim=2, keepdim=True), min=1.0)
         round_tok = (x * valid_mask.unsqueeze(-1)).sum(dim=2) / w_cnt  # (B, T, D)
-        t_valid = valid_mask.sum(dim=2) > 0.5  # (B, T)
-        attn_t, _ = self.temp_attn(round_tok, round_tok, round_tok, key_padding_mask=(~t_valid), need_weights=False)
+        t_valid = (valid_mask.sum(dim=2) > 0.5).float()
+        attn_t = self.temp_attn(round_tok, t_valid)
         gru_out, _ = self.gru(round_tok + attn_t)
         round_delta = self.norm_tm(round_tok + attn_t + gru_out).unsqueeze(2)
         x = self.norm_ffn(x + self.ffn(x + round_delta)) * valid_mask.unsqueeze(-1)

@@ -20,7 +20,7 @@ def test_track_a_committed_results_when_present() -> None:
 
     for mid in ("mlp", "lstm", "st_transformer", "gnn", "dqn", "r2d2", "google_pymatching", "google_correlated_matching", "avid_eb_llr_compatible", "static_majority_prior"):
         assert mid in by_name
-        assert by_name[mid]["shots"] == 1040000
+        assert by_name[mid]["shots"] == 104000
         assert 0.0 < by_name[mid]["ler"] < 0.6
         assert by_name[mid]["exp_clustered_ci95_lo"] <= by_name[mid]["ler"] <= by_name[mid]["exp_clustered_ci95_hi"]
 
