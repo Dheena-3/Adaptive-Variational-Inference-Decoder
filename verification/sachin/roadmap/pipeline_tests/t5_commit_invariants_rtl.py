@@ -3,12 +3,12 @@ Runs needed: scenario burst_len (11144 rounds, burst 5000 from round 2048), join
 N seeds, with trace=true, on the RTL backend AND on a reference backend (C++ mirror or Python model) with identical settings.
 Invariants (per run, from the per-epoch trace):
   I1 hw_epoch never decreases and rises by at most 1 per epoch (one pending slot)
-  I2 checksum_after of epoch k equals checksum_before of epoch k+1, unless hw_epoch advanced in between (a commit that lands by
-     the per-round poll changes the weights between epochs); a change without an epoch advance is an unaccounted weight change
+  I2 software shadow checksum chain: checksum_after of epoch k equals checksum_before of epoch k+1, unless hw_epoch advanced in between
+     (note: hashes last_committed_q78_x/z, not direct active hardware weight-bank readback)
   I3 every landed commit is counted once: the final trace hw_epoch equals weight_bank_commits, except for commits that land in the tail after
      the last epoch's trace entry (at most ceil(tail/W), tail = rounds - epochs*W)
   I4 silent failure: if >= ceil(D/W)+3 epochs are scheduled and no commit ever lands, health_flag must be true
-  I5 RTL and reference backends give identical avid_failures and static_failures for the same run
+  I5 RTL and reference backends give identical paired failure counts (avid_failures and static_failures) for the same run
   I6 K=3 controllers (static, joint_dp_proj) report bp_core_cycles_mean == 17 (core cycles)"""
 import math
 import numpy as np
@@ -47,17 +47,17 @@ def check(rows, a):
                 n4 += 1; b4 += int(not r.get("health_flag", False))
         n = len(traced)
         v.add("I1 hw_epoch monotone, +1 max", "FAIL" if b1 else "PASS", f"{b1} of {n} traced runs violate it")
-        v.add("I2 checksum chain", "FAIL" if b2 else "PASS", f"{b2} unaccounted weight changes (checksum changed with no epoch advance); {explained} changes are explained by a commit landing between epochs, which the trace does not record")
+        v.add("I2 shadow checksum chain", "FAIL" if b2 else "PASS", f"{b2} unaccounted software shadow weight changes (checksum changed with no epoch advance); {explained} changes are explained by a commit landing between epochs, which the trace does not record (does not read back active hardware bank)")
         v.add("I3 landed commits counted", "FAIL" if b3 else "PASS", f"{b3} of {n} traced runs: weight_bank_commits differs from the final hw_epoch by more than the commits that can land after the last trace entry")
         if n4 == 0: v.add("I4 silent failure flagged", "PASS", "no run lost all its commits")
         else: v.add("I4 silent failure flagged", "FAIL" if b4 else "PASS", f"{b4} of {n4} runs that never committed after boot did not raise health_flag")
     rtl = {(r["seed"], r.get("commit_delay", 0)): r for r in rows if r["backend"] == "verilator_rtl"}
     ref = {(r["seed"], r.get("commit_delay", 0)): r for r in rows if r["backend"] != "verilator_rtl"}
     keys = sorted(set(rtl) & set(ref))
-    if not keys: v.add("I5 RTL equals reference", "INCONCLUSIVE", "no run exists on both an RTL and a reference backend")
+    if not keys: v.add("I5 paired failure counts match", "INCONCLUSIVE", "no run exists on both an RTL and a reference backend")
     else:
         bad = [k for k in keys if (rtl[k]["avid_failures"], rtl[k]["static_failures"]) != (ref[k]["avid_failures"], ref[k]["static_failures"])]
-        v.add("I5 RTL equals reference", "FAIL" if bad else "PASS", f"{len(bad)} of {len(keys)} paired runs differ")
+        v.add("I5 paired failure counts match", "FAIL" if bad else "PASS", f"{len(bad)} of {len(keys)} paired runs differ in avid_failures/static_failures")
     cyc = [r["bp_core_cycles_mean"] for r in rows if "bp_core_cycles_mean" in r and r.get("mode") in ("static", "joint_dp_proj")]
     if not cyc: v.add("I6 core cycles K=3", "INCONCLUSIVE", "bp_core_cycles_mean not reported")
     else: v.add("I6 core cycles K=3", "PASS" if all(abs(c - 17.0) < 0.01 for c in cyc) else "FAIL", f"values {sorted(set(round(c,2) for c in cyc))}")
