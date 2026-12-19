@@ -18,7 +18,20 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DAEMON = REPO_ROOT / "software" / "build_native" / "avid_daemon"
-BRIDGE = REPO_ROOT / "emulator" / "bridge" / "build" / "avid_cosim_bridge"
+BRIDGE_CANDIDATES = (
+    REPO_ROOT / "emulator" / "verilator" / "models" / "avid_cosim_bridge",
+    REPO_ROOT / "emulator" / "bridge" / "build" / "avid_cosim_bridge",
+)
+
+
+def _find_bridge() -> Path:
+    for cand in BRIDGE_CANDIDATES:
+        if cand.exists():
+            return cand
+    raise AssertionError(f"avid_cosim_bridge not found in any of: {BRIDGE_CANDIDATES}")
+
+
+BRIDGE = None
 
 
 def _wait_for_socket(br: subprocess.Popen[str], sock: Path, deadline_s: float = 20.0) -> None:
@@ -36,11 +49,13 @@ def _wait_for_socket(br: subprocess.Popen[str], sock: Path, deadline_s: float = 
 
 
 def _run_daemon(tmpdir: Path, tag: str, extra_args: list[str]) -> tuple[dict, list[dict]]:
+    bridge = _find_bridge()
+    assert DAEMON.exists(), f"Missing native daemon binary: {DAEMON}"
     sock = tmpdir / f"{tag}.sock"
     metrics_p = tmpdir / f"{tag}.metrics.json"
     diag_p = tmpdir / f"{tag}.diag.jsonl"
     br = subprocess.Popen(
-        [str(BRIDGE), "--socket", str(sock)],
+        [str(bridge), "--socket", str(sock)],
         cwd=str(REPO_ROOT),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
@@ -75,7 +90,6 @@ def _run_daemon(tmpdir: Path, tag: str, extra_args: list[str]) -> tuple[dict, li
     return metrics, diag
 
 
-@pytest.mark.skipif(not (DAEMON.exists() and BRIDGE.exists()), reason="native daemon/bridge not built")
 def test_project_pairs_switch_mode_b_vs_mode_d() -> None:
     with tempfile.TemporaryDirectory(prefix="avid_pp_test_") as td:
         tmp = Path(td)
