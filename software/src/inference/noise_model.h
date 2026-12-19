@@ -104,7 +104,9 @@ public:
 
     void to_pair_projected_q7_8_llr(int16_t llr_q78[NM_N_QUBIT],
                                     const double *qubit_gains = nullptr,
-                                    double pair_weight_scale = 1.0) const;
+                                    double pair_weight_scale = 1.0,
+                                    bool project_pairs = true,
+                                    int *pair_edits_out = nullptr) const;
 
     void clamp_params();
 

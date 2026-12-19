@@ -704,8 +704,10 @@ int main(int argc, char *argv[]) {
     std::string state_in_str;
     std::string state_out_str;
     std::string trace_out_str;
+    std::string diag_window_out_str;
     std::string calibration_mode_str = "auto";
     std::string calibration_rule_str = "veto";
+    bool        project_pairs        = true; /* V3 ablation flag: default true preserves Mode D (joint_dp_proj) */
     int         controller_model_ver = 2;
     int         calibration_shots    = 0;
     int         calibration_labels   = 0;   /* ADDED (Sachin) */
@@ -1004,6 +1006,28 @@ int main(int argc, char *argv[]) {
                 return 2;
             }
             trace_out_str = argv[++i];
+        } else if (std::strcmp(argv[i], "--diag-window-out") == 0) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "[avid_daemon] Missing value for --diag-window-out\n");
+                return 2;
+            }
+            diag_window_out_str = argv[++i];
+        } else if (std::strcmp(argv[i], "--no-project-pairs") == 0) {
+            project_pairs = false;
+        } else if (std::strcmp(argv[i], "--project-pairs") == 0) {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "[avid_daemon] Missing value for --project-pairs\n");
+                return 2;
+            }
+            const char *val = argv[++i];
+            if (std::strcmp(val, "true") == 0 || std::strcmp(val, "1") == 0) {
+                project_pairs = true;
+            } else if (std::strcmp(val, "false") == 0 || std::strcmp(val, "0") == 0) {
+                project_pairs = false;
+            } else {
+                std::fprintf(stderr, "[avid_daemon] Invalid --project-pairs value (expected true|false|1|0)\n");
+                return 2;
+            }
         } else {
             std::fprintf(stderr, "[avid_daemon] Unknown CLI argument: %s\n", argv[i]);
             return 2;
@@ -1321,8 +1345,8 @@ int main(int argc, char *argv[]) {
         g_solver.fit_histogram(g_model_x, cal_hz, std::min(12, lbfgs_max_iters), nullptr);
         g_model_z.prior_theta_ = g_model_z.theta_;
         g_model_x.prior_theta_ = g_model_x.theta_;
-        g_model_z.to_pair_projected_q7_8_llr(init_q78_z, nullptr, 1.0);
-        g_model_x.to_pair_projected_q7_8_llr(init_q78_x, nullptr, 1.0);
+        g_model_z.to_pair_projected_q7_8_llr(init_q78_z, nullptr, 1.0, project_pairs, nullptr);
+        g_model_x.to_pair_projected_q7_8_llr(init_q78_x, nullptr, 1.0, project_pairs, nullptr);
         avid_profiler_end(&cal_prof);
         cal_elapsed_us = cal_prof.last_elapsed_us;
         cal_shots_used = calibration_shots;
@@ -1394,6 +1418,11 @@ int main(int argc, char *argv[]) {
     if (!trace_out_str.empty()) {
         trace_fp = std::fopen(trace_out_str.c_str(), "w");
     }
+    FILE *diag_fp = nullptr;
+    if (!diag_window_out_str.empty()) {
+        diag_fp = std::fopen(diag_window_out_str.c_str(), "w");
+    }
+    uint64_t total_pair_projection_edits = 0ULL;
     double last_res_tvd = 0.0;
     double last_post_var_21[21];
     for (int i = 0; i < 21; ++i) {
@@ -1854,10 +1883,18 @@ int main(int argc, char *argv[]) {
             bool bounds_ok_z = avid_quantize_and_validate_bank(p_eff_z, cand_q78_z);
             bool bounds_ok   = bounds_ok_x && bounds_ok_z && !action_fallback;
 
+            int16_t base_q78_z[9];
+            for (int q = 0; q < 9; ++q) {
+                base_q78_z[q] = cand_q78_z[q];
+            }
+            int win_pair_edits_z = 0;
+            int win_pair_edits_x = 0;
             if (pair_weight_scale > 0.0 && bounds_ok) {
                 const double *gains_ptr = (std::strcmp(controller_mode, "avid_r2d2") == 0) ? r2d2_gains : nullptr;
-                g_model_z.to_pair_projected_q7_8_llr(cand_q78_z, gains_ptr, pair_weight_scale);
-                g_model_x.to_pair_projected_q7_8_llr(cand_q78_x, nullptr, pair_weight_scale);
+                g_model_z.to_pair_projected_q7_8_llr(base_q78_z, gains_ptr, pair_weight_scale, false, nullptr);
+                g_model_z.to_pair_projected_q7_8_llr(cand_q78_z, gains_ptr, pair_weight_scale, project_pairs, &win_pair_edits_z);
+                g_model_x.to_pair_projected_q7_8_llr(cand_q78_x, nullptr, pair_weight_scale, project_pairs, &win_pair_edits_x);
+                total_pair_projection_edits += static_cast<uint64_t>(win_pair_edits_z);
 
                 /* Detect first epoch where any hotspot pair reduces effective LLR below baseline */
                 int16_t min_cand = cand_q78_z[0];
@@ -1963,6 +2000,25 @@ int main(int argc, char *argv[]) {
                     }
                 }
             }
+            if (diag_fp) {
+                std::fprintf(diag_fp, "{\"epoch\":%d,\"project_pairs\":%s,\"theta_z\":[",
+                             epochs, project_pairs ? "true" : "false");
+                for (int i = 0; i < 21; ++i) {
+                    std::fprintf(diag_fp, "%s%.8f", i ? "," : "", g_model_z.theta_(i));
+                }
+                std::fprintf(diag_fp, "],\"base_q78_z\":[");
+                for (int q = 0; q < 9; ++q) {
+                    std::fprintf(diag_fp, "%s%d", q ? "," : "", (int)base_q78_z[q]);
+                }
+                std::fprintf(diag_fp, "],\"final_q78_z\":[");
+                for (int q = 0; q < 9; ++q) {
+                    std::fprintf(diag_fp, "%s%d", q ? "," : "", (int)cand_q78_z[q]);
+                }
+                std::fprintf(diag_fp, "],\"pair_edits_z\":%d,\"pair_edits_x\":%d,\"commit_acked\":%s,\"weight_bank_commits\":%u}\n",
+                             win_pair_edits_z, win_pair_edits_x,
+                             epoch_commit_acked ? "true" : "false",
+                             (unsigned)commit_ack_count);
+            }
             if (trace_fp) {
                 std::fprintf(trace_fp,
                              "{\"epoch\":%d,\"request_id\":\"req_%u\",\"used_v2_controller\":%s,\"observation_dim\":%d,"
@@ -2014,6 +2070,7 @@ int main(int argc, char *argv[]) {
     if (truth_fp) std::fclose(truth_fp);
     if (stim_fp) std::fclose(stim_fp);
     if (trace_fp) std::fclose(trace_fp);
+    if (diag_fp) std::fclose(diag_fp);
 
     bool state_out_written = false;
     if (!state_out_str.empty()) {
@@ -2146,6 +2203,8 @@ int main(int argc, char *argv[]) {
                 "  \"total_rounds\": %u,\n"
                 "  \"window_rounds\": %d,\n"
                 "  \"scheduler_commit_delay_rounds\": %d,\n"
+                "  \"project_pairs\": %s,\n"
+                "  \"pair_projection_edits\": %llu,\n"
                 "  \"ring_buffer_count\": %d,\n"
                 "  \"validator_valid_packets\": %llu,\n"
                 "  \"validator_invalid_flags\": %llu,\n"
@@ -2270,6 +2329,8 @@ int main(int argc, char *argv[]) {
                 (unsigned)rounds_attempted,
                 window_rounds,
                 commit_delay_rounds,
+                project_pairs ? "true" : "false",
+                (unsigned long long)total_pair_projection_edits,
                 g_ring_buf.count,
                 (unsigned long long)g_dma_ring.validator.valid_count,
                 (unsigned long long)g_dma_ring.validator.invalid_flag_count,
