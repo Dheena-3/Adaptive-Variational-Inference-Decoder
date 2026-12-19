@@ -119,6 +119,7 @@ parameter_recovery:
   epoch_size: 256
   seed_offset: 20000
   identifiable_leverage_threshold: 0.25
+  identifiable_leverage_tol: 1.0e-6
   identifiable_rmse_tolerance: 0.035
   identifiable_abs_bias_tolerance: 0.025
   acceptable_coverage_range: [0.70, 0.99]

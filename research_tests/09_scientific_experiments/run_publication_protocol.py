@@ -453,10 +453,12 @@ def _run_s4_parameter_recovery(cfg: Mapping[str, Any]) -> Dict[str, Any]:
     epoch_size = int(p_cfg["epoch_size"])
     seed_base = int(cfg["data_partition"]["confirmatory_set"]["seed_start"]) + int(p_cfg["seed_offset"])
     lev_thr = float(p_cfg["identifiable_leverage_threshold"])
+    lev_tol = float(p_cfg.get("identifiable_leverage_tol", 0.0))
 
     ref_svd = analyze_jacobian_svd(np.full(21, 0.015, dtype=np.float64), basis_checks="X")
     leverage_21 = np.asarray(ref_svd["parameter_observability_leverage"], dtype=np.float64)
-    ident_mask = leverage_21 >= lev_thr
+    borderline_mask = np.abs(leverage_21 - lev_thr) <= lev_tol
+    ident_mask = leverage_21 >= (lev_thr + lev_tol)
     oracle_eng = LogicalClassDistributionEngine(basis="X")
 
     per_regime: Dict[str, Any] = {}
@@ -586,8 +588,11 @@ def _run_s4_parameter_recovery(cfg: Mapping[str, Any]) -> Dict[str, Any]:
     return {
         "n_total_trajectories": n_tot,
         "identifiable_count": int(np.sum(ident_mask)),
+        "borderline_count": int(np.sum(borderline_mask)),
+        "borderline_indices": [int(j) for j in np.flatnonzero(borderline_mask)],
         "nullspace_count": int(21 - np.sum(ident_mask)),
         "identifiable_leverage_threshold": lev_thr,
+        "identifiable_leverage_tol": lev_tol,
         "aggregate_identifiable_rmse": float(np.mean([p["rmse"] for p in agg_params if p["identifiable"]])),
         "aggregate_identifiable_max_abs_bias": float(np.max([abs(p["bias"]) for p in agg_params if p["identifiable"]])),
         "aggregate_identifiable_coverage": float(np.mean([p["coverage_95"] for p in agg_params if p["identifiable"]])),
@@ -947,7 +952,7 @@ def _render_acceptance_report(summary: Mapping[str, Any]) -> str:
         "",
         "## S4 Per-Parameter Identifiability, S5 Robustness & S6 Mechanism",
         "",
-        f"- **S4 Identifiable Parameters ({s4['identifiable_count']}/21, leverage >= {s4['identifiable_leverage_threshold']}):** "
+        f"- **S4 Identifiable Parameters ({s4['identifiable_count']}/21, leverage >= {s4['identifiable_leverage_threshold']} + tol {s4.get('identifiable_leverage_tol', 0.0):.1e}; {s4.get('borderline_count', 0)} borderline at threshold):** "
         f"RMSE = `{s4['aggregate_identifiable_rmse']:.5f}`, Max |Bias| = `{s4['aggregate_identifiable_max_abs_bias']:.5f}`, "
         f"Mean 95% CI Coverage = `{s4['aggregate_identifiable_coverage']:.3f}`",
         f"- **S4 Gauge Nullspace Parameters ({s4['nullspace_count']}/21, non-identifiable):** "
