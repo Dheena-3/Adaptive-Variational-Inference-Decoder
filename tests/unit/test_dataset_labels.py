@@ -20,7 +20,7 @@ def test_every_class_has_16_equivalent_corrections(basis):
 def test_valid_targets_are_exactly_the_stabilizer_equivalent_corrections(basis):
     """c is correct for e  <=>  c XOR e is a stabilizer (a product of the trivially-acting checks)."""
     t = dl.tables(basis)
-    other = t.eng.code.hz if basis == "X" else t.eng.code.hx
+    other = t.eng.code.Hz if basis == "X" else t.eng.code.Hx
     rows = [int(sum(int(b) << q for q, b in enumerate(r))) for r in np.asarray(other)]
     stab = {0}
     for k in range(1, len(rows) + 1):
