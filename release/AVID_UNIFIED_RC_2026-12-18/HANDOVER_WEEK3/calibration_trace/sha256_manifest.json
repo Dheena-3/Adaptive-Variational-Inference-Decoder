@@ -1,0 +1,13 @@
+{
+  "schema_version": "avid-m2-cal-to-corr-manifest-v1",
+  "files": {
+    "calibration_to_correction_trace.json": {
+      "bytes": 115581,
+      "sha256": "ef22e4c07c14877283adbe2391dda04917f6e89c67bcbc5b5c1ad9992b636308"
+    },
+    "CALIBRATION_TO_CORRECTION_TRACE.md": {
+      "bytes": 4243,
+      "sha256": "da67219ff0873d06469337369233f9d4adfa008efbaa01220404ac6a818158a8"
+    }
+  }
+}

@@ -1,0 +1,5033 @@
+{
+  "schema_version": "avid-m2-cal-to-corr-trace-v1",
+  "git_head": "a40941fde96eedadd2524625e9d9f4690bbe33eb",
+  "rc_tag": "AVID_UNIFIED_RC_2026-12-18",
+  "rc_tag_commit": "23e2734572579b4405a51c9725fd0d6c34dede72",
+  "bridge_mode": "cpp_cycle_exact_reference_fallback",
+  "binaries": {
+    "avid_daemon_sha256": "3133fcc7392c9c58540eb081acfbe0e801f719d55c8300f6c2c0eb316f28c9e3",
+    "avid_cosim_bridge_sha256": "951919a845d479b39153a4f69d578aca2a3b1939205ebdcaa13e9be12e2c2802",
+    "r2d2_v2_checkpoint_sha256": "4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da"
+  },
+  "target_syndrome_hex": "0x04",
+  "traces": [
+    {
+      "scenario": "alias_single_hot_matched",
+      "controller_mode": "avid_r2d2",
+      "rule_tag": "off",
+      "calibration_rule_arg": "veto",
+      "labels_used": 0,
+      "label_seed": null,
+      "seed": 124815,
+      "rounds": 4096,
+      "window": 256,
+      "used_v2_controller": true,
+      "labeled_counts": {
+        "counts_sl_16x2": null,
+        "g_n_k_summary": "",
+        "g4_counts_l0_l1": null,
+        "label_veto_mask_int": 0,
+        "label_veto_mask_hex": "0x0000",
+        "g4_veto_bit_set": false,
+        "g4_veto_active_in_rule": false,
+        "label_elapsed_us": 0.0,
+        "bridge4_status": "off",
+        "runtime_record_path": "avid_daemon.cpp:1226-1297 (lab_sl[16][2], lab_n/lab_k, wilson_ci95 -> g_model_z.pair_rule_veto_mask_) -> avid_daemon.cpp:1763-1765 (fit_hybrid_histogram if hybrid_a|hybrid_ab else fit_histogram) -> noise_model.cpp:621 (pair projection veto check) -> avid_daemon.cpp:1922-1999 (avid_fallback_step -> sachin_sched -> avid_hal_write_weights_and_commit) -> metrics.json['calibration'] [distinct from Layer 3 Python CalibrationRecord in layer3/inference/calibration.py]"
+      },
+      "settled_epoch": {
+        "epoch_index": 17,
+        "total_epochs_logged": 18,
+        "theta_z_21d": [
+          0.00739517,
+          0.00610082,
+          0.00072967,
+          0.02027362,
+          0.06082582,
+          0.00072967,
+          0.02027362,
+          0.0108909,
+          0.00479999,
+          0.00145115,
+          0.00647447,
+          0.00145115,
+          0.07385788,
+          0.00468192,
+          0.01332084,
+          0.01084848,
+          0.008,
+          0.01084848,
+          1e-05,
+          0.008,
+          1e-05
+        ],
+        "theta_z3": 0.020274,
+        "theta_z4z5_pair3": 0.073858,
+        "base_q78_z": [
+          1149,
+          1078,
+          1218,
+          849,
+          377,
+          546,
+          865,
+          1048,
+          1163
+        ],
+        "final_q78_z": [
+          1149,
+          1078,
+          1218,
+          849,
+          203,
+          225,
+          865,
+          1048,
+          1163
+        ],
+        "pair_edits_z": 2,
+        "pair_edits_x": 0,
+        "total_pair_edits_z_all_epochs": 44,
+        "rtl_weight_update": {
+          "request_id": "req_15",
+          "hw_epoch": 15,
+          "commit_requested": true,
+          "commit_acked": true,
+          "commit_cycles": 40,
+          "checksum_before": "0x464699AF",
+          "checksum_after": "0x45F97D58",
+          "safety_state": 0,
+          "bp_iterations": 4,
+          "pair_weight_scale": 1.05
+        }
+      },
+      "final_correction_g4": {
+        "syndrome_hex": "0x04",
+        "w_z3_q78": 849,
+        "w_z4z5_q78": 428,
+        "chosen_fault": "Z4Z5",
+        "correction_mask_hex": "0x030",
+        "correction_logical_bit": 0,
+        "static_correction_mask_hex": "0x008",
+        "differs_from_static": true,
+        "expected_dominant_fault": "Z3",
+        "matches_dominant_fault": false
+      },
+      "trajectory_outcome": {
+        "static_b0_failures": 132,
+        "avid_z_failures": 393,
+        "static_ler_pct": 3.223,
+        "avid_ler_pct": 9.595,
+        "delta_pp": 6.372,
+        "commit_landed": 14,
+        "commit_starved": 0
+      },
+      "epoch_summaries": [
+        {
+          "epoch": 0,
+          "theta_z3": 0.02243,
+          "theta_z4z5": 0.16276,
+          "base_z3_z4_z5": [
+            892,
+            242,
+            360
+          ],
+          "final_z3_z4_z5": [
+            892,
+            140,
+            148
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 1,
+          "checksum_after": "0x03541DF0",
+          "commit_acked": false
+        },
+        {
+          "epoch": 1,
+          "theta_z3": 0.00371,
+          "theta_z4z5": 0.12783,
+          "base_z3_z4_z5": [
+            1142,
+            307,
+            411
+          ],
+          "final_z3_z4_z5": [
+            1142,
+            138,
+            153
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 2,
+          "checksum_after": "0xDE14C41B",
+          "commit_acked": true
+        },
+        {
+          "epoch": 2,
+          "theta_z3": 0.00606,
+          "theta_z4z5": 0.10842,
+          "base_z3_z4_z5": [
+            1073,
+            331,
+            442
+          ],
+          "final_z3_z4_z5": [
+            1073,
+            148,
+            165
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 3,
+          "checksum_after": "0x5C4BD1BC",
+          "commit_acked": true
+        },
+        {
+          "epoch": 3,
+          "theta_z3": 0.00916,
+          "theta_z4z5": 0.09725,
+          "base_z3_z4_z5": [
+            1068,
+            332,
+            462
+          ],
+          "final_z3_z4_z5": [
+            1068,
+            152,
+            174
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0x5ECF8515",
+          "commit_acked": true
+        },
+        {
+          "epoch": 4,
+          "theta_z3": 0.00034,
+          "theta_z4z5": 0.0809,
+          "base_z3_z4_z5": [
+            1083,
+            357,
+            498
+          ],
+          "final_z3_z4_z5": [
+            1083,
+            171,
+            193
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0x5ECF8515",
+          "commit_acked": false
+        },
+        {
+          "epoch": 5,
+          "theta_z3": 0.0045,
+          "theta_z4z5": 0.0829,
+          "base_z3_z4_z5": [
+            1156,
+            360,
+            515
+          ],
+          "final_z3_z4_z5": [
+            1156,
+            166,
+            189
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 5,
+          "checksum_after": "0xCDD871E4",
+          "commit_acked": true
+        },
+        {
+          "epoch": 6,
+          "theta_z3": 0.01287,
+          "theta_z4z5": 0.02056,
+          "base_z3_z4_z5": [
+            869,
+            706,
+            824
+          ],
+          "final_z3_z4_z5": [
+            869,
+            330,
+            371
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 5,
+          "checksum_after": "0xCDD871E4",
+          "commit_acked": false
+        },
+        {
+          "epoch": 7,
+          "theta_z3": 0.00467,
+          "theta_z4z5": 0.02721,
+          "base_z3_z4_z5": [
+            714,
+            460,
+            679
+          ],
+          "final_z3_z4_z5": [
+            619,
+            250,
+            349
+          ],
+          "pair_edits_z": 4,
+          "hw_epoch": 5,
+          "checksum_after": "0xCDD871E4",
+          "commit_acked": false
+        },
+        {
+          "epoch": 8,
+          "theta_z3": 0.02373,
+          "theta_z4z5": 0.0608,
+          "base_z3_z4_z5": [
+            828,
+            434,
+            567
+          ],
+          "final_z3_z4_z5": [
+            828,
+            207,
+            234
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 6,
+          "checksum_after": "0x884CBE75",
+          "commit_acked": true
+        },
+        {
+          "epoch": 9,
+          "theta_z3": 0.01955,
+          "theta_z4z5": 0.0616,
+          "base_z3_z4_z5": [
+            958,
+            419,
+            560
+          ],
+          "final_z3_z4_z5": [
+            958,
+            192,
+            216
+          ],
+          "pair_edits_z": 5,
+          "hw_epoch": 7,
+          "checksum_after": "0x8108D9C0",
+          "commit_acked": true
+        },
+        {
+          "epoch": 10,
+          "theta_z3": 0.01543,
+          "theta_z4z5": 0.06214,
+          "base_z3_z4_z5": [
+            962,
+            402,
+            550
+          ],
+          "final_z3_z4_z5": [
+            962,
+            193,
+            216
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 8,
+          "checksum_after": "0xDEB67452",
+          "commit_acked": true
+        },
+        {
+          "epoch": 11,
+          "theta_z3": 0.00033,
+          "theta_z4z5": 0.08204,
+          "base_z3_z4_z5": [
+            1220,
+            318,
+            503
+          ],
+          "final_z3_z4_z5": [
+            1220,
+            169,
+            191
+          ],
+          "pair_edits_z": 5,
+          "hw_epoch": 9,
+          "checksum_after": "0x70B1DE59",
+          "commit_acked": true
+        },
+        {
+          "epoch": 12,
+          "theta_z3": 5e-05,
+          "theta_z4z5": 0.05767,
+          "base_z3_z4_z5": [
+            1099,
+            426,
+            555
+          ],
+          "final_z3_z4_z5": [
+            1099,
+            199,
+            222
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 10,
+          "checksum_after": "0x9F783F6F",
+          "commit_acked": true
+        },
+        {
+          "epoch": 13,
+          "theta_z3": 0.00107,
+          "theta_z4z5": 0.05596,
+          "base_z3_z4_z5": [
+            1111,
+            407,
+            555
+          ],
+          "final_z3_z4_z5": [
+            1111,
+            198,
+            224
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 11,
+          "checksum_after": "0x3977FE39",
+          "commit_acked": true
+        },
+        {
+          "epoch": 14,
+          "theta_z3": 5e-05,
+          "theta_z4z5": 0.07065,
+          "base_z3_z4_z5": [
+            1248,
+            369,
+            535
+          ],
+          "final_z3_z4_z5": [
+            1248,
+            179,
+            203
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 12,
+          "checksum_after": "0x023C8A05",
+          "commit_acked": true
+        },
+        {
+          "epoch": 15,
+          "theta_z3": 0.01627,
+          "theta_z4z5": 0.05109,
+          "base_z3_z4_z5": [
+            900,
+            430,
+            575
+          ],
+          "final_z3_z4_z5": [
+            900,
+            228,
+            251
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 13,
+          "checksum_after": "0x5FDFA4A8",
+          "commit_acked": true
+        },
+        {
+          "epoch": 16,
+          "theta_z3": 0.0145,
+          "theta_z4z5": 0.05395,
+          "base_z3_z4_z5": [
+            1008,
+            424,
+            585
+          ],
+          "final_z3_z4_z5": [
+            1008,
+            205,
+            228
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 14,
+          "checksum_after": "0x464699AF",
+          "commit_acked": true
+        },
+        {
+          "epoch": 17,
+          "theta_z3": 0.02027,
+          "theta_z4z5": 0.07386,
+          "base_z3_z4_z5": [
+            849,
+            377,
+            546
+          ],
+          "final_z3_z4_z5": [
+            849,
+            203,
+            225
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 15,
+          "checksum_after": "0x45F97D58",
+          "commit_acked": true
+        }
+      ]
+    },
+    {
+      "scenario": "alias_single_hot_matched",
+      "controller_mode": "avid_r2d2",
+      "rule_tag": "veto",
+      "calibration_rule_arg": "veto",
+      "labels_used": 256,
+      "label_seed": 100124815,
+      "seed": 124815,
+      "rounds": 4096,
+      "window": 256,
+      "used_v2_controller": true,
+      "labeled_counts": {
+        "counts_sl_16x2": [
+          [
+            188,
+            0
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            26
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            19,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "g_n_k_summary": "1:3:0;2:6:0;3:1:0;4:29:3;6:19:0;8:3:0;10:2:0;12:4:0;14:1:1;",
+        "g4_counts_l0_l1": [
+          3,
+          26
+        ],
+        "label_veto_mask_int": 4180,
+        "label_veto_mask_hex": "0x1054",
+        "g4_veto_bit_set": true,
+        "g4_veto_active_in_rule": true,
+        "label_elapsed_us": 69.94,
+        "bridge4_status": "off",
+        "runtime_record_path": "avid_daemon.cpp:1226-1297 (lab_sl[16][2], lab_n/lab_k, wilson_ci95 -> g_model_z.pair_rule_veto_mask_) -> avid_daemon.cpp:1763-1765 (fit_hybrid_histogram if hybrid_a|hybrid_ab else fit_histogram) -> noise_model.cpp:621 (pair projection veto check) -> avid_daemon.cpp:1922-1999 (avid_fallback_step -> sachin_sched -> avid_hal_write_weights_and_commit) -> metrics.json['calibration'] [distinct from Layer 3 Python CalibrationRecord in layer3/inference/calibration.py]"
+      },
+      "settled_epoch": {
+        "epoch_index": 17,
+        "total_epochs_logged": 18,
+        "theta_z_21d": [
+          0.00739517,
+          0.00610082,
+          0.00072967,
+          0.02027362,
+          0.06082582,
+          0.00072967,
+          0.02027362,
+          0.0108909,
+          0.00479999,
+          0.00145115,
+          0.00647447,
+          0.00145115,
+          0.07385788,
+          0.00468192,
+          0.01332084,
+          0.01084848,
+          0.008,
+          0.01084848,
+          1e-05,
+          0.008,
+          1e-05
+        ],
+        "theta_z3": 0.020274,
+        "theta_z4z5_pair3": 0.073858,
+        "base_q78_z": [
+          1149,
+          1078,
+          1218,
+          849,
+          377,
+          546,
+          865,
+          1048,
+          1163
+        ],
+        "final_q78_z": [
+          1149,
+          1078,
+          1218,
+          849,
+          377,
+          546,
+          865,
+          1048,
+          1163
+        ],
+        "pair_edits_z": 0,
+        "pair_edits_x": 0,
+        "total_pair_edits_z_all_epochs": 3,
+        "rtl_weight_update": {
+          "request_id": "req_15",
+          "hw_epoch": 15,
+          "commit_requested": true,
+          "commit_acked": true,
+          "commit_cycles": 40,
+          "checksum_before": "0xC024A1AC",
+          "checksum_after": "0xBB3763E2",
+          "safety_state": 0,
+          "bp_iterations": 4,
+          "pair_weight_scale": 1.05
+        }
+      },
+      "final_correction_g4": {
+        "syndrome_hex": "0x04",
+        "w_z3_q78": 849,
+        "w_z4z5_q78": 923,
+        "chosen_fault": "Z3",
+        "correction_mask_hex": "0x008",
+        "correction_logical_bit": 1,
+        "static_correction_mask_hex": "0x008",
+        "differs_from_static": false,
+        "expected_dominant_fault": "Z3",
+        "matches_dominant_fault": true
+      },
+      "trajectory_outcome": {
+        "static_b0_failures": 132,
+        "avid_z_failures": 318,
+        "static_ler_pct": 3.223,
+        "avid_ler_pct": 7.764,
+        "delta_pp": 4.541,
+        "commit_landed": 14,
+        "commit_starved": 0
+      },
+      "epoch_summaries": [
+        {
+          "epoch": 0,
+          "theta_z3": 0.02243,
+          "theta_z4z5": 0.16276,
+          "base_z3_z4_z5": [
+            892,
+            242,
+            360
+          ],
+          "final_z3_z4_z5": [
+            892,
+            242,
+            360
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 1,
+          "checksum_after": "0x03541DF0",
+          "commit_acked": false
+        },
+        {
+          "epoch": 1,
+          "theta_z3": 0.00371,
+          "theta_z4z5": 0.12783,
+          "base_z3_z4_z5": [
+            1142,
+            307,
+            411
+          ],
+          "final_z3_z4_z5": [
+            1142,
+            307,
+            411
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 2,
+          "checksum_after": "0x5FDE7C62",
+          "commit_acked": true
+        },
+        {
+          "epoch": 2,
+          "theta_z3": 0.00606,
+          "theta_z4z5": 0.10842,
+          "base_z3_z4_z5": [
+            1073,
+            331,
+            442
+          ],
+          "final_z3_z4_z5": [
+            1073,
+            331,
+            442
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 3,
+          "checksum_after": "0xE6C63908",
+          "commit_acked": true
+        },
+        {
+          "epoch": 3,
+          "theta_z3": 0.00916,
+          "theta_z4z5": 0.09725,
+          "base_z3_z4_z5": [
+            1068,
+            332,
+            462
+          ],
+          "final_z3_z4_z5": [
+            1068,
+            332,
+            462
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 4,
+          "checksum_after": "0x69D2156A",
+          "commit_acked": true
+        },
+        {
+          "epoch": 4,
+          "theta_z3": 0.00034,
+          "theta_z4z5": 0.0809,
+          "base_z3_z4_z5": [
+            1083,
+            357,
+            498
+          ],
+          "final_z3_z4_z5": [
+            1083,
+            357,
+            498
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 4,
+          "checksum_after": "0x69D2156A",
+          "commit_acked": false
+        },
+        {
+          "epoch": 5,
+          "theta_z3": 0.0045,
+          "theta_z4z5": 0.0829,
+          "base_z3_z4_z5": [
+            1156,
+            360,
+            515
+          ],
+          "final_z3_z4_z5": [
+            1156,
+            360,
+            515
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 5,
+          "checksum_after": "0xE8368E09",
+          "commit_acked": true
+        },
+        {
+          "epoch": 6,
+          "theta_z3": 0.01287,
+          "theta_z4z5": 0.02056,
+          "base_z3_z4_z5": [
+            869,
+            706,
+            824
+          ],
+          "final_z3_z4_z5": [
+            869,
+            706,
+            824
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 5,
+          "checksum_after": "0xE8368E09",
+          "commit_acked": false
+        },
+        {
+          "epoch": 7,
+          "theta_z3": 0.00467,
+          "theta_z4z5": 0.02721,
+          "base_z3_z4_z5": [
+            714,
+            460,
+            679
+          ],
+          "final_z3_z4_z5": [
+            714,
+            460,
+            679
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 5,
+          "checksum_after": "0xE8368E09",
+          "commit_acked": false
+        },
+        {
+          "epoch": 8,
+          "theta_z3": 0.02373,
+          "theta_z4z5": 0.0608,
+          "base_z3_z4_z5": [
+            828,
+            434,
+            567
+          ],
+          "final_z3_z4_z5": [
+            828,
+            434,
+            567
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 6,
+          "checksum_after": "0x9607D6FA",
+          "commit_acked": true
+        },
+        {
+          "epoch": 9,
+          "theta_z3": 0.01955,
+          "theta_z4z5": 0.0616,
+          "base_z3_z4_z5": [
+            958,
+            419,
+            560
+          ],
+          "final_z3_z4_z5": [
+            958,
+            419,
+            560
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 7,
+          "checksum_after": "0x9E0AF42B",
+          "commit_acked": true
+        },
+        {
+          "epoch": 10,
+          "theta_z3": 0.01543,
+          "theta_z4z5": 0.06214,
+          "base_z3_z4_z5": [
+            962,
+            402,
+            550
+          ],
+          "final_z3_z4_z5": [
+            962,
+            402,
+            550
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 8,
+          "checksum_after": "0xE6904A0B",
+          "commit_acked": true
+        },
+        {
+          "epoch": 11,
+          "theta_z3": 0.00033,
+          "theta_z4z5": 0.08204,
+          "base_z3_z4_z5": [
+            1220,
+            318,
+            503
+          ],
+          "final_z3_z4_z5": [
+            1220,
+            318,
+            503
+          ],
+          "pair_edits_z": 3,
+          "hw_epoch": 9,
+          "checksum_after": "0x18B28B66",
+          "commit_acked": true
+        },
+        {
+          "epoch": 12,
+          "theta_z3": 5e-05,
+          "theta_z4z5": 0.05767,
+          "base_z3_z4_z5": [
+            1099,
+            426,
+            555
+          ],
+          "final_z3_z4_z5": [
+            1099,
+            426,
+            555
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 10,
+          "checksum_after": "0x8C0EAFEB",
+          "commit_acked": true
+        },
+        {
+          "epoch": 13,
+          "theta_z3": 0.00107,
+          "theta_z4z5": 0.05596,
+          "base_z3_z4_z5": [
+            1111,
+            407,
+            555
+          ],
+          "final_z3_z4_z5": [
+            1111,
+            407,
+            555
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 11,
+          "checksum_after": "0xC8894D44",
+          "commit_acked": true
+        },
+        {
+          "epoch": 14,
+          "theta_z3": 5e-05,
+          "theta_z4z5": 0.07065,
+          "base_z3_z4_z5": [
+            1248,
+            369,
+            535
+          ],
+          "final_z3_z4_z5": [
+            1248,
+            369,
+            535
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 12,
+          "checksum_after": "0xAF2032A0",
+          "commit_acked": true
+        },
+        {
+          "epoch": 15,
+          "theta_z3": 0.01627,
+          "theta_z4z5": 0.05109,
+          "base_z3_z4_z5": [
+            900,
+            430,
+            575
+          ],
+          "final_z3_z4_z5": [
+            900,
+            430,
+            575
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 13,
+          "checksum_after": "0xA84F7F66",
+          "commit_acked": true
+        },
+        {
+          "epoch": 16,
+          "theta_z3": 0.0145,
+          "theta_z4z5": 0.05395,
+          "base_z3_z4_z5": [
+            1008,
+            424,
+            585
+          ],
+          "final_z3_z4_z5": [
+            1008,
+            424,
+            585
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 14,
+          "checksum_after": "0xC024A1AC",
+          "commit_acked": true
+        },
+        {
+          "epoch": 17,
+          "theta_z3": 0.02027,
+          "theta_z4z5": 0.07386,
+          "base_z3_z4_z5": [
+            849,
+            377,
+            546
+          ],
+          "final_z3_z4_z5": [
+            849,
+            377,
+            546
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 15,
+          "checksum_after": "0xBB3763E2",
+          "commit_acked": true
+        }
+      ]
+    },
+    {
+      "scenario": "alias_single_hot_matched",
+      "controller_mode": "avid_r2d2",
+      "rule_tag": "hybrid_a",
+      "calibration_rule_arg": "hybrid_a",
+      "labels_used": 256,
+      "label_seed": 100124815,
+      "seed": 124815,
+      "rounds": 4096,
+      "window": 256,
+      "used_v2_controller": true,
+      "labeled_counts": {
+        "counts_sl_16x2": [
+          [
+            188,
+            0
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            26
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            19,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "g_n_k_summary": "1:3:0;2:6:0;3:1:0;4:29:3;6:19:0;8:3:0;10:2:0;12:4:0;14:1:1;",
+        "g4_counts_l0_l1": [
+          3,
+          26
+        ],
+        "label_veto_mask_int": 4180,
+        "label_veto_mask_hex": "0x1054",
+        "g4_veto_bit_set": true,
+        "g4_veto_active_in_rule": false,
+        "label_elapsed_us": 114.66,
+        "bridge4_status": "off",
+        "runtime_record_path": "avid_daemon.cpp:1226-1297 (lab_sl[16][2], lab_n/lab_k, wilson_ci95 -> g_model_z.pair_rule_veto_mask_) -> avid_daemon.cpp:1763-1765 (fit_hybrid_histogram if hybrid_a|hybrid_ab else fit_histogram) -> noise_model.cpp:621 (pair projection veto check) -> avid_daemon.cpp:1922-1999 (avid_fallback_step -> sachin_sched -> avid_hal_write_weights_and_commit) -> metrics.json['calibration'] [distinct from Layer 3 Python CalibrationRecord in layer3/inference/calibration.py]"
+      },
+      "settled_epoch": {
+        "epoch_index": 17,
+        "total_epochs_logged": 18,
+        "theta_z_21d": [
+          0.01509114,
+          0.00548917,
+          0.00878215,
+          0.05370087,
+          0.068218,
+          0.00878215,
+          0.05370087,
+          0.01479358,
+          0.01167,
+          1e-05,
+          1e-05,
+          1e-05,
+          0.01463326,
+          1e-05,
+          1e-05,
+          0.00488413,
+          0.008,
+          0.00488413,
+          0.00271804,
+          0.008,
+          0.00271804
+        ],
+        "theta_z3": 0.053701,
+        "theta_z4z5_pair3": 0.014633,
+        "base_q78_z": [
+          1135,
+          1344,
+          1190,
+          592,
+          503,
+          986,
+          610,
+          1200,
+          1247
+        ],
+        "final_q78_z": [
+          1135,
+          1344,
+          1190,
+          807,
+          333,
+          455,
+          808,
+          1200,
+          1247
+        ],
+        "pair_edits_z": 4,
+        "pair_edits_x": 0,
+        "total_pair_edits_z_all_epochs": 24,
+        "rtl_weight_update": {
+          "request_id": "req_14",
+          "hw_epoch": 14,
+          "commit_requested": true,
+          "commit_acked": true,
+          "commit_cycles": 40,
+          "checksum_before": "0xF59348A4",
+          "checksum_after": "0xFB24846C",
+          "safety_state": 0,
+          "bp_iterations": 5,
+          "pair_weight_scale": 1.35
+        }
+      },
+      "final_correction_g4": {
+        "syndrome_hex": "0x04",
+        "w_z3_q78": 807,
+        "w_z4z5_q78": 788,
+        "chosen_fault": "Z4Z5",
+        "correction_mask_hex": "0x030",
+        "correction_logical_bit": 0,
+        "static_correction_mask_hex": "0x008",
+        "differs_from_static": true,
+        "expected_dominant_fault": "Z3",
+        "matches_dominant_fault": false
+      },
+      "trajectory_outcome": {
+        "static_b0_failures": 132,
+        "avid_z_failures": 291,
+        "static_ler_pct": 3.223,
+        "avid_ler_pct": 7.104,
+        "delta_pp": 3.881,
+        "commit_landed": 13,
+        "commit_starved": 0
+      },
+      "epoch_summaries": [
+        {
+          "epoch": 0,
+          "theta_z3": 0.06544,
+          "theta_z4z5": 0.00761,
+          "base_z3_z4_z5": [
+            585,
+            470,
+            1052
+          ],
+          "final_z3_z4_z5": [
+            585,
+            470,
+            1052
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 2,
+          "checksum_after": "0x161FB979",
+          "commit_acked": true
+        },
+        {
+          "epoch": 1,
+          "theta_z3": 0.06003,
+          "theta_z4z5": 0.0064,
+          "base_z3_z4_z5": [
+            582,
+            528,
+            1050
+          ],
+          "final_z3_z4_z5": [
+            582,
+            528,
+            1050
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 3,
+          "checksum_after": "0xDB954911",
+          "commit_acked": true
+        },
+        {
+          "epoch": 2,
+          "theta_z3": 0.02221,
+          "theta_z4z5": 0.0765,
+          "base_z3_z4_z5": [
+            697,
+            410,
+            666
+          ],
+          "final_z3_z4_z5": [
+            697,
+            278,
+            378
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0xE2299409",
+          "commit_acked": true
+        },
+        {
+          "epoch": 3,
+          "theta_z3": 0.01671,
+          "theta_z4z5": 0.08224,
+          "base_z3_z4_z5": [
+            783,
+            387,
+            636
+          ],
+          "final_z3_z4_z5": [
+            783,
+            261,
+            353
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 5,
+          "checksum_after": "0xC50CBFC4",
+          "commit_acked": true
+        },
+        {
+          "epoch": 4,
+          "theta_z3": 0.04775,
+          "theta_z4z5": 0.00965,
+          "base_z3_z4_z5": [
+            626,
+            513,
+            961
+          ],
+          "final_z3_z4_z5": [
+            626,
+            513,
+            961
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 5,
+          "checksum_after": "0xC50CBFC4",
+          "commit_acked": false
+        },
+        {
+          "epoch": 5,
+          "theta_z3": 0.05057,
+          "theta_z4z5": 0.01005,
+          "base_z3_z4_z5": [
+            622,
+            526,
+            1001
+          ],
+          "final_z3_z4_z5": [
+            622,
+            526,
+            1001
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 6,
+          "checksum_after": "0xF00B5A29",
+          "commit_acked": true
+        },
+        {
+          "epoch": 6,
+          "theta_z3": 0.0505,
+          "theta_z4z5": 0.00956,
+          "base_z3_z4_z5": [
+            616,
+            537,
+            989
+          ],
+          "final_z3_z4_z5": [
+            616,
+            537,
+            989
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 6,
+          "checksum_after": "0xF00B5A29",
+          "commit_acked": false
+        },
+        {
+          "epoch": 7,
+          "theta_z3": 0.04159,
+          "theta_z4z5": 0.00772,
+          "base_z3_z4_z5": [
+            666,
+            545,
+            952
+          ],
+          "final_z3_z4_z5": [
+            666,
+            545,
+            952
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 6,
+          "checksum_after": "0xF00B5A29",
+          "commit_acked": false
+        },
+        {
+          "epoch": 8,
+          "theta_z3": 0.05413,
+          "theta_z4z5": 0.0094,
+          "base_z3_z4_z5": [
+            581,
+            552,
+            978
+          ],
+          "final_z3_z4_z5": [
+            581,
+            552,
+            978
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 7,
+          "checksum_after": "0x2D50A32E",
+          "commit_acked": true
+        },
+        {
+          "epoch": 9,
+          "theta_z3": 0.02125,
+          "theta_z4z5": 0.0562,
+          "base_z3_z4_z5": [
+            744,
+            469,
+            741
+          ],
+          "final_z3_z4_z5": [
+            758,
+            312,
+            427
+          ],
+          "pair_edits_z": 8,
+          "hw_epoch": 8,
+          "checksum_after": "0xBD1BE4EA",
+          "commit_acked": true
+        },
+        {
+          "epoch": 10,
+          "theta_z3": 0.01596,
+          "theta_z4z5": 0.06101,
+          "base_z3_z4_z5": [
+            767,
+            438,
+            710
+          ],
+          "final_z3_z4_z5": [
+            767,
+            296,
+            405
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 9,
+          "checksum_after": "0xFFAC48E5",
+          "commit_acked": true
+        },
+        {
+          "epoch": 11,
+          "theta_z3": 0.04654,
+          "theta_z4z5": 0.00932,
+          "base_z3_z4_z5": [
+            646,
+            483,
+            971
+          ],
+          "final_z3_z4_z5": [
+            646,
+            483,
+            971
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 9,
+          "checksum_after": "0xFFAC48E5",
+          "commit_acked": false
+        },
+        {
+          "epoch": 12,
+          "theta_z3": 0.04366,
+          "theta_z4z5": 0.00736,
+          "base_z3_z4_z5": [
+            656,
+            539,
+            962
+          ],
+          "final_z3_z4_z5": [
+            656,
+            539,
+            962
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 9,
+          "checksum_after": "0xFFAC48E5",
+          "commit_acked": false
+        },
+        {
+          "epoch": 13,
+          "theta_z3": 0.04696,
+          "theta_z4z5": 0.00783,
+          "base_z3_z4_z5": [
+            640,
+            530,
+            965
+          ],
+          "final_z3_z4_z5": [
+            640,
+            530,
+            965
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 10,
+          "checksum_after": "0x4EC1B937",
+          "commit_acked": true
+        },
+        {
+          "epoch": 14,
+          "theta_z3": 0.0452,
+          "theta_z4z5": 0.0077,
+          "base_z3_z4_z5": [
+            652,
+            518,
+            1007
+          ],
+          "final_z3_z4_z5": [
+            652,
+            518,
+            1007
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 11,
+          "checksum_after": "0x01F2910B",
+          "commit_acked": true
+        },
+        {
+          "epoch": 15,
+          "theta_z3": 0.01698,
+          "theta_z4z5": 0.04889,
+          "base_z3_z4_z5": [
+            725,
+            482,
+            772
+          ],
+          "final_z3_z4_z5": [
+            827,
+            343,
+            468
+          ],
+          "pair_edits_z": 4,
+          "hw_epoch": 12,
+          "checksum_after": "0xFE1B48CB",
+          "commit_acked": true
+        },
+        {
+          "epoch": 16,
+          "theta_z3": 0.01389,
+          "theta_z4z5": 0.0555,
+          "base_z3_z4_z5": [
+            810,
+            455,
+            745
+          ],
+          "final_z3_z4_z5": [
+            810,
+            307,
+            419
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 13,
+          "checksum_after": "0xF59348A4",
+          "commit_acked": true
+        },
+        {
+          "epoch": 17,
+          "theta_z3": 0.0537,
+          "theta_z4z5": 0.01463,
+          "base_z3_z4_z5": [
+            592,
+            503,
+            986
+          ],
+          "final_z3_z4_z5": [
+            807,
+            333,
+            455
+          ],
+          "pair_edits_z": 4,
+          "hw_epoch": 14,
+          "checksum_after": "0xFB24846C",
+          "commit_acked": true
+        }
+      ]
+    },
+    {
+      "scenario": "alias_single_hot_matched",
+      "controller_mode": "avid_r2d2",
+      "rule_tag": "hybrid_ab",
+      "calibration_rule_arg": "hybrid_ab",
+      "labels_used": 256,
+      "label_seed": 100124815,
+      "seed": 124815,
+      "rounds": 4096,
+      "window": 256,
+      "used_v2_controller": true,
+      "labeled_counts": {
+        "counts_sl_16x2": [
+          [
+            188,
+            0
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            26
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            19,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "g_n_k_summary": "1:3:0;2:6:0;3:1:0;4:29:3;6:19:0;8:3:0;10:2:0;12:4:0;14:1:1;",
+        "g4_counts_l0_l1": [
+          3,
+          26
+        ],
+        "label_veto_mask_int": 4180,
+        "label_veto_mask_hex": "0x1054",
+        "g4_veto_bit_set": true,
+        "g4_veto_active_in_rule": true,
+        "label_elapsed_us": 112.39,
+        "bridge4_status": "off",
+        "runtime_record_path": "avid_daemon.cpp:1226-1297 (lab_sl[16][2], lab_n/lab_k, wilson_ci95 -> g_model_z.pair_rule_veto_mask_) -> avid_daemon.cpp:1763-1765 (fit_hybrid_histogram if hybrid_a|hybrid_ab else fit_histogram) -> noise_model.cpp:621 (pair projection veto check) -> avid_daemon.cpp:1922-1999 (avid_fallback_step -> sachin_sched -> avid_hal_write_weights_and_commit) -> metrics.json['calibration'] [distinct from Layer 3 Python CalibrationRecord in layer3/inference/calibration.py]"
+      },
+      "settled_epoch": {
+        "epoch_index": 17,
+        "total_epochs_logged": 18,
+        "theta_z_21d": [
+          0.01509114,
+          0.00548917,
+          0.00878215,
+          0.05370087,
+          0.068218,
+          0.00878215,
+          0.05370087,
+          0.01479358,
+          0.01167,
+          1e-05,
+          1e-05,
+          1e-05,
+          0.01463326,
+          1e-05,
+          1e-05,
+          0.00488413,
+          0.008,
+          0.00488413,
+          0.00271804,
+          0.008,
+          0.00271804
+        ],
+        "theta_z3": 0.053701,
+        "theta_z4z5_pair3": 0.014633,
+        "base_q78_z": [
+          1135,
+          1344,
+          1190,
+          592,
+          503,
+          986,
+          610,
+          1200,
+          1247
+        ],
+        "final_q78_z": [
+          1135,
+          1344,
+          1190,
+          592,
+          503,
+          986,
+          610,
+          1200,
+          1247
+        ],
+        "pair_edits_z": 0,
+        "pair_edits_x": 0,
+        "total_pair_edits_z_all_epochs": 0,
+        "rtl_weight_update": {
+          "request_id": "req_14",
+          "hw_epoch": 14,
+          "commit_requested": true,
+          "commit_acked": true,
+          "commit_cycles": 40,
+          "checksum_before": "0x6581A0FF",
+          "checksum_after": "0x102E1D4E",
+          "safety_state": 0,
+          "bp_iterations": 5,
+          "pair_weight_scale": 1.35
+        }
+      },
+      "final_correction_g4": {
+        "syndrome_hex": "0x04",
+        "w_z3_q78": 592,
+        "w_z4z5_q78": 1489,
+        "chosen_fault": "Z3",
+        "correction_mask_hex": "0x008",
+        "correction_logical_bit": 1,
+        "static_correction_mask_hex": "0x008",
+        "differs_from_static": false,
+        "expected_dominant_fault": "Z3",
+        "matches_dominant_fault": true
+      },
+      "trajectory_outcome": {
+        "static_b0_failures": 132,
+        "avid_z_failures": 132,
+        "static_ler_pct": 3.223,
+        "avid_ler_pct": 3.223,
+        "delta_pp": 0.0,
+        "commit_landed": 13,
+        "commit_starved": 0
+      },
+      "epoch_summaries": [
+        {
+          "epoch": 0,
+          "theta_z3": 0.06544,
+          "theta_z4z5": 0.00761,
+          "base_z3_z4_z5": [
+            585,
+            470,
+            1052
+          ],
+          "final_z3_z4_z5": [
+            585,
+            470,
+            1052
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 2,
+          "checksum_after": "0x161FB979",
+          "commit_acked": true
+        },
+        {
+          "epoch": 1,
+          "theta_z3": 0.06003,
+          "theta_z4z5": 0.0064,
+          "base_z3_z4_z5": [
+            582,
+            528,
+            1050
+          ],
+          "final_z3_z4_z5": [
+            582,
+            528,
+            1050
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 3,
+          "checksum_after": "0xDB954911",
+          "commit_acked": true
+        },
+        {
+          "epoch": 2,
+          "theta_z3": 0.02221,
+          "theta_z4z5": 0.0765,
+          "base_z3_z4_z5": [
+            697,
+            410,
+            666
+          ],
+          "final_z3_z4_z5": [
+            697,
+            410,
+            666
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 4,
+          "checksum_after": "0xAC28427A",
+          "commit_acked": true
+        },
+        {
+          "epoch": 3,
+          "theta_z3": 0.01671,
+          "theta_z4z5": 0.08224,
+          "base_z3_z4_z5": [
+            783,
+            387,
+            636
+          ],
+          "final_z3_z4_z5": [
+            783,
+            387,
+            636
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 5,
+          "checksum_after": "0xF841F8E5",
+          "commit_acked": true
+        },
+        {
+          "epoch": 4,
+          "theta_z3": 0.04775,
+          "theta_z4z5": 0.00965,
+          "base_z3_z4_z5": [
+            626,
+            513,
+            961
+          ],
+          "final_z3_z4_z5": [
+            626,
+            513,
+            961
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 5,
+          "checksum_after": "0xF841F8E5",
+          "commit_acked": false
+        },
+        {
+          "epoch": 5,
+          "theta_z3": 0.05057,
+          "theta_z4z5": 0.01005,
+          "base_z3_z4_z5": [
+            622,
+            526,
+            1001
+          ],
+          "final_z3_z4_z5": [
+            622,
+            526,
+            1001
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 6,
+          "checksum_after": "0xF00B5A29",
+          "commit_acked": true
+        },
+        {
+          "epoch": 6,
+          "theta_z3": 0.0505,
+          "theta_z4z5": 0.00956,
+          "base_z3_z4_z5": [
+            616,
+            537,
+            989
+          ],
+          "final_z3_z4_z5": [
+            616,
+            537,
+            989
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 6,
+          "checksum_after": "0xF00B5A29",
+          "commit_acked": false
+        },
+        {
+          "epoch": 7,
+          "theta_z3": 0.04159,
+          "theta_z4z5": 0.00772,
+          "base_z3_z4_z5": [
+            666,
+            545,
+            952
+          ],
+          "final_z3_z4_z5": [
+            666,
+            545,
+            952
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 6,
+          "checksum_after": "0xF00B5A29",
+          "commit_acked": false
+        },
+        {
+          "epoch": 8,
+          "theta_z3": 0.05413,
+          "theta_z4z5": 0.0094,
+          "base_z3_z4_z5": [
+            581,
+            552,
+            978
+          ],
+          "final_z3_z4_z5": [
+            581,
+            552,
+            978
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 7,
+          "checksum_after": "0x2D50A32E",
+          "commit_acked": true
+        },
+        {
+          "epoch": 9,
+          "theta_z3": 0.02125,
+          "theta_z4z5": 0.0562,
+          "base_z3_z4_z5": [
+            744,
+            469,
+            741
+          ],
+          "final_z3_z4_z5": [
+            744,
+            469,
+            741
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 8,
+          "checksum_after": "0xFC6F7C56",
+          "commit_acked": true
+        },
+        {
+          "epoch": 10,
+          "theta_z3": 0.01596,
+          "theta_z4z5": 0.06101,
+          "base_z3_z4_z5": [
+            767,
+            438,
+            710
+          ],
+          "final_z3_z4_z5": [
+            767,
+            438,
+            710
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 9,
+          "checksum_after": "0xCA8F1E07",
+          "commit_acked": true
+        },
+        {
+          "epoch": 11,
+          "theta_z3": 0.04654,
+          "theta_z4z5": 0.00932,
+          "base_z3_z4_z5": [
+            646,
+            483,
+            971
+          ],
+          "final_z3_z4_z5": [
+            646,
+            483,
+            971
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 9,
+          "checksum_after": "0xCA8F1E07",
+          "commit_acked": false
+        },
+        {
+          "epoch": 12,
+          "theta_z3": 0.04366,
+          "theta_z4z5": 0.00736,
+          "base_z3_z4_z5": [
+            656,
+            539,
+            962
+          ],
+          "final_z3_z4_z5": [
+            656,
+            539,
+            962
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 9,
+          "checksum_after": "0xCA8F1E07",
+          "commit_acked": false
+        },
+        {
+          "epoch": 13,
+          "theta_z3": 0.04696,
+          "theta_z4z5": 0.00783,
+          "base_z3_z4_z5": [
+            640,
+            530,
+            965
+          ],
+          "final_z3_z4_z5": [
+            640,
+            530,
+            965
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 10,
+          "checksum_after": "0x4EC1B937",
+          "commit_acked": true
+        },
+        {
+          "epoch": 14,
+          "theta_z3": 0.0452,
+          "theta_z4z5": 0.0077,
+          "base_z3_z4_z5": [
+            652,
+            518,
+            1007
+          ],
+          "final_z3_z4_z5": [
+            652,
+            518,
+            1007
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 11,
+          "checksum_after": "0x01F2910B",
+          "commit_acked": true
+        },
+        {
+          "epoch": 15,
+          "theta_z3": 0.01698,
+          "theta_z4z5": 0.04889,
+          "base_z3_z4_z5": [
+            725,
+            482,
+            772
+          ],
+          "final_z3_z4_z5": [
+            725,
+            482,
+            772
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 12,
+          "checksum_after": "0x05FAF421",
+          "commit_acked": true
+        },
+        {
+          "epoch": 16,
+          "theta_z3": 0.01389,
+          "theta_z4z5": 0.0555,
+          "base_z3_z4_z5": [
+            810,
+            455,
+            745
+          ],
+          "final_z3_z4_z5": [
+            810,
+            455,
+            745
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 13,
+          "checksum_after": "0x6581A0FF",
+          "commit_acked": true
+        },
+        {
+          "epoch": 17,
+          "theta_z3": 0.0537,
+          "theta_z4z5": 0.01463,
+          "base_z3_z4_z5": [
+            592,
+            503,
+            986
+          ],
+          "final_z3_z4_z5": [
+            592,
+            503,
+            986
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 14,
+          "checksum_after": "0x102E1D4E",
+          "commit_acked": true
+        }
+      ]
+    },
+    {
+      "scenario": "alias_single_hot_matched",
+      "controller_mode": "joint_dp_proj",
+      "rule_tag": "hybrid_ab",
+      "calibration_rule_arg": "hybrid_ab",
+      "labels_used": 256,
+      "label_seed": 100124815,
+      "seed": 124815,
+      "rounds": 4096,
+      "window": 256,
+      "used_v2_controller": true,
+      "labeled_counts": {
+        "counts_sl_16x2": [
+          [
+            188,
+            0
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            26
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            19,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "g_n_k_summary": "1:3:0;2:6:0;3:1:0;4:29:3;6:19:0;8:3:0;10:2:0;12:4:0;14:1:1;",
+        "g4_counts_l0_l1": [
+          3,
+          26
+        ],
+        "label_veto_mask_int": 4180,
+        "label_veto_mask_hex": "0x1054",
+        "g4_veto_bit_set": true,
+        "g4_veto_active_in_rule": true,
+        "label_elapsed_us": 72.98,
+        "bridge4_status": "off",
+        "runtime_record_path": "avid_daemon.cpp:1226-1297 (lab_sl[16][2], lab_n/lab_k, wilson_ci95 -> g_model_z.pair_rule_veto_mask_) -> avid_daemon.cpp:1763-1765 (fit_hybrid_histogram if hybrid_a|hybrid_ab else fit_histogram) -> noise_model.cpp:621 (pair projection veto check) -> avid_daemon.cpp:1922-1999 (avid_fallback_step -> sachin_sched -> avid_hal_write_weights_and_commit) -> metrics.json['calibration'] [distinct from Layer 3 Python CalibrationRecord in layer3/inference/calibration.py]"
+      },
+      "settled_epoch": {
+        "epoch_index": 15,
+        "total_epochs_logged": 16,
+        "theta_z_21d": [
+          0.0144704,
+          0.00543975,
+          0.00888975,
+          0.05417561,
+          0.06727581,
+          0.00888975,
+          0.05417561,
+          0.01483262,
+          0.01173696,
+          1e-05,
+          1e-05,
+          1e-05,
+          0.00645937,
+          1e-05,
+          0.00645937,
+          0.00494385,
+          0.00690293,
+          0.00494385,
+          0.00261118,
+          0.00690293,
+          0.00261118
+        ],
+        "theta_z3": 0.054176,
+        "theta_z4z5_pair3": 0.006459,
+        "base_q78_z": [
+          1006,
+          1167,
+          1060,
+          684,
+          628,
+          944,
+          703,
+          953,
+          989
+        ],
+        "final_q78_z": [
+          1006,
+          1167,
+          1060,
+          684,
+          628,
+          944,
+          703,
+          953,
+          989
+        ],
+        "pair_edits_z": 0,
+        "pair_edits_x": 0,
+        "total_pair_edits_z_all_epochs": 0,
+        "rtl_weight_update": {
+          "request_id": "req_14",
+          "hw_epoch": 14,
+          "commit_requested": true,
+          "commit_acked": true,
+          "commit_cycles": 60,
+          "checksum_before": "0x107F2CE0",
+          "checksum_after": "0xE67C4B6D",
+          "safety_state": 0,
+          "bp_iterations": 4,
+          "pair_weight_scale": 1.0
+        }
+      },
+      "final_correction_g4": {
+        "syndrome_hex": "0x04",
+        "w_z3_q78": 684,
+        "w_z4z5_q78": 1572,
+        "chosen_fault": "Z3",
+        "correction_mask_hex": "0x008",
+        "correction_logical_bit": 1,
+        "static_correction_mask_hex": "0x008",
+        "differs_from_static": false,
+        "expected_dominant_fault": "Z3",
+        "matches_dominant_fault": true
+      },
+      "trajectory_outcome": {
+        "static_b0_failures": 132,
+        "avid_z_failures": 132,
+        "static_ler_pct": 3.223,
+        "avid_ler_pct": 3.223,
+        "delta_pp": 0.0,
+        "commit_landed": 13,
+        "commit_starved": 0
+      },
+      "epoch_summaries": [
+        {
+          "epoch": 0,
+          "theta_z3": 0.05975,
+          "theta_z4z5": 0.00663,
+          "base_z3_z4_z5": [
+            688,
+            630,
+            918
+          ],
+          "final_z3_z4_z5": [
+            688,
+            630,
+            918
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 2,
+          "checksum_after": "0x8D53C0F3",
+          "commit_acked": true
+        },
+        {
+          "epoch": 1,
+          "theta_z3": 0.05582,
+          "theta_z4z5": 0.00589,
+          "base_z3_z4_z5": [
+            701,
+            649,
+            924
+          ],
+          "final_z3_z4_z5": [
+            701,
+            649,
+            924
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 3,
+          "checksum_after": "0xC6D34D1E",
+          "commit_acked": true
+        },
+        {
+          "epoch": 2,
+          "theta_z3": 0.05439,
+          "theta_z4z5": 0.00541,
+          "base_z3_z4_z5": [
+            709,
+            609,
+            888
+          ],
+          "final_z3_z4_z5": [
+            709,
+            609,
+            888
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 4,
+          "checksum_after": "0xAB4BB00C",
+          "commit_acked": true
+        },
+        {
+          "epoch": 3,
+          "theta_z3": 0.05046,
+          "theta_z4z5": 0.00474,
+          "base_z3_z4_z5": [
+            710,
+            615,
+            903
+          ],
+          "final_z3_z4_z5": [
+            710,
+            615,
+            903
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 5,
+          "checksum_after": "0x142E2752",
+          "commit_acked": true
+        },
+        {
+          "epoch": 4,
+          "theta_z3": 0.05059,
+          "theta_z4z5": 0.00564,
+          "base_z3_z4_z5": [
+            724,
+            636,
+            946
+          ],
+          "final_z3_z4_z5": [
+            724,
+            636,
+            946
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 6,
+          "checksum_after": "0x7E6F14C7",
+          "commit_acked": true
+        },
+        {
+          "epoch": 5,
+          "theta_z3": 0.03918,
+          "theta_z4z5": 0.00365,
+          "base_z3_z4_z5": [
+            783,
+            674,
+            865
+          ],
+          "final_z3_z4_z5": [
+            783,
+            674,
+            865
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 7,
+          "checksum_after": "0x4F2E3266",
+          "commit_acked": true
+        },
+        {
+          "epoch": 6,
+          "theta_z3": 0.05514,
+          "theta_z4z5": 0.00589,
+          "base_z3_z4_z5": [
+            702,
+            668,
+            894
+          ],
+          "final_z3_z4_z5": [
+            702,
+            668,
+            894
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 7,
+          "checksum_after": "0x4F2E3266",
+          "commit_acked": false
+        },
+        {
+          "epoch": 7,
+          "theta_z3": 0.05061,
+          "theta_z4z5": 0.00504,
+          "base_z3_z4_z5": [
+            723,
+            652,
+            885
+          ],
+          "final_z3_z4_z5": [
+            723,
+            652,
+            885
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 8,
+          "checksum_after": "0xA5A1F760",
+          "commit_acked": true
+        },
+        {
+          "epoch": 8,
+          "theta_z3": 0.04784,
+          "theta_z4z5": 0.00485,
+          "base_z3_z4_z5": [
+            725,
+            635,
+            911
+          ],
+          "final_z3_z4_z5": [
+            725,
+            635,
+            911
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 8,
+          "checksum_after": "0xA5A1F760",
+          "commit_acked": false
+        },
+        {
+          "epoch": 9,
+          "theta_z3": 0.04675,
+          "theta_z4z5": 0.0047,
+          "base_z3_z4_z5": [
+            741,
+            584,
+            908
+          ],
+          "final_z3_z4_z5": [
+            741,
+            584,
+            908
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 9,
+          "checksum_after": "0x977F01AA",
+          "commit_acked": true
+        },
+        {
+          "epoch": 10,
+          "theta_z3": 0.04299,
+          "theta_z4z5": 0.00401,
+          "base_z3_z4_z5": [
+            757,
+            665,
+            878
+          ],
+          "final_z3_z4_z5": [
+            757,
+            665,
+            878
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 9,
+          "checksum_after": "0x977F01AA",
+          "commit_acked": false
+        },
+        {
+          "epoch": 11,
+          "theta_z3": 0.04723,
+          "theta_z4z5": 0.00447,
+          "base_z3_z4_z5": [
+            733,
+            640,
+            875
+          ],
+          "final_z3_z4_z5": [
+            733,
+            640,
+            875
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 10,
+          "checksum_after": "0x40F256A9",
+          "commit_acked": true
+        },
+        {
+          "epoch": 12,
+          "theta_z3": 0.04519,
+          "theta_z4z5": 0.00481,
+          "base_z3_z4_z5": [
+            747,
+            624,
+            913
+          ],
+          "final_z3_z4_z5": [
+            747,
+            624,
+            913
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 11,
+          "checksum_after": "0xF841F178",
+          "commit_acked": true
+        },
+        {
+          "epoch": 13,
+          "theta_z3": 0.05299,
+          "theta_z4z5": 0.00536,
+          "base_z3_z4_z5": [
+            709,
+            702,
+            889
+          ],
+          "final_z3_z4_z5": [
+            709,
+            702,
+            889
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 12,
+          "checksum_after": "0xFCFE1222",
+          "commit_acked": true
+        },
+        {
+          "epoch": 14,
+          "theta_z3": 0.04615,
+          "theta_z4z5": 0.00484,
+          "base_z3_z4_z5": [
+            741,
+            658,
+            920
+          ],
+          "final_z3_z4_z5": [
+            741,
+            658,
+            920
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 13,
+          "checksum_after": "0x107F2CE0",
+          "commit_acked": true
+        },
+        {
+          "epoch": 15,
+          "theta_z3": 0.05418,
+          "theta_z4z5": 0.00646,
+          "base_z3_z4_z5": [
+            684,
+            628,
+            944
+          ],
+          "final_z3_z4_z5": [
+            684,
+            628,
+            944
+          ],
+          "pair_edits_z": 0,
+          "hw_epoch": 14,
+          "checksum_after": "0xE67C4B6D",
+          "commit_acked": true
+        }
+      ]
+    },
+    {
+      "scenario": "correlated_noise",
+      "controller_mode": "avid_r2d2",
+      "rule_tag": "off",
+      "calibration_rule_arg": "veto",
+      "labels_used": 0,
+      "label_seed": null,
+      "seed": 124815,
+      "rounds": 4096,
+      "window": 256,
+      "used_v2_controller": true,
+      "labeled_counts": {
+        "counts_sl_16x2": null,
+        "g_n_k_summary": "",
+        "g4_counts_l0_l1": null,
+        "label_veto_mask_int": 0,
+        "label_veto_mask_hex": "0x0000",
+        "g4_veto_bit_set": false,
+        "g4_veto_active_in_rule": false,
+        "label_elapsed_us": 0.0,
+        "bridge4_status": "off",
+        "runtime_record_path": "avid_daemon.cpp:1226-1297 (lab_sl[16][2], lab_n/lab_k, wilson_ci95 -> g_model_z.pair_rule_veto_mask_) -> avid_daemon.cpp:1763-1765 (fit_hybrid_histogram if hybrid_a|hybrid_ab else fit_histogram) -> noise_model.cpp:621 (pair projection veto check) -> avid_daemon.cpp:1922-1999 (avid_fallback_step -> sachin_sched -> avid_hal_write_weights_and_commit) -> metrics.json['calibration'] [distinct from Layer 3 Python CalibrationRecord in layer3/inference/calibration.py]"
+      },
+      "settled_epoch": {
+        "epoch_index": 17,
+        "total_epochs_logged": 18,
+        "theta_z_21d": [
+          0.00912359,
+          0.0077618,
+          0.00221967,
+          0.01761283,
+          0.04793231,
+          0.00221967,
+          0.01761283,
+          0.00761665,
+          0.01010764,
+          0.00692005,
+          0.00764277,
+          0.00692005,
+          0.07556229,
+          0.00791212,
+          0.01074619,
+          0.00583186,
+          0.008,
+          0.00583186,
+          0.00178462,
+          0.008,
+          0.00178462
+        ],
+        "theta_z3": 0.017613,
+        "theta_z4z5_pair3": 0.075562,
+        "base_q78_z": [
+          1109,
+          1036,
+          1168,
+          955,
+          392,
+          533,
+          995,
+          1052,
+          1099
+        ],
+        "final_q78_z": [
+          1109,
+          1036,
+          1168,
+          955,
+          179,
+          198,
+          995,
+          1052,
+          1099
+        ],
+        "pair_edits_z": 2,
+        "pair_edits_x": 0,
+        "total_pair_edits_z_all_epochs": 51,
+        "rtl_weight_update": {
+          "request_id": "req_16",
+          "hw_epoch": 16,
+          "commit_requested": true,
+          "commit_acked": true,
+          "commit_cycles": 40,
+          "checksum_before": "0xAF7CD756",
+          "checksum_after": "0x264BEBC8",
+          "safety_state": 0,
+          "bp_iterations": 5,
+          "pair_weight_scale": 1.35
+        }
+      },
+      "final_correction_g4": {
+        "syndrome_hex": "0x04",
+        "w_z3_q78": 955,
+        "w_z4z5_q78": 377,
+        "chosen_fault": "Z4Z5",
+        "correction_mask_hex": "0x030",
+        "correction_logical_bit": 0,
+        "static_correction_mask_hex": "0x008",
+        "differs_from_static": true,
+        "expected_dominant_fault": "Z4Z5",
+        "matches_dominant_fault": true
+      },
+      "trajectory_outcome": {
+        "static_b0_failures": 387,
+        "avid_z_failures": 193,
+        "static_ler_pct": 9.448,
+        "avid_ler_pct": 4.712,
+        "delta_pp": -4.736,
+        "commit_landed": 15,
+        "commit_starved": 0
+      },
+      "epoch_summaries": [
+        {
+          "epoch": 0,
+          "theta_z3": 1e-05,
+          "theta_z4z5": 0.11787,
+          "base_z3_z4_z5": [
+            1422,
+            287,
+            440
+          ],
+          "final_z3_z4_z5": [
+            1422,
+            155,
+            162
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 1,
+          "checksum_after": "0x03541DF0",
+          "commit_acked": false
+        },
+        {
+          "epoch": 1,
+          "theta_z3": 1e-05,
+          "theta_z4z5": 0.0991,
+          "base_z3_z4_z5": [
+            1219,
+            364,
+            468
+          ],
+          "final_z3_z4_z5": [
+            1219,
+            170,
+            178
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 2,
+          "checksum_after": "0x516EDF18",
+          "commit_acked": true
+        },
+        {
+          "epoch": 2,
+          "theta_z3": 0.00755,
+          "theta_z4z5": 0.06539,
+          "base_z3_z4_z5": [
+            1087,
+            419,
+            547
+          ],
+          "final_z3_z4_z5": [
+            1087,
+            203,
+            215
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 3,
+          "checksum_after": "0xBD65D0A5",
+          "commit_acked": true
+        },
+        {
+          "epoch": 3,
+          "theta_z3": 0.00954,
+          "theta_z4z5": 0.07597,
+          "base_z3_z4_z5": [
+            1038,
+            360,
+            505
+          ],
+          "final_z3_z4_z5": [
+            1038,
+            179,
+            199
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0x878A76E1",
+          "commit_acked": true
+        },
+        {
+          "epoch": 4,
+          "theta_z3": 0.01467,
+          "theta_z4z5": 0.07288,
+          "base_z3_z4_z5": [
+            945,
+            371,
+            488
+          ],
+          "final_z3_z4_z5": [
+            945,
+            175,
+            195
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 5,
+          "checksum_after": "0xE1CDDC3F",
+          "commit_acked": true
+        },
+        {
+          "epoch": 5,
+          "theta_z3": 0.01839,
+          "theta_z4z5": 0.07857,
+          "base_z3_z4_z5": [
+            1001,
+            371,
+            519
+          ],
+          "final_z3_z4_z5": [
+            1001,
+            168,
+            194
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 6,
+          "checksum_after": "0x3B3DFCEE",
+          "commit_acked": true
+        },
+        {
+          "epoch": 6,
+          "theta_z3": 0.00475,
+          "theta_z4z5": 0.01974,
+          "base_z3_z4_z5": [
+            886,
+            701,
+            864
+          ],
+          "final_z3_z4_z5": [
+            886,
+            355,
+            388
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 6,
+          "checksum_after": "0x3B3DFCEE",
+          "commit_acked": false
+        },
+        {
+          "epoch": 7,
+          "theta_z3": 0.01681,
+          "theta_z4z5": 0.01103,
+          "base_z3_z4_z5": [
+            924,
+            603,
+            929
+          ],
+          "final_z3_z4_z5": [
+            924,
+            603,
+            929
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 6,
+          "checksum_after": "0x3B3DFCEE",
+          "commit_acked": false
+        },
+        {
+          "epoch": 8,
+          "theta_z3": 0.02597,
+          "theta_z4z5": 0.03991,
+          "base_z3_z4_z5": [
+            864,
+            497,
+            641
+          ],
+          "final_z3_z4_z5": [
+            864,
+            240,
+            271
+          ],
+          "pair_edits_z": 5,
+          "hw_epoch": 7,
+          "checksum_after": "0x5F923DD2",
+          "commit_acked": true
+        },
+        {
+          "epoch": 9,
+          "theta_z3": 0.02311,
+          "theta_z4z5": 0.06616,
+          "base_z3_z4_z5": [
+            901,
+            399,
+            554
+          ],
+          "final_z3_z4_z5": [
+            901,
+            199,
+            223
+          ],
+          "pair_edits_z": 12,
+          "hw_epoch": 8,
+          "checksum_after": "0x308CDD5A",
+          "commit_acked": true
+        },
+        {
+          "epoch": 10,
+          "theta_z3": 0.01063,
+          "theta_z4z5": 0.0697,
+          "base_z3_z4_z5": [
+            1009,
+            369,
+            552
+          ],
+          "final_z3_z4_z5": [
+            1009,
+            182,
+            203
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 9,
+          "checksum_after": "0xF5A7FFAB",
+          "commit_acked": true
+        },
+        {
+          "epoch": 11,
+          "theta_z3": 8e-05,
+          "theta_z4z5": 0.08751,
+          "base_z3_z4_z5": [
+            1171,
+            327,
+            492
+          ],
+          "final_z3_z4_z5": [
+            1171,
+            164,
+            185
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 10,
+          "checksum_after": "0x101488FF",
+          "commit_acked": true
+        },
+        {
+          "epoch": 12,
+          "theta_z3": 0.0016,
+          "theta_z4z5": 0.08168,
+          "base_z3_z4_z5": [
+            1103,
+            397,
+            471
+          ],
+          "final_z3_z4_z5": [
+            1103,
+            169,
+            183
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 11,
+          "checksum_after": "0xF2A3722C",
+          "commit_acked": true
+        },
+        {
+          "epoch": 13,
+          "theta_z3": 0.00979,
+          "theta_z4z5": 0.08617,
+          "base_z3_z4_z5": [
+            1041,
+            357,
+            469
+          ],
+          "final_z3_z4_z5": [
+            1041,
+            163,
+            182
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 12,
+          "checksum_after": "0x12926ACF",
+          "commit_acked": true
+        },
+        {
+          "epoch": 14,
+          "theta_z3": 0.0182,
+          "theta_z4z5": 0.09219,
+          "base_z3_z4_z5": [
+            908,
+            336,
+            468
+          ],
+          "final_z3_z4_z5": [
+            908,
+            163,
+            186
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 13,
+          "checksum_after": "0xBC982D64",
+          "commit_acked": true
+        },
+        {
+          "epoch": 15,
+          "theta_z3": 0.04465,
+          "theta_z4z5": 0.03289,
+          "base_z3_z4_z5": [
+            582,
+            597,
+            627
+          ],
+          "final_z3_z4_z5": [
+            702,
+            344,
+            342
+          ],
+          "pair_edits_z": 4,
+          "hw_epoch": 14,
+          "checksum_after": "0x74F0795B",
+          "commit_acked": true
+        },
+        {
+          "epoch": 16,
+          "theta_z3": 0.01849,
+          "theta_z4z5": 0.07314,
+          "base_z3_z4_z5": [
+            978,
+            406,
+            526
+          ],
+          "final_z3_z4_z5": [
+            978,
+            177,
+            199
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 15,
+          "checksum_after": "0xAF7CD756",
+          "commit_acked": true
+        },
+        {
+          "epoch": 17,
+          "theta_z3": 0.01761,
+          "theta_z4z5": 0.07556,
+          "base_z3_z4_z5": [
+            955,
+            392,
+            533
+          ],
+          "final_z3_z4_z5": [
+            955,
+            179,
+            198
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 16,
+          "checksum_after": "0x264BEBC8",
+          "commit_acked": true
+        }
+      ]
+    },
+    {
+      "scenario": "correlated_noise",
+      "controller_mode": "avid_r2d2",
+      "rule_tag": "veto",
+      "calibration_rule_arg": "veto",
+      "labels_used": 256,
+      "label_seed": 100124815,
+      "seed": 124815,
+      "rounds": 4096,
+      "window": 256,
+      "used_v2_controller": true,
+      "labeled_counts": {
+        "counts_sl_16x2": [
+          [
+            192,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "g_n_k_summary": "1:1:0;2:7:0;3:1:0;4:24:19;5:2:2;6:18:0;8:3:0;10:3:0;12:4:0;",
+        "g4_counts_l0_l1": [
+          19,
+          5
+        ],
+        "label_veto_mask_int": 4164,
+        "label_veto_mask_hex": "0x1044",
+        "g4_veto_bit_set": false,
+        "g4_veto_active_in_rule": false,
+        "label_elapsed_us": 93.0,
+        "bridge4_status": "off",
+        "runtime_record_path": "avid_daemon.cpp:1226-1297 (lab_sl[16][2], lab_n/lab_k, wilson_ci95 -> g_model_z.pair_rule_veto_mask_) -> avid_daemon.cpp:1763-1765 (fit_hybrid_histogram if hybrid_a|hybrid_ab else fit_histogram) -> noise_model.cpp:621 (pair projection veto check) -> avid_daemon.cpp:1922-1999 (avid_fallback_step -> sachin_sched -> avid_hal_write_weights_and_commit) -> metrics.json['calibration'] [distinct from Layer 3 Python CalibrationRecord in layer3/inference/calibration.py]"
+      },
+      "settled_epoch": {
+        "epoch_index": 17,
+        "total_epochs_logged": 18,
+        "theta_z_21d": [
+          0.00912359,
+          0.0077618,
+          0.00221967,
+          0.01761283,
+          0.04793231,
+          0.00221967,
+          0.01761283,
+          0.00761665,
+          0.01010764,
+          0.00692005,
+          0.00764277,
+          0.00692005,
+          0.07556229,
+          0.00791212,
+          0.01074619,
+          0.00583186,
+          0.008,
+          0.00583186,
+          0.00178462,
+          0.008,
+          0.00178462
+        ],
+        "theta_z3": 0.017613,
+        "theta_z4z5_pair3": 0.075562,
+        "base_q78_z": [
+          1109,
+          1036,
+          1168,
+          955,
+          392,
+          533,
+          995,
+          1052,
+          1099
+        ],
+        "final_q78_z": [
+          1109,
+          1036,
+          1168,
+          955,
+          179,
+          198,
+          995,
+          1052,
+          1099
+        ],
+        "pair_edits_z": 2,
+        "pair_edits_x": 0,
+        "total_pair_edits_z_all_epochs": 44,
+        "rtl_weight_update": {
+          "request_id": "req_16",
+          "hw_epoch": 16,
+          "commit_requested": true,
+          "commit_acked": true,
+          "commit_cycles": 40,
+          "checksum_before": "0xAF7CD756",
+          "checksum_after": "0x264BEBC8",
+          "safety_state": 0,
+          "bp_iterations": 5,
+          "pair_weight_scale": 1.35
+        }
+      },
+      "final_correction_g4": {
+        "syndrome_hex": "0x04",
+        "w_z3_q78": 955,
+        "w_z4z5_q78": 377,
+        "chosen_fault": "Z4Z5",
+        "correction_mask_hex": "0x030",
+        "correction_logical_bit": 0,
+        "static_correction_mask_hex": "0x008",
+        "differs_from_static": true,
+        "expected_dominant_fault": "Z4Z5",
+        "matches_dominant_fault": true
+      },
+      "trajectory_outcome": {
+        "static_b0_failures": 387,
+        "avid_z_failures": 192,
+        "static_ler_pct": 9.448,
+        "avid_ler_pct": 4.688,
+        "delta_pp": -4.76,
+        "commit_landed": 15,
+        "commit_starved": 0
+      },
+      "epoch_summaries": [
+        {
+          "epoch": 0,
+          "theta_z3": 1e-05,
+          "theta_z4z5": 0.11787,
+          "base_z3_z4_z5": [
+            1422,
+            287,
+            440
+          ],
+          "final_z3_z4_z5": [
+            1422,
+            155,
+            162
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 1,
+          "checksum_after": "0x03541DF0",
+          "commit_acked": false
+        },
+        {
+          "epoch": 1,
+          "theta_z3": 1e-05,
+          "theta_z4z5": 0.0991,
+          "base_z3_z4_z5": [
+            1219,
+            364,
+            468
+          ],
+          "final_z3_z4_z5": [
+            1219,
+            170,
+            178
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 2,
+          "checksum_after": "0x516EDF18",
+          "commit_acked": true
+        },
+        {
+          "epoch": 2,
+          "theta_z3": 0.00755,
+          "theta_z4z5": 0.06539,
+          "base_z3_z4_z5": [
+            1087,
+            419,
+            547
+          ],
+          "final_z3_z4_z5": [
+            1087,
+            203,
+            215
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 3,
+          "checksum_after": "0xBD65D0A5",
+          "commit_acked": true
+        },
+        {
+          "epoch": 3,
+          "theta_z3": 0.00954,
+          "theta_z4z5": 0.07597,
+          "base_z3_z4_z5": [
+            1038,
+            360,
+            505
+          ],
+          "final_z3_z4_z5": [
+            1038,
+            179,
+            199
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0x878A76E1",
+          "commit_acked": true
+        },
+        {
+          "epoch": 4,
+          "theta_z3": 0.01467,
+          "theta_z4z5": 0.07288,
+          "base_z3_z4_z5": [
+            945,
+            371,
+            488
+          ],
+          "final_z3_z4_z5": [
+            945,
+            175,
+            195
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 5,
+          "checksum_after": "0xE1CDDC3F",
+          "commit_acked": true
+        },
+        {
+          "epoch": 5,
+          "theta_z3": 0.01839,
+          "theta_z4z5": 0.07857,
+          "base_z3_z4_z5": [
+            1001,
+            371,
+            519
+          ],
+          "final_z3_z4_z5": [
+            1001,
+            168,
+            194
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 6,
+          "checksum_after": "0x3B3DFCEE",
+          "commit_acked": true
+        },
+        {
+          "epoch": 6,
+          "theta_z3": 0.00475,
+          "theta_z4z5": 0.01974,
+          "base_z3_z4_z5": [
+            886,
+            701,
+            864
+          ],
+          "final_z3_z4_z5": [
+            886,
+            355,
+            388
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 6,
+          "checksum_after": "0x3B3DFCEE",
+          "commit_acked": false
+        },
+        {
+          "epoch": 7,
+          "theta_z3": 0.01681,
+          "theta_z4z5": 0.01103,
+          "base_z3_z4_z5": [
+            924,
+            603,
+            929
+          ],
+          "final_z3_z4_z5": [
+            924,
+            603,
+            929
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 6,
+          "checksum_after": "0x3B3DFCEE",
+          "commit_acked": false
+        },
+        {
+          "epoch": 8,
+          "theta_z3": 0.02597,
+          "theta_z4z5": 0.03991,
+          "base_z3_z4_z5": [
+            864,
+            497,
+            641
+          ],
+          "final_z3_z4_z5": [
+            864,
+            240,
+            271
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 7,
+          "checksum_after": "0x6B38A376",
+          "commit_acked": true
+        },
+        {
+          "epoch": 9,
+          "theta_z3": 0.02311,
+          "theta_z4z5": 0.06616,
+          "base_z3_z4_z5": [
+            901,
+            399,
+            554
+          ],
+          "final_z3_z4_z5": [
+            901,
+            199,
+            223
+          ],
+          "pair_edits_z": 8,
+          "hw_epoch": 8,
+          "checksum_after": "0xD0A86C9A",
+          "commit_acked": true
+        },
+        {
+          "epoch": 10,
+          "theta_z3": 0.01063,
+          "theta_z4z5": 0.0697,
+          "base_z3_z4_z5": [
+            1009,
+            369,
+            552
+          ],
+          "final_z3_z4_z5": [
+            1009,
+            182,
+            203
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 9,
+          "checksum_after": "0xF5A7FFAB",
+          "commit_acked": true
+        },
+        {
+          "epoch": 11,
+          "theta_z3": 8e-05,
+          "theta_z4z5": 0.08751,
+          "base_z3_z4_z5": [
+            1171,
+            327,
+            492
+          ],
+          "final_z3_z4_z5": [
+            1171,
+            164,
+            185
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 10,
+          "checksum_after": "0x101488FF",
+          "commit_acked": true
+        },
+        {
+          "epoch": 12,
+          "theta_z3": 0.0016,
+          "theta_z4z5": 0.08168,
+          "base_z3_z4_z5": [
+            1103,
+            397,
+            471
+          ],
+          "final_z3_z4_z5": [
+            1103,
+            169,
+            183
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 11,
+          "checksum_after": "0xF2A3722C",
+          "commit_acked": true
+        },
+        {
+          "epoch": 13,
+          "theta_z3": 0.00979,
+          "theta_z4z5": 0.08617,
+          "base_z3_z4_z5": [
+            1041,
+            357,
+            469
+          ],
+          "final_z3_z4_z5": [
+            1041,
+            163,
+            182
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 12,
+          "checksum_after": "0x12926ACF",
+          "commit_acked": true
+        },
+        {
+          "epoch": 14,
+          "theta_z3": 0.0182,
+          "theta_z4z5": 0.09219,
+          "base_z3_z4_z5": [
+            908,
+            336,
+            468
+          ],
+          "final_z3_z4_z5": [
+            908,
+            163,
+            186
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 13,
+          "checksum_after": "0xBC982D64",
+          "commit_acked": true
+        },
+        {
+          "epoch": 15,
+          "theta_z3": 0.04465,
+          "theta_z4z5": 0.03289,
+          "base_z3_z4_z5": [
+            582,
+            597,
+            627
+          ],
+          "final_z3_z4_z5": [
+            702,
+            344,
+            342
+          ],
+          "pair_edits_z": 4,
+          "hw_epoch": 14,
+          "checksum_after": "0x74F0795B",
+          "commit_acked": true
+        },
+        {
+          "epoch": 16,
+          "theta_z3": 0.01849,
+          "theta_z4z5": 0.07314,
+          "base_z3_z4_z5": [
+            978,
+            406,
+            526
+          ],
+          "final_z3_z4_z5": [
+            978,
+            177,
+            199
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 15,
+          "checksum_after": "0xAF7CD756",
+          "commit_acked": true
+        },
+        {
+          "epoch": 17,
+          "theta_z3": 0.01761,
+          "theta_z4z5": 0.07556,
+          "base_z3_z4_z5": [
+            955,
+            392,
+            533
+          ],
+          "final_z3_z4_z5": [
+            955,
+            179,
+            198
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 16,
+          "checksum_after": "0x264BEBC8",
+          "commit_acked": true
+        }
+      ]
+    },
+    {
+      "scenario": "correlated_noise",
+      "controller_mode": "avid_r2d2",
+      "rule_tag": "hybrid_a",
+      "calibration_rule_arg": "hybrid_a",
+      "labels_used": 256,
+      "label_seed": 100124815,
+      "seed": 124815,
+      "rounds": 4096,
+      "window": 256,
+      "used_v2_controller": true,
+      "labeled_counts": {
+        "counts_sl_16x2": [
+          [
+            192,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "g_n_k_summary": "1:1:0;2:7:0;3:1:0;4:24:19;5:2:2;6:18:0;8:3:0;10:3:0;12:4:0;",
+        "g4_counts_l0_l1": [
+          19,
+          5
+        ],
+        "label_veto_mask_int": 4164,
+        "label_veto_mask_hex": "0x1044",
+        "g4_veto_bit_set": false,
+        "g4_veto_active_in_rule": false,
+        "label_elapsed_us": 77.8,
+        "bridge4_status": "off",
+        "runtime_record_path": "avid_daemon.cpp:1226-1297 (lab_sl[16][2], lab_n/lab_k, wilson_ci95 -> g_model_z.pair_rule_veto_mask_) -> avid_daemon.cpp:1763-1765 (fit_hybrid_histogram if hybrid_a|hybrid_ab else fit_histogram) -> noise_model.cpp:621 (pair projection veto check) -> avid_daemon.cpp:1922-1999 (avid_fallback_step -> sachin_sched -> avid_hal_write_weights_and_commit) -> metrics.json['calibration'] [distinct from Layer 3 Python CalibrationRecord in layer3/inference/calibration.py]"
+      },
+      "settled_epoch": {
+        "epoch_index": 17,
+        "total_epochs_logged": 18,
+        "theta_z_21d": [
+          0.01160601,
+          0.00747448,
+          0.00461757,
+          0.01518568,
+          0.04902006,
+          0.00461757,
+          0.01518568,
+          0.00698235,
+          0.01224645,
+          0.0047296,
+          0.005431,
+          0.0047296,
+          0.07961347,
+          0.00523276,
+          0.01062089,
+          0.00588982,
+          0.008,
+          0.00588982,
+          0.00194477,
+          0.008,
+          0.00194477
+        ],
+        "theta_z3": 0.015186,
+        "theta_z4z5_pair3": 0.079613,
+        "base_q78_z": [
+          1126,
+          1090,
+          1202,
+          1012,
+          409,
+          516,
+          1048,
+          1116,
+          1112
+        ],
+        "final_q78_z": [
+          1126,
+          1090,
+          1202,
+          1012,
+          186,
+          194,
+          1048,
+          1116,
+          1112
+        ],
+        "pair_edits_z": 2,
+        "pair_edits_x": 0,
+        "total_pair_edits_z_all_epochs": 36,
+        "rtl_weight_update": {
+          "request_id": "req_14",
+          "hw_epoch": 14,
+          "commit_requested": true,
+          "commit_acked": true,
+          "commit_cycles": 40,
+          "checksum_before": "0x844B5A77",
+          "checksum_after": "0x90F84F72",
+          "safety_state": 0,
+          "bp_iterations": 5,
+          "pair_weight_scale": 1.35
+        }
+      },
+      "final_correction_g4": {
+        "syndrome_hex": "0x04",
+        "w_z3_q78": 1012,
+        "w_z4z5_q78": 380,
+        "chosen_fault": "Z4Z5",
+        "correction_mask_hex": "0x030",
+        "correction_logical_bit": 0,
+        "static_correction_mask_hex": "0x008",
+        "differs_from_static": true,
+        "expected_dominant_fault": "Z4Z5",
+        "matches_dominant_fault": true
+      },
+      "trajectory_outcome": {
+        "static_b0_failures": 387,
+        "avid_z_failures": 245,
+        "static_ler_pct": 9.448,
+        "avid_ler_pct": 5.981,
+        "delta_pp": -3.467,
+        "commit_landed": 13,
+        "commit_starved": 0
+      },
+      "epoch_summaries": [
+        {
+          "epoch": 0,
+          "theta_z3": 0.01098,
+          "theta_z4z5": 0.04705,
+          "base_z3_z4_z5": [
+            1230,
+            401,
+            594
+          ],
+          "final_z3_z4_z5": [
+            1230,
+            214,
+            224
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 1,
+          "checksum_after": "0x03541DF0",
+          "commit_acked": false
+        },
+        {
+          "epoch": 1,
+          "theta_z3": 0.01136,
+          "theta_z4z5": 0.04603,
+          "base_z3_z4_z5": [
+            1232,
+            451,
+            598
+          ],
+          "final_z3_z4_z5": [
+            1232,
+            232,
+            242
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 1,
+          "checksum_after": "0x03541DF0",
+          "commit_acked": false
+        },
+        {
+          "epoch": 2,
+          "theta_z3": 0.00759,
+          "theta_z4z5": 0.06653,
+          "base_z3_z4_z5": [
+            1158,
+            427,
+            536
+          ],
+          "final_z3_z4_z5": [
+            1158,
+            201,
+            210
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 2,
+          "checksum_after": "0xB107B54A",
+          "commit_acked": true
+        },
+        {
+          "epoch": 3,
+          "theta_z3": 0.01146,
+          "theta_z4z5": 0.07125,
+          "base_z3_z4_z5": [
+            1181,
+            394,
+            503
+          ],
+          "final_z3_z4_z5": [
+            1181,
+            195,
+            204
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 3,
+          "checksum_after": "0xACA0F580",
+          "commit_acked": true
+        },
+        {
+          "epoch": 4,
+          "theta_z3": 0.01456,
+          "theta_z4z5": 0.07082,
+          "base_z3_z4_z5": [
+            994,
+            411,
+            498
+          ],
+          "final_z3_z4_z5": [
+            994,
+            196,
+            205
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0x3FA04BDA",
+          "commit_acked": true
+        },
+        {
+          "epoch": 5,
+          "theta_z3": 0.01201,
+          "theta_z4z5": 0.07851,
+          "base_z3_z4_z5": [
+            1167,
+            393,
+            503
+          ],
+          "final_z3_z4_z5": [
+            1167,
+            188,
+            196
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0x3FA04BDA",
+          "commit_acked": false
+        },
+        {
+          "epoch": 6,
+          "theta_z3": 0.01082,
+          "theta_z4z5": 0.06924,
+          "base_z3_z4_z5": [
+            1163,
+            409,
+            521
+          ],
+          "final_z3_z4_z5": [
+            1163,
+            195,
+            207
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0x3FA04BDA",
+          "commit_acked": false
+        },
+        {
+          "epoch": 7,
+          "theta_z3": 0.01037,
+          "theta_z4z5": 0.06562,
+          "base_z3_z4_z5": [
+            1161,
+            421,
+            511
+          ],
+          "final_z3_z4_z5": [
+            1161,
+            201,
+            212
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 5,
+          "checksum_after": "0xA2842CF7",
+          "commit_acked": true
+        },
+        {
+          "epoch": 8,
+          "theta_z3": 0.01195,
+          "theta_z4z5": 0.06952,
+          "base_z3_z4_z5": [
+            1168,
+            426,
+            513
+          ],
+          "final_z3_z4_z5": [
+            1168,
+            198,
+            207
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 6,
+          "checksum_after": "0xA2842CF7",
+          "commit_acked": true
+        },
+        {
+          "epoch": 9,
+          "theta_z3": 0.01227,
+          "theta_z4z5": 0.06364,
+          "base_z3_z4_z5": [
+            1168,
+            419,
+            531
+          ],
+          "final_z3_z4_z5": [
+            1168,
+            203,
+            213
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 7,
+          "checksum_after": "0x48408685",
+          "commit_acked": true
+        },
+        {
+          "epoch": 10,
+          "theta_z3": 0.01098,
+          "theta_z4z5": 0.05672,
+          "base_z3_z4_z5": [
+            1152,
+            420,
+            559
+          ],
+          "final_z3_z4_z5": [
+            1152,
+            214,
+            224
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 8,
+          "checksum_after": "0xAF4DA295",
+          "commit_acked": true
+        },
+        {
+          "epoch": 11,
+          "theta_z3": 0.00049,
+          "theta_z4z5": 0.08586,
+          "base_z3_z4_z5": [
+            1248,
+            357,
+            490
+          ],
+          "final_z3_z4_z5": [
+            1248,
+            179,
+            187
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 9,
+          "checksum_after": "0x9501CE3E",
+          "commit_acked": true
+        },
+        {
+          "epoch": 12,
+          "theta_z3": 0.01127,
+          "theta_z4z5": 0.07783,
+          "base_z3_z4_z5": [
+            1178,
+            410,
+            485
+          ],
+          "final_z3_z4_z5": [
+            1178,
+            189,
+            197
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 10,
+          "checksum_after": "0xC8BB53D4",
+          "commit_acked": true
+        },
+        {
+          "epoch": 13,
+          "theta_z3": 0.01256,
+          "theta_z4z5": 0.08194,
+          "base_z3_z4_z5": [
+            1148,
+            387,
+            475
+          ],
+          "final_z3_z4_z5": [
+            1148,
+            182,
+            192
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 10,
+          "checksum_after": "0xC8BB53D4",
+          "commit_acked": false
+        },
+        {
+          "epoch": 14,
+          "theta_z3": 0.01982,
+          "theta_z4z5": 0.089,
+          "base_z3_z4_z5": [
+            1000,
+            374,
+            473
+          ],
+          "final_z3_z4_z5": [
+            1000,
+            175,
+            184
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 11,
+          "checksum_after": "0x28A56967",
+          "commit_acked": true
+        },
+        {
+          "epoch": 15,
+          "theta_z3": 0.01311,
+          "theta_z4z5": 0.08643,
+          "base_z3_z4_z5": [
+            1156,
+            407,
+            474
+          ],
+          "final_z3_z4_z5": [
+            1156,
+            178,
+            187
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 12,
+          "checksum_after": "0x7C30D541",
+          "commit_acked": true
+        },
+        {
+          "epoch": 16,
+          "theta_z3": 0.01681,
+          "theta_z4z5": 0.07818,
+          "base_z3_z4_z5": [
+            1044,
+            429,
+            506
+          ],
+          "final_z3_z4_z5": [
+            1044,
+            186,
+            195
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 13,
+          "checksum_after": "0x844B5A77",
+          "commit_acked": true
+        },
+        {
+          "epoch": 17,
+          "theta_z3": 0.01519,
+          "theta_z4z5": 0.07961,
+          "base_z3_z4_z5": [
+            1012,
+            409,
+            516
+          ],
+          "final_z3_z4_z5": [
+            1012,
+            186,
+            194
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 14,
+          "checksum_after": "0x90F84F72",
+          "commit_acked": true
+        }
+      ]
+    },
+    {
+      "scenario": "correlated_noise",
+      "controller_mode": "avid_r2d2",
+      "rule_tag": "hybrid_ab",
+      "calibration_rule_arg": "hybrid_ab",
+      "labels_used": 256,
+      "label_seed": 100124815,
+      "seed": 124815,
+      "rounds": 4096,
+      "window": 256,
+      "used_v2_controller": true,
+      "labeled_counts": {
+        "counts_sl_16x2": [
+          [
+            192,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "g_n_k_summary": "1:1:0;2:7:0;3:1:0;4:24:19;5:2:2;6:18:0;8:3:0;10:3:0;12:4:0;",
+        "g4_counts_l0_l1": [
+          19,
+          5
+        ],
+        "label_veto_mask_int": 4164,
+        "label_veto_mask_hex": "0x1044",
+        "g4_veto_bit_set": false,
+        "g4_veto_active_in_rule": false,
+        "label_elapsed_us": 103.91,
+        "bridge4_status": "off",
+        "runtime_record_path": "avid_daemon.cpp:1226-1297 (lab_sl[16][2], lab_n/lab_k, wilson_ci95 -> g_model_z.pair_rule_veto_mask_) -> avid_daemon.cpp:1763-1765 (fit_hybrid_histogram if hybrid_a|hybrid_ab else fit_histogram) -> noise_model.cpp:621 (pair projection veto check) -> avid_daemon.cpp:1922-1999 (avid_fallback_step -> sachin_sched -> avid_hal_write_weights_and_commit) -> metrics.json['calibration'] [distinct from Layer 3 Python CalibrationRecord in layer3/inference/calibration.py]"
+      },
+      "settled_epoch": {
+        "epoch_index": 17,
+        "total_epochs_logged": 18,
+        "theta_z_21d": [
+          0.01160601,
+          0.00747448,
+          0.00461757,
+          0.01518568,
+          0.04902006,
+          0.00461757,
+          0.01518568,
+          0.00698235,
+          0.01224645,
+          0.0047296,
+          0.005431,
+          0.0047296,
+          0.07961347,
+          0.00523276,
+          0.01062089,
+          0.00588982,
+          0.008,
+          0.00588982,
+          0.00194477,
+          0.008,
+          0.00194477
+        ],
+        "theta_z3": 0.015186,
+        "theta_z4z5_pair3": 0.079613,
+        "base_q78_z": [
+          1126,
+          1090,
+          1202,
+          1012,
+          409,
+          516,
+          1048,
+          1116,
+          1112
+        ],
+        "final_q78_z": [
+          1126,
+          1090,
+          1202,
+          1012,
+          186,
+          194,
+          1048,
+          1116,
+          1112
+        ],
+        "pair_edits_z": 2,
+        "pair_edits_x": 0,
+        "total_pair_edits_z_all_epochs": 36,
+        "rtl_weight_update": {
+          "request_id": "req_14",
+          "hw_epoch": 14,
+          "commit_requested": true,
+          "commit_acked": true,
+          "commit_cycles": 40,
+          "checksum_before": "0x844B5A77",
+          "checksum_after": "0x90F84F72",
+          "safety_state": 0,
+          "bp_iterations": 5,
+          "pair_weight_scale": 1.35
+        }
+      },
+      "final_correction_g4": {
+        "syndrome_hex": "0x04",
+        "w_z3_q78": 1012,
+        "w_z4z5_q78": 380,
+        "chosen_fault": "Z4Z5",
+        "correction_mask_hex": "0x030",
+        "correction_logical_bit": 0,
+        "static_correction_mask_hex": "0x008",
+        "differs_from_static": true,
+        "expected_dominant_fault": "Z4Z5",
+        "matches_dominant_fault": true
+      },
+      "trajectory_outcome": {
+        "static_b0_failures": 387,
+        "avid_z_failures": 245,
+        "static_ler_pct": 9.448,
+        "avid_ler_pct": 5.981,
+        "delta_pp": -3.467,
+        "commit_landed": 13,
+        "commit_starved": 0
+      },
+      "epoch_summaries": [
+        {
+          "epoch": 0,
+          "theta_z3": 0.01098,
+          "theta_z4z5": 0.04705,
+          "base_z3_z4_z5": [
+            1230,
+            401,
+            594
+          ],
+          "final_z3_z4_z5": [
+            1230,
+            214,
+            224
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 1,
+          "checksum_after": "0x03541DF0",
+          "commit_acked": false
+        },
+        {
+          "epoch": 1,
+          "theta_z3": 0.01136,
+          "theta_z4z5": 0.04603,
+          "base_z3_z4_z5": [
+            1232,
+            451,
+            598
+          ],
+          "final_z3_z4_z5": [
+            1232,
+            232,
+            242
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 1,
+          "checksum_after": "0x03541DF0",
+          "commit_acked": false
+        },
+        {
+          "epoch": 2,
+          "theta_z3": 0.00759,
+          "theta_z4z5": 0.06653,
+          "base_z3_z4_z5": [
+            1158,
+            427,
+            536
+          ],
+          "final_z3_z4_z5": [
+            1158,
+            201,
+            210
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 2,
+          "checksum_after": "0xB107B54A",
+          "commit_acked": true
+        },
+        {
+          "epoch": 3,
+          "theta_z3": 0.01146,
+          "theta_z4z5": 0.07125,
+          "base_z3_z4_z5": [
+            1181,
+            394,
+            503
+          ],
+          "final_z3_z4_z5": [
+            1181,
+            195,
+            204
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 3,
+          "checksum_after": "0xACA0F580",
+          "commit_acked": true
+        },
+        {
+          "epoch": 4,
+          "theta_z3": 0.01456,
+          "theta_z4z5": 0.07082,
+          "base_z3_z4_z5": [
+            994,
+            411,
+            498
+          ],
+          "final_z3_z4_z5": [
+            994,
+            196,
+            205
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0x3FA04BDA",
+          "commit_acked": true
+        },
+        {
+          "epoch": 5,
+          "theta_z3": 0.01201,
+          "theta_z4z5": 0.07851,
+          "base_z3_z4_z5": [
+            1167,
+            393,
+            503
+          ],
+          "final_z3_z4_z5": [
+            1167,
+            188,
+            196
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0x3FA04BDA",
+          "commit_acked": false
+        },
+        {
+          "epoch": 6,
+          "theta_z3": 0.01082,
+          "theta_z4z5": 0.06924,
+          "base_z3_z4_z5": [
+            1163,
+            409,
+            521
+          ],
+          "final_z3_z4_z5": [
+            1163,
+            195,
+            207
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0x3FA04BDA",
+          "commit_acked": false
+        },
+        {
+          "epoch": 7,
+          "theta_z3": 0.01037,
+          "theta_z4z5": 0.06562,
+          "base_z3_z4_z5": [
+            1161,
+            421,
+            511
+          ],
+          "final_z3_z4_z5": [
+            1161,
+            201,
+            212
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 5,
+          "checksum_after": "0xA2842CF7",
+          "commit_acked": true
+        },
+        {
+          "epoch": 8,
+          "theta_z3": 0.01195,
+          "theta_z4z5": 0.06952,
+          "base_z3_z4_z5": [
+            1168,
+            426,
+            513
+          ],
+          "final_z3_z4_z5": [
+            1168,
+            198,
+            207
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 6,
+          "checksum_after": "0xA2842CF7",
+          "commit_acked": true
+        },
+        {
+          "epoch": 9,
+          "theta_z3": 0.01227,
+          "theta_z4z5": 0.06364,
+          "base_z3_z4_z5": [
+            1168,
+            419,
+            531
+          ],
+          "final_z3_z4_z5": [
+            1168,
+            203,
+            213
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 7,
+          "checksum_after": "0x48408685",
+          "commit_acked": true
+        },
+        {
+          "epoch": 10,
+          "theta_z3": 0.01098,
+          "theta_z4z5": 0.05672,
+          "base_z3_z4_z5": [
+            1152,
+            420,
+            559
+          ],
+          "final_z3_z4_z5": [
+            1152,
+            214,
+            224
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 8,
+          "checksum_after": "0xAF4DA295",
+          "commit_acked": true
+        },
+        {
+          "epoch": 11,
+          "theta_z3": 0.00049,
+          "theta_z4z5": 0.08586,
+          "base_z3_z4_z5": [
+            1248,
+            357,
+            490
+          ],
+          "final_z3_z4_z5": [
+            1248,
+            179,
+            187
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 9,
+          "checksum_after": "0x9501CE3E",
+          "commit_acked": true
+        },
+        {
+          "epoch": 12,
+          "theta_z3": 0.01127,
+          "theta_z4z5": 0.07783,
+          "base_z3_z4_z5": [
+            1178,
+            410,
+            485
+          ],
+          "final_z3_z4_z5": [
+            1178,
+            189,
+            197
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 10,
+          "checksum_after": "0xC8BB53D4",
+          "commit_acked": true
+        },
+        {
+          "epoch": 13,
+          "theta_z3": 0.01256,
+          "theta_z4z5": 0.08194,
+          "base_z3_z4_z5": [
+            1148,
+            387,
+            475
+          ],
+          "final_z3_z4_z5": [
+            1148,
+            182,
+            192
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 10,
+          "checksum_after": "0xC8BB53D4",
+          "commit_acked": false
+        },
+        {
+          "epoch": 14,
+          "theta_z3": 0.01982,
+          "theta_z4z5": 0.089,
+          "base_z3_z4_z5": [
+            1000,
+            374,
+            473
+          ],
+          "final_z3_z4_z5": [
+            1000,
+            175,
+            184
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 11,
+          "checksum_after": "0x28A56967",
+          "commit_acked": true
+        },
+        {
+          "epoch": 15,
+          "theta_z3": 0.01311,
+          "theta_z4z5": 0.08643,
+          "base_z3_z4_z5": [
+            1156,
+            407,
+            474
+          ],
+          "final_z3_z4_z5": [
+            1156,
+            178,
+            187
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 12,
+          "checksum_after": "0x7C30D541",
+          "commit_acked": true
+        },
+        {
+          "epoch": 16,
+          "theta_z3": 0.01681,
+          "theta_z4z5": 0.07818,
+          "base_z3_z4_z5": [
+            1044,
+            429,
+            506
+          ],
+          "final_z3_z4_z5": [
+            1044,
+            186,
+            195
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 13,
+          "checksum_after": "0x844B5A77",
+          "commit_acked": true
+        },
+        {
+          "epoch": 17,
+          "theta_z3": 0.01519,
+          "theta_z4z5": 0.07961,
+          "base_z3_z4_z5": [
+            1012,
+            409,
+            516
+          ],
+          "final_z3_z4_z5": [
+            1012,
+            186,
+            194
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 14,
+          "checksum_after": "0x90F84F72",
+          "commit_acked": true
+        }
+      ]
+    },
+    {
+      "scenario": "correlated_noise",
+      "controller_mode": "joint_dp_proj",
+      "rule_tag": "hybrid_ab",
+      "calibration_rule_arg": "hybrid_ab",
+      "labels_used": 256,
+      "label_seed": 100124815,
+      "seed": 124815,
+      "rounds": 4096,
+      "window": 256,
+      "used_v2_controller": true,
+      "labeled_counts": {
+        "counts_sl_16x2": [
+          [
+            192,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            19,
+            5
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "g_n_k_summary": "1:1:0;2:7:0;3:1:0;4:24:19;5:2:2;6:18:0;8:3:0;10:3:0;12:4:0;",
+        "g4_counts_l0_l1": [
+          19,
+          5
+        ],
+        "label_veto_mask_int": 4164,
+        "label_veto_mask_hex": "0x1044",
+        "g4_veto_bit_set": false,
+        "g4_veto_active_in_rule": false,
+        "label_elapsed_us": 82.2,
+        "bridge4_status": "off",
+        "runtime_record_path": "avid_daemon.cpp:1226-1297 (lab_sl[16][2], lab_n/lab_k, wilson_ci95 -> g_model_z.pair_rule_veto_mask_) -> avid_daemon.cpp:1763-1765 (fit_hybrid_histogram if hybrid_a|hybrid_ab else fit_histogram) -> noise_model.cpp:621 (pair projection veto check) -> avid_daemon.cpp:1922-1999 (avid_fallback_step -> sachin_sched -> avid_hal_write_weights_and_commit) -> metrics.json['calibration'] [distinct from Layer 3 Python CalibrationRecord in layer3/inference/calibration.py]"
+      },
+      "settled_epoch": {
+        "epoch_index": 15,
+        "total_epochs_logged": 16,
+        "theta_z_21d": [
+          0.01498376,
+          0.0058986,
+          0.00832686,
+          0.01177971,
+          0.06775232,
+          0.00832686,
+          0.01177971,
+          0.0124151,
+          0.01405816,
+          1e-05,
+          1e-05,
+          1e-05,
+          0.04820246,
+          1e-05,
+          0.04820246,
+          0.00487669,
+          0.00687086,
+          0.00487669,
+          0.00272841,
+          0.00687086,
+          0.00272841
+        ],
+        "theta_z3": 0.01178,
+        "theta_z4z5_pair3": 0.048202,
+        "base_q78_z": [
+          1000,
+          1158,
+          1070,
+          958,
+          522,
+          686,
+          1017,
+          696,
+          690
+        ],
+        "final_q78_z": [
+          1000,
+          1158,
+          1070,
+          958,
+          367,
+          367,
+          1017,
+          696,
+          690
+        ],
+        "pair_edits_z": 2,
+        "pair_edits_x": 0,
+        "total_pair_edits_z_all_epochs": 32,
+        "rtl_weight_update": {
+          "request_id": "req_11",
+          "hw_epoch": 11,
+          "commit_requested": true,
+          "commit_acked": true,
+          "commit_cycles": 60,
+          "checksum_before": "0x2E76131A",
+          "checksum_after": "0xA0FD3620",
+          "safety_state": 0,
+          "bp_iterations": 4,
+          "pair_weight_scale": 1.0
+        }
+      },
+      "final_correction_g4": {
+        "syndrome_hex": "0x04",
+        "w_z3_q78": 958,
+        "w_z4z5_q78": 734,
+        "chosen_fault": "Z4Z5",
+        "correction_mask_hex": "0x030",
+        "correction_logical_bit": 0,
+        "static_correction_mask_hex": "0x008",
+        "differs_from_static": true,
+        "expected_dominant_fault": "Z4Z5",
+        "matches_dominant_fault": true
+      },
+      "trajectory_outcome": {
+        "static_b0_failures": 387,
+        "avid_z_failures": 192,
+        "static_ler_pct": 9.448,
+        "avid_ler_pct": 4.688,
+        "delta_pp": -4.76,
+        "commit_landed": 10,
+        "commit_starved": 0
+      },
+      "epoch_summaries": [
+        {
+          "epoch": 0,
+          "theta_z3": 0.01154,
+          "theta_z4z5": 0.0457,
+          "base_z3_z4_z5": [
+            1057,
+            534,
+            683
+          ],
+          "final_z3_z4_z5": [
+            1057,
+            373,
+            373
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 2,
+          "checksum_after": "0x36DAB5CA",
+          "commit_acked": true
+        },
+        {
+          "epoch": 1,
+          "theta_z3": 0.00991,
+          "theta_z4z5": 0.03896,
+          "base_z3_z4_z5": [
+            1080,
+            563,
+            708
+          ],
+          "final_z3_z4_z5": [
+            1080,
+            386,
+            386
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 3,
+          "checksum_after": "0xD3CB6D7B",
+          "commit_acked": true
+        },
+        {
+          "epoch": 2,
+          "theta_z3": 0.01147,
+          "theta_z4z5": 0.04579,
+          "base_z3_z4_z5": [
+            1049,
+            520,
+            662
+          ],
+          "final_z3_z4_z5": [
+            1049,
+            367,
+            367
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0x99D23BF9",
+          "commit_acked": true
+        },
+        {
+          "epoch": 3,
+          "theta_z3": 0.01196,
+          "theta_z4z5": 0.04778,
+          "base_z3_z4_z5": [
+            981,
+            534,
+            646
+          ],
+          "final_z3_z4_z5": [
+            981,
+            368,
+            368
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 4,
+          "checksum_after": "0x99D23BF9",
+          "commit_acked": false
+        },
+        {
+          "epoch": 4,
+          "theta_z3": 0.0123,
+          "theta_z4z5": 0.05089,
+          "base_z3_z4_z5": [
+            1030,
+            525,
+            669
+          ],
+          "final_z3_z4_z5": [
+            1030,
+            360,
+            360
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 5,
+          "checksum_after": "0x5215B255",
+          "commit_acked": true
+        },
+        {
+          "epoch": 5,
+          "theta_z3": 0.00946,
+          "theta_z4z5": 0.03992,
+          "base_z3_z4_z5": [
+            1047,
+            568,
+            669
+          ],
+          "final_z3_z4_z5": [
+            1047,
+            391,
+            391
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 5,
+          "checksum_after": "0x5215B255",
+          "commit_acked": false
+        },
+        {
+          "epoch": 6,
+          "theta_z3": 0.01195,
+          "theta_z4z5": 0.04641,
+          "base_z3_z4_z5": [
+            1029,
+            558,
+            666
+          ],
+          "final_z3_z4_z5": [
+            1029,
+            371,
+            371
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 5,
+          "checksum_after": "0x5215B255",
+          "commit_acked": false
+        },
+        {
+          "epoch": 7,
+          "theta_z3": 0.01218,
+          "theta_z4z5": 0.04967,
+          "base_z3_z4_z5": [
+            1025,
+            526,
+            655
+          ],
+          "final_z3_z4_z5": [
+            1025,
+            363,
+            363
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 6,
+          "checksum_after": "0x1BE6B953",
+          "commit_acked": true
+        },
+        {
+          "epoch": 8,
+          "theta_z3": 0.01084,
+          "theta_z4z5": 0.04462,
+          "base_z3_z4_z5": [
+            1012,
+            525,
+            688
+          ],
+          "final_z3_z4_z5": [
+            1012,
+            373,
+            373
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 7,
+          "checksum_after": "0x606EBD97",
+          "commit_acked": true
+        },
+        {
+          "epoch": 9,
+          "theta_z3": 0.01028,
+          "theta_z4z5": 0.0406,
+          "base_z3_z4_z5": [
+            1049,
+            512,
+            687
+          ],
+          "final_z3_z4_z5": [
+            1049,
+            356,
+            356
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 8,
+          "checksum_after": "0x7B11715B",
+          "commit_acked": true
+        },
+        {
+          "epoch": 10,
+          "theta_z3": 0.01105,
+          "theta_z4z5": 0.0443,
+          "base_z3_z4_z5": [
+            1035,
+            566,
+            656
+          ],
+          "final_z3_z4_z5": [
+            1035,
+            377,
+            377
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 9,
+          "checksum_after": "0x756721F5",
+          "commit_acked": true
+        },
+        {
+          "epoch": 11,
+          "theta_z3": 0.01244,
+          "theta_z4z5": 0.04911,
+          "base_z3_z4_z5": [
+            1003,
+            528,
+            643
+          ],
+          "final_z3_z4_z5": [
+            1003,
+            364,
+            364
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 9,
+          "checksum_after": "0x756721F5",
+          "commit_acked": false
+        },
+        {
+          "epoch": 12,
+          "theta_z3": 0.01306,
+          "theta_z4z5": 0.05473,
+          "base_z3_z4_z5": [
+            1002,
+            504,
+            642
+          ],
+          "final_z3_z4_z5": [
+            1002,
+            350,
+            350
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 10,
+          "checksum_after": "0x2E76131A",
+          "commit_acked": true
+        },
+        {
+          "epoch": 13,
+          "theta_z3": 0.01294,
+          "theta_z4z5": 0.0537,
+          "base_z3_z4_z5": [
+            1002,
+            561,
+            635
+          ],
+          "final_z3_z4_z5": [
+            1002,
+            353,
+            353
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 10,
+          "checksum_after": "0x2E76131A",
+          "commit_acked": false
+        },
+        {
+          "epoch": 14,
+          "theta_z3": 0.01104,
+          "theta_z4z5": 0.04687,
+          "base_z3_z4_z5": [
+            1026,
+            542,
+            678
+          ],
+          "final_z3_z4_z5": [
+            1026,
+            370,
+            370
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 10,
+          "checksum_after": "0x2E76131A",
+          "commit_acked": false
+        },
+        {
+          "epoch": 15,
+          "theta_z3": 0.01178,
+          "theta_z4z5": 0.0482,
+          "base_z3_z4_z5": [
+            958,
+            522,
+            686
+          ],
+          "final_z3_z4_z5": [
+            958,
+            367,
+            367
+          ],
+          "pair_edits_z": 2,
+          "hw_epoch": 11,
+          "checksum_after": "0xA0FD3620",
+          "commit_acked": true
+        }
+      ]
+    }
+  ]
+}
