@@ -1,0 +1,30 @@
+pair order used (from noise_model.cpp): [(0, 1), (1, 2), (3, 4), (4, 5), (6, 7), (7, 8), (0, 3), (3, 6), (1, 4), (4, 7), (2, 5), (5, 8)]
+F1 floor over 1536 epochs: matches within 1e-7 {'{0,3,6}': 1264, '{0,1,2}': 0}; worst abs diff {'{0,3,6}': 0.011140360038925365, '{0,1,2}': 0.11552413}
+F1 by regime ({0,3,6}): regime  epochs  matching  worst_abs_diff
+   burst           384      336   0.01114
+   correlated      384      384   0.00000
+   drifting        384      160   0.00056
+   stationary      384      384   0.00000
+F1 five worst epochs: record_id  recomputed  dataset  diff
+   T_BURST_21_E11  0.039607  0.028467  0.011140
+   T_BURST_09_E11  0.039607  0.028467  0.011140
+   T_BURST_23_E11  0.039711  0.028574  0.011137
+   T_BURST_11_E11  0.039711  0.028574  0.011137
+   T_BURST_12_E11  0.039661  0.028529  0.011132
+[FAIL] F1 bayes_floor_ler recomputes exactly from true_theta_z_21 :: convention(s) matching all epochs: []
+sampled records joined: 1200
+F2 posterior matches within 1e-06 over 1191 valid records: {('{0,3,6}', 'clean'): 872, ('{0,3,6}', 'readout'): 0, ('{0,1,2}', 'clean'): 0, ('{0,1,2}', 'readout'): 0}
+F2 by regime ({0,3,6}, clean): regime  records  matching
+   burst           298      263
+   correlated      296      296
+   drifting        299       15
+   stationary      298      298
+[FAIL] F2 bayes_posterior_p1_z recomputes exactly :: best model=('{0,3,6}', 'clean') 872/1191
+   -> Bayes posterior convention: {0,3,6}   (correct-for-checks convention is {0,3,6})
+[FAIL] F2b Bayes fields use the invariant convention {0,3,6}
+[PASS] F3 bayes_opt_l_z == (posterior_p1 > 0.5) :: mismatches=0/1200
+F4 minority-class probability: largest among non-ambiguous=0.1462, smallest among ambiguous=0.1558
+[PASS] F4 is_ambiguous_syndrome_z is a threshold on min(p1,1-p1) :: threshold lies in (0.1462, 0.1558]
+
+PASS=2 FAIL=3
+OVERALL: FAIL
