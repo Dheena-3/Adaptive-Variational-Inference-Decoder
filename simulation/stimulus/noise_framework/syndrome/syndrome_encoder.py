@@ -19,8 +19,8 @@ class SyndromeEncoder:
 
     def __init__(self) -> None:
         self.code = build_rotated_d3_code()
-        self.hx = np.asarray(self.code.hx, dtype=np.uint8)
-        self.hz = np.asarray(self.code.hz, dtype=np.uint8)
+        self.hx = np.asarray(self.code.Hx, dtype=np.uint8)
+        self.hz = np.asarray(self.code.Hz, dtype=np.uint8)
 
     def encode_x_basis(self, z_errors: np.ndarray) -> np.ndarray:
         """Compute X-stabilizer syndromes s_X = H_X e_Z mod 2 (detects Z data faults)."""

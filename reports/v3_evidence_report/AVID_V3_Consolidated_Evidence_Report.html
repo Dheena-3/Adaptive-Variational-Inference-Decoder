@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>AVID V3 — Consolidated Evidence &amp; Revision Verification Report</title>
+<style>
+@page {
+  size: letter;
+  margin: 0.58in 0.56in 0.62in 0.56in;
+  @top-left {
+    content: "AVID | IMPLEMENTATION, VERIFICATION & V3 REVISION EVIDENCE REPORT";
+    font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
+    font-size: 7.2pt;
+    letter-spacing: 0.04em;
+    color: #555555;
+    border-bottom: 0.5pt solid #bbbbbb;
+    padding-bottom: 3pt;
+    margin-bottom: 8pt;
+    width: 100%;
+  }
+  @bottom-left {
+    content: "Evidence-first  •  Reproducible  •  Explicit limitations  •  Branch: AVID_EPJ_Patches @ aac3c11";
+    font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
+    font-size: 7pt;
+    color: #666666;
+    border-top: 0.5pt solid #cccccc;
+    padding-top: 3pt;
+    white-space: nowrap;
+  }
+  @bottom-center {
+    content: " ";
+    font-size: 7pt;
+    border-top: 0.5pt solid #cccccc;
+    padding-top: 3pt;
+    width: 100%;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
+    font-size: 7pt;
+    color: #555555;
+    border-top: 0.5pt solid #cccccc;
+    padding-top: 3pt;
+    white-space: nowrap;
+  }
+}
+@page :first {
+  @top-left { content: none; border: none; }
+}
+body {
+  font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
+  font-size: 9pt;
+  line-height: 1.34;
+  color: #1a1a1a;
+  margin: 0;
+  background: #ffffff;
+}
+.cover {
+  border-top: 1.4pt solid #222222;
+  border-bottom: 0.8pt solid #444444;
+  padding: 8pt 0 10pt 0;
+  margin-bottom: 12pt;
+}
+.eyebrow {
+  font-size: 7.8pt;
+  letter-spacing: 0.06em;
+  color: #444444;
+  text-transform: uppercase;
+  border-bottom: 0.6pt solid #999999;
+  padding-bottom: 4pt;
+  margin-bottom: 8pt;
+}
+h1.title {
+  font-size: 20pt;
+  font-weight: normal;
+  line-height: 1.15;
+  margin: 4pt 0 4pt 0;
+  color: #111111;
+}
+.subtitle {
+  font-size: 10.2pt;
+  color: #333333;
+  margin: 0 0 8pt 0;
+}
+.meta {
+  font-size: 7.9pt;
+  color: #444444;
+  line-height: 1.4;
+}
+.meta code { font-size: 7.6pt; }
+h2 {
+  font-size: 11.4pt;
+  font-weight: bold;
+  color: #111111;
+  border-bottom: 0.6pt solid #888888;
+  padding-bottom: 2pt;
+  margin: 13pt 0 5pt 0;
+  page-break-after: avoid;
+}
+h3 {
+  font-size: 9.4pt;
+  font-weight: bold;
+  color: #222222;
+  margin: 8pt 0 3pt 0;
+  page-break-after: avoid;
+}
+p { margin: 0 0 5pt 0; text-align: justify; }
+ul, ol { margin: 2pt 0 6pt 14pt; padding: 0; }
+li { margin-bottom: 2pt; }
+a { color: #1f4e79; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+  font-size: 7.3pt;
+  background: #f3f3f3;
+  padding: 0 2pt;
+  border-radius: 1.5pt;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 5pt 0 8pt 0;
+  font-size: 7.5pt;
+  line-height: 1.24;
+  page-break-inside: auto;
+}
+tr { page-break-inside: avoid; }
+th, td { box-sizing: border-box; }
+th {
+  background: #ececec;
+  border-top: 0.9pt solid #444444;
+  border-bottom: 0.7pt solid #666666;
+  padding: 3pt 4pt;
+  text-align: left;
+  font-weight: bold;
+  color: #111111;
+}
+td {
+  border-bottom: 0.4pt solid #d8d8d8;
+  padding: 2.3pt 4pt;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: #fafafa; }
+tr.hl td { background: #eef3f8 !important; }
+tr.warnrow td { background: #fdf1ea !important; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.ctr, th.ctr { text-align: center; white-space: nowrap; }
+.badge {
+  display: inline-block;
+  padding: 0.5pt 3.5pt;
+  font-size: 6.4pt;
+  font-weight: bold;
+  letter-spacing: 0.03em;
+  border-radius: 2pt;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.badge.pass { background: #e8f2ec; color: #1b5e32; border: 0.4pt solid #9fc4ab; }
+.badge.pend { background: #fff3e6; color: #8a3d0a; border: 0.4pt solid #d9a87e; }
+.badge.warn { background: #fbeaea; color: #8b1e1e; border: 0.4pt solid #d49a9a; }
+.badge.info { background: #eaf0f7; color: #1f4e79; border: 0.4pt solid #a5bdd6; }
+.callout {
+  border-left: 2.2pt solid #555555;
+  background: #f7f7f7;
+  padding: 5pt 8pt;
+  margin: 6pt 0 8pt 0;
+  font-size: 8.1pt;
+}
+.callout.pending {
+  border-left-color: #9c3b14;
+  background: #fff9f2;
+  border-top: 0.5pt dashed #d9a87e;
+  border-right: 0.5pt dashed #d9a87e;
+  border-bottom: 0.5pt dashed #d9a87e;
+}
+.fig {
+  margin: 7pt 0 9pt 0;
+  padding: 4pt;
+  border: 0.5pt solid #d6d6d6;
+  background: #ffffff;
+  text-align: center;
+  page-break-inside: avoid;
+}
+.fig img { display: block; margin: 0 auto 3pt auto; height: auto; }
+.fig figcaption {
+  font-size: 7.3pt;
+  line-height: 1.28;
+  color: #333333;
+  text-align: left;
+  border-top: 0.4pt solid #e4e4e4;
+  padding-top: 3pt;
+}
+.fig .src { color: #555555; }
+.kpi-strip {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4pt 0;
+  margin: 5pt -4pt 8pt -4pt;
+}
+.kpi {
+  display: table-cell;
+  width: 25%;
+  border: 0.5pt solid #cccccc;
+  background: #f9f9f9;
+  padding: 4pt 6pt;
+  text-align: center;
+}
+.kpi .val { font-size: 11.5pt; font-weight: bold; color: #111111; }
+.kpi .lbl { font-size: 6.7pt; color: #555555; }
+.pb { page-break-before: always; }
+.small { font-size: 7.4pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="eyebrow">AVID &nbsp;|&nbsp; Implementation, Verification &amp; V3 Revision Evidence Report</div>
+  <h1 class="title">AVID V3 — End-to-End Evidence, Verification &amp; Revision Audit Report</h1>
+  <p class="subtitle">Five-layer dual-timescale architecture, V3 revision checks (<code>project_pairs</code>, S6 burst windows, <code>d=5</code> 25-qubit verification), publication-gate protocol (S1–S8), AVID-DQ qualification (WP1–WP5), and parallel patch plan</p>
+  <div class="meta">
+    Evidence branch: <code>AVID_EPJ_Patches</code> &nbsp;|&nbsp;
+    Current HEAD (CI 5/5 green): <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/commit/aac3c11"><code>aac3c11</code></a> (Commits A–H + CI zero-skip fix) &nbsp;|&nbsp;
+    Report bundle commit: <code>b09534c</code> &nbsp;|&nbsp;
+    Prior baseline: <code>92c7718</code> &nbsp;|&nbsp;
+    Dec 18 RC tag: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/tree/AVID_UNIFIED_RC_2026-12-18"><code>AVID_UNIFIED_RC_2026-12-18</code></a> (<code>23e2734</code>) &nbsp;|&nbsp;
+    Dec 11 RC tag: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/tree/AVID_UNIFIED_RC_2026-12-11"><code>AVID_UNIFIED_RC_2026-12-11</code></a> (<code>dbe08b9</code>)<br/>
+    S1–S8 campaign commit: <code>818db2c</code> &nbsp;|&nbsp;
+    AVID-DQ dataset commit: <code>861a848</code> &nbsp;|&nbsp;
+    WP4 commit: <code>69b33c4</code> &nbsp;|&nbsp;
+    WP5 commit: <code>df1743e</code> &nbsp;|&nbsp;
+    Report date: 19 December 2026<br/>
+    <strong>Boundary:</strong> All AVID closed-loop and RTL timing results are simulation/co-simulation only (no physical FPGA board or post-route Vivado timing). External WP4/WP5 Track A evaluations use public Google Sycamore <code>d=3,5</code> experimental shots (<code>Bauxitiego/surface-code-syndromes</code>).
+  </div>
+</div>
+
+<div class="kpi-strip">
+  <div class="kpi"><div class="val">180 Trials</div><div class="lbl">Mode B vs D Complete<br/>(<code>5fb309c</code>; CI 5/5 @ <code>aac3c11</code>)</div></div>
+  <div class="kpi"><div class="val">7 / 7 PASS</div><div class="lbl">S1–S8 Propositions P1–P7<br/>(<code>818db2c</code>; S4 rounding note)</div></div>
+  <div class="kpi"><div class="val">259 / 152</div><div class="lbl">RC-12-18 SHA-256 Artifacts<br/>AVID-DQ v1.0.0 Shards</div></div>
+  <div class="kpi"><div class="val">16.78 / 6.48%</div><div class="lbl">S6 Ep 6–7 Exact (Full 5–7:<br/>16.66% vs 9.79%) &bull; d=5 Verified</div></div>
+</div>
+
+<div class="callout">
+  <strong>Executive Assessment.</strong> All three priority V3 technical checks from <code>AVID_Estimator_and_V3_Fixes.pdf</code> and every in-repo pending item are now <strong>complete, committed, and <code>5/5</code> green on GitHub Actions CI (<code>aac3c11</code>, 0 skips)</strong>: (1) <strong>Item 01 (<code>--no-project-pairs</code> ablation, Commits A <code>04f5283</code> &amp; B <code>5fb309c</code>)</strong> proves across 180 paired native C++ daemon trials that pair projection accounts for both the entire correlation/drift gain (<code>&minus;4.18 pp</code> hot pair, <code>&minus;8.52 pp</code> held-out pairs, <code>&minus;2.19 pp</code> slow drift) and the entire single-qubit alias harm (<code>+6.45 pp</code> matched single, <code>+10.50 pp</code> held-out single; <code>+0.094 pp</code> stationary); (2) <strong>Item 02 (S6/Figure 8)</strong> verifies <code>16.78%</code> vs <code>6.48%</code> is epochs 6–7 (full burst 5–7: <code>16.66%</code> vs <code>9.79%</code>; recovery ep 10: <code>4.41%</code> vs <code>3.26%</code>); (3) <strong>Item 03 (<code>d=5</code>, Commit H <code>bc5a36b</code>)</strong> confirms <code>1.01–9.56%</code> (median <code>6.33%</code>) is optimal gain <code>100(S&minus;O)/S</code>, while pair-only change depends on <code>&lambda;</code> (<code>+4.07%</code> at <code>&lambda;=0</code> vs <code>+0.35%</code> at <code>&lambda;=0.005</code>). Commits E (<code>bd00467</code>), F (<code>ef97088</code>), G (<code>6952e68</code>), C (<code>b09534c</code>), and CI fix (<code>aac3c11</code>) close the Dockerfile, S4 rounding, T5 label, report-archive, and Verilator bridge-lookup items. Only external LaTeX manuscript edits (<strong>P-04</strong>) and future hardware work (<strong>P-08</strong>) remain open.
+</div>
+
+<h2>1. Scope, Source Revisions &amp; Evidence Hierarchy</h2>
+<p>This report consolidates authoritative repository evidence strictly following the academic evidence rules in <code>Report Building/SKILL (2).md</code>. Implementation source commits, campaign source commits, archive commits, and the report generation date are kept separate so no result is misattributed to a newer revision. Every pass verdict applies solely to the stated test, revision, environment, and simulation scope.</p>
+
+<table>
+  <thead>
+    <tr><th>Evidence Class</th><th>What Is Included</th><th>What Is <em>Not</em> Claimed</th><th>Authoritative Revision / Anchor</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>(a) Implemented</strong></td><td>5-layer C++/C11/Python/SystemVerilog source, R2D2 V2 82-D checkpoint (<code>310,720 B</code>, SHA-256 <code>4ac02356&hellip;da8da</code>), 64-entry causal commit queue, sidecar truth scoring, 3 calibration rules, <code>--project-pairs</code> / <code>--no-project-pairs</code> switch &amp; <code>--diag-window-out</code> (<code>04f5283</code>).</td><td>No closed-loop <code>d=5</code> RTL/C++ pipeline; external manuscript edits (<strong>P-04</strong>) live outside this repo.</td><td><code>AVID_EPJ_Patches</code> @ <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/software/src/inference/avid_daemon.cpp">aac3c11</a></td></tr>
+    <tr><td><strong>(b) Unit / Integration</strong></td><td>CI <code>5/5</code> green on <code>aac3c11</code> (AVID CI, Software/Math 471 tests with 0 skips, RTL Regression, Reproducibility/Provenance, AVID-DQ 72 tests). Dockerfile &amp; <code>requirements-dev.txt</code> bumped to <code>pytest&ge;8.0.0</code> (<code>bd00467</code>); Verilator bridge path added in <code>test_project_pairs_flag.py</code> (<code>aac3c11</code>).</td><td>Not exhaustive formal proof of all inputs; archived historical runs executed before <code>bd00467</code> used their container's original pytest version.</td><td>Runs <code>50429540967</code>, <code>50429540770</code>, <code>50429540823</code>, <code>50429540800</code>, <code>50429540836</code></td></tr>
+    <tr><td><strong>(c) Simulated / Co-sim</strong></td><td>T-ref confirmatory campaign (S1–S8), T-daemon (C++) &amp; G5 byte-identical matrix (T1–T5, 870 runs), Verilator 5.020 RTL regression (<code>11,262,138</code> cyc in gate; <code>512,122</code> E2–E9 cyc), 31.1-min co-sim soak (<code>2,916,352</code> rounds).</td><td>No closed-loop <code>d=5</code> run; no circuit-level noise in closed loop; 1 round = 1 &mu;s is an assumed timebase.</td><td><code>818db2c</code> / <code>282d616</code> / <code>dbe08b9</code></td></tr>
+    <tr><td><strong>(d) Real QC Data (Offline)</strong></td><td>External statistical validation (WP4) and 6-model ablation (WP5 Track A) on public Google Sycamore <code>Bauxitiego/surface-code-syndromes</code> (<code>130</code> experiments, <code>1.3M</code> test shots).</td><td>Not closed-loop AVID execution on quantum hardware; 12-D summary features trail PyMatching (Table 9).</td><td>WP4 <code>69b33c4</code> / WP5 <code>df1743e</code></td></tr>
+    <tr><td><strong>(e) Physical FPGA / QPU</strong></td><td><em>None.</em></td><td>No Zynq board timing, no Vivado post-route closure, no power measurement, no live QPU loop.</td><td>Explicit boundary</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Pending Work Queue &amp; Parallel Commit Plan</h2>
+<p>The table below enumerates every open item from <code>AVID_Estimator_and_V3_Fixes.pdf</code> (Pages 1–4) and repository audit so contributors can execute patches concurrently on separate commits/branches and merge into the reserved slots below.</p>
+
+<table>
+  <thead>
+    <tr><th>ID</th><th>Pending Item / Deliverable</th><th>Target Files / Environment</th><th>Owner / Track</th><th>Commit Scope</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>P-01</strong></td><td>Add <code>--project-pairs</code> / <code>--no-project-pairs</code> flag (default <code>true</code>) + per-window diagnostic logging</td><td><code>noise_model.{h,cpp}</code>, <code>avid_daemon.cpp</code>, <code>test_project_pairs_flag.py</code></td><td>C++ Runtime</td><td>Commit A: <code>04f5283</code></td><td><span class="badge pass">DONE</span></td></tr>
+    <tr><td><strong>P-02</strong></td><td>1-stream replay parity gate + <strong>180 paired trials</strong> (30 seeds &times; 6 scenarios, <code>d=3, W=256, 4096</code> rounds, no labels, delay 0) + 5,000&times; bootstrap 95% CI</td><td><code>scripts/run_v3_project_pairs_ablation.py</code>, Table 3 &amp; Figure 2</td><td>Native C++ Run</td><td>Commit B: <code>5fb309c</code></td><td><span class="badge pass">DONE</span></td></tr>
+    <tr><td><strong>P-03</strong></td><td>Archive verified S6 &amp; <code>d=5</code> CSVs + finalized V3 PDF/HTML/MD report bundle</td><td><code>reports/v3_evidence_report/</code></td><td>Verification Archive</td><td>Commit C: <code>b09534c</code></td><td><span class="badge pass">DONE</span></td></tr>
+    <tr><td><strong>CI-fix</strong></td><td>Remove <code>@pytest.mark.skipif</code> &amp; add <code>emulator/verilator/models/avid_cosim_bridge</code> lookup for zero-skip CI</td><td><code>tests/unit/test_project_pairs_flag.py</code></td><td>CI Verification</td><td><code>aac3c11</code> (5/5 green)</td><td><span class="badge pass">DONE</span></td></tr>
+    <tr><td><strong>P-04</strong></td><td>V3 Manuscript wording edits <strong>03–08</strong> (512-label +0.11 pp wording; Eq. 2 sign; Prop. 1 equality-in-distribution; Wilson 95% 11.35% line label; tie-break disclosure; 2-sentence <code>d=5</code> proof) + plug in Table 3</td><td>Manuscript LaTeX source (external / IEEE draft)</td><td>Manuscript Track</td><td>Commit D (external)</td><td><span class="badge pend">EXTERNAL</span></td></tr>
+    <tr><td><strong>P-05</strong></td><td>Fix Dockerfile <code>pytest</code> pin (<code>7.4.4</code> &rarr; <code>&ge;8.0.0</code>)</td><td><code>dependencies/Dockerfile</code>, <code>dependencies/requirements-dev.txt</code></td><td>CI / Tooling</td><td>Commit E: <code>bd00467</code></td><td><span class="badge pass">DONE</span></td></tr>
+    <tr><td><strong>P-06</strong></td><td>Add tolerance <code>1.0e-6</code> on S4 <code>0.25</code> leverage threshold (11 strictly identifiable, 8 borderline, 2 nullspace)</td><td><code>statistical_publication_protocol.yaml</code>, <code>run_publication_protocol.py</code></td><td>Stats Protocol</td><td>Commit F: <code>ef97088</code></td><td><span class="badge pass">DONE</span></td></tr>
+    <tr><td><strong>P-07</strong></td><td>Narrow T5 I2 (shadow checksum chain) &amp; I5 (paired failure counts) labels</td><td><code>verification/sachin/roadmap/pipeline_tests/t5_commit_invariants_rtl.py</code></td><td>Pipeline Tests</td><td>Commit G: <code>6952e68</code></td><td><span class="badge pass">DONE</span></td></tr>
+    <tr><td><strong>P-08</strong></td><td>Physical FPGA Vivado synthesis/post-route timing closure &amp; closed-loop <code>d=5</code> prototype</td><td>Hardware board lab (outside current simulation scope)</td><td>Future Hardware Phase</td><td>Deferred (post-QSys2027)</td><td><span class="badge info">OUT OF SCOPE</span></td></tr>
+    <tr><td><strong>H-d5</strong></td><td>Reproducible <code>d=5</code> 25-qubit scan script, CSV &amp; regression test</td><td><code>scripts/reproduce_d5_25qubits.py</code>, <code>test_d5_25qubits_comparison.py</code></td><td>Verification Archive</td><td>Commit H: <code>bc5a36b</code></td><td><span class="badge pass">DONE</span></td></tr>
+  </tbody>
+</table>
+
+<h2>3. System Architecture &amp; Dual-Timescale Execution Path</h2>
+<p>AVID decouples fast deterministic syndrome decoding (Layer 5 RTL, nominal 250 MHz, 4 ns/cycle) from slower windowed Bayesian estimation and recurrent control (Layers 3 &amp; 2). Syndromes enter via a non-blocking ingress tap; ground-truth errors travel only to the scorer via a separate sidecar file. Weight updates are written to a shadow register bank and swapped atomically between decodes via a 64-entry causal commit queue. Figure 1 distinguishes implemented, co-simulated, and pending V3 ablation components.</p>
+
+
+    <figure class="fig">
+      <img src="figures/fig_v3_architecture_project_pairs.png" style="width:98%;" alt="Figure 1: AVID dual-timescale architecture and verified V3 projection-bypass switch"/>
+      <figcaption><strong>Figure 1. AVID dual-timescale architecture and verified V3 projection-bypass switch.</strong> Solid black boxes denote implemented C++/Python components; blue boxes denote Verilator RTL co-simulation (no physical FPGA); green box highlights the implemented and verified --project-pairs / --no-project-pairs branch isolating Mode B (estimator only, 0 pair edits) from Mode D (joint_dp_proj) in Commits 04f5283 and 5fb309c. Layer 2 R2D2 V2 (310,720 B) is disabled in both Modes B and D. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/software/src/inference/avid_daemon.cpp">software/src/inference/avid_daemon.cpp</a></span></figcaption>
+    </figure>
+
+<h2>4. Layer-by-Layer Implementation Status</h2>
+<table>
+  <thead>
+    <tr><th>Layer</th><th>Primary Responsibilities</th><th>Authoritative Files</th><th>Key Measured / Verified Result</th><th>Open Gaps</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Layer 1</strong><br/>Stimulus &amp; Oracles</td><td>7-stage <code>[[9,1,3]]</code> CSS noise &amp; syndrome generator, 64-bit packet codec (<code>0xAAEC0001</code>), isolated truth sidecar, exact 16-state DP &amp; <code>d=5</code> oracle.</td><td><a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/simulation/stimulus/canonical_stream.py">canonical_stream.py</a><br/><a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/scripts/d5_oracle_check.py">d5_oracle_check.py</a></td><td>Exact oracle matches brute force to <code>1.11&times;10<sup>&minus;16</sup></code>; AVID-DQ v1.0.0 collects 96 trajs &times; 4,096 rounds (<code>393,216</code> shots; 31-min sustained pass <code>17.28M</code> shots).</td><td>Synthetic code-capacity / phenomenological noise; no circuit-level closed loop.</td></tr>
+    <tr><td><strong>Layer 2</strong><br/>R2D2 V2 Policy</td><td>Offline BPTT-trained 64-unit Dueling LSTM over 82-D non-leaky observation; C++17 runtime; 6 discrete actions (<code>K&isin;(3, 4, 5)</code>, pair scale, <code>&beta;</code>, gains <code>[0.70, 1.30]</code>).</td><td><a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/checkpoints/v2/r2d2_v2_trained.bin">r2d2_v2_trained.bin</a><br/><code>training/</code></td><td><code>310,720 B</code>, SHA-256 <code>4ac02356&hellip;da8da</code>; C++17 parity <code>&lt;1e-12</code> across all seeds; F10 full-system RTL gain <code>&minus;17.19%</code> vs static.</td><td>Adds little/nothing over estimator alone on fresh T-daemon seeds; +81.6% worse under <code>veto</code> on held-out single alias.</td></tr>
+    <tr><td><strong>Layer 3</strong><br/>Estimator &amp; Safety</td><td>Exact 16-state DP likelihood + L-BFGS MAP fit (21 rates), Laplace covariance (Python), pair-projection to Q7.8 LLRs, 64-entry causal commit queue, 3 calibration rules (<code>veto</code>, <code>hybrid_a</code>, <code>hybrid_ab</code>), fallback FSM.</td><td><a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/software/src/inference/avid_daemon.cpp">avid_daemon.cpp</a><br/><a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/software/src/inference/noise_model.cpp">noise_model.cpp</a></td><td>T2 passes all 14 <code>(W, D)</code> cells; <code>hybrid_ab</code> captures BGC = <code>0.92</code> (hot pair) and <code>0.95</code> (held-out pairs) at 256 labels; <code>--no-project-pairs</code> verified (<code>04f5283</code> / <code>5fb309c</code>).</td><td>Jacobian single-window rank 9 of 21; default <code>veto</code> leaves +5.72 pp harm on policy.</td></tr>
+    <tr><td><strong>Layer 4</strong><br/>HAL &amp; Bridge</td><td><code>AF_UNIX</code> JSON-RPC v1 co-simulation bridge, MMIO/DMA drivers (MISRA 11.3/18.4/10.8 remediated in <code>37a4804</code> &amp; <code>b576b38</code>), ARMv7/ARM64 QEMU builds.</td><td><a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/software/src/driver/dma_manager.c">dma_manager.c</a><br/><a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/software/src/driver/weight_reg_driver.c">weight_reg_driver.c</a></td><td>890 daemon runs match Verilator failure counts identically; 31.1-min soak: <code>2,916,352</code> rounds, <code>11,209</code> commits acked, 0 drops, +24 kB RSS.</td><td>MISRA 11.5 advisory deviation documented on frozen <code>void*</code> ABI; no physical Zynq driver run.</td></tr>
+    <tr><td><strong>Layer 5</strong><br/>RTL Decoder</td><td>Synthesizable SystemVerilog <code>aa_qec_top.sv</code> (250 MHz nominal), Q7.8 min-sum BP + OSD-0 fixed table, shadow/active banks, SVA assertions.</td><td><code>firmware/rtl/</code><br/><a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/docs/traceability/LAYER5_RTL_README.md">LAYER5_RTL_README.md</a></td><td><code>K=3, mode 1</code>: 17 core / 22 AXI cyc (68 / 88 ns); worst-case <code>K=5, mode 2</code>: 136 ns &le; 300 ns budget; E11 <code>max|&Delta;t|=0.0 ns</code>; E2–E9 <code>512,122</code> cyc, 0 errs.</td><td>OSD-0 uses fixed table (<code>K</code> changes latency, not correction, in modes 1–2); no post-route Vivado timing.</td></tr>
+  </tbody>
+</table>
+
+<h2>5. V3 Priority Fix 01 — Estimator-Only Projection Bypass (<code>project_pairs</code>) <span class="badge pass">VERIFIED</span></h2>
+<p><strong>Implementation (Commit A <code>04f5283</code>).</strong> Added optional <code>bool project_pairs = true</code> and <code>int *pair_edits_out = nullptr</code> to <code>NoiseModel::to_pair_projected_q7_8_llr()</code> in <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/software/src/inference/noise_model.h">noise_model.h:105-107</a> and <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/software/src/inference/noise_model.cpp">noise_model.cpp:595-709</a>, plus <code>--project-pairs true|false</code>, <code>--no-project-pairs</code>, and <code>--diag-window-out</code> in <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/software/src/inference/avid_daemon.cpp">avid_daemon.cpp</a>. Both L-BFGS MAP passes, <code>prior_theta_</code>, <code>effective_p(v)</code> base Q7.8 LLRs (lines <code>601–609</code>, clamped to <code>[16, 0x3FFF]</code>), safety FSM, and commit timing are preserved identically; only the pair-projection override loop (lines <code>615–708</code>) is gated off in Mode B. <em>Note:</em> <code>effective_p(v)</code> folds incident pairs into the single-qubit marginal by independent XOR rather than raw <code>theta_(v)</code> singles.</p>
+
+<div class="callout">
+  <strong>Table 3 — Mode B (<code>project_pairs = false</code>) vs Mode D (<code>project_pairs = true</code>), 180 Paired Trials (Commit B <code>5fb309c</code>)</strong><br/>
+  <span class="small">Executed on freshly rebuilt native Linux x86_64 C++17 <code>avid_daemon</code> + <code>avid_cosim_bridge</code> (<code>04f5283</code>): <code>d=3, W=256, 4,096</code> scored rounds, no labels, zero delay, 30 seeds (<code>124815–124844</code>) per scenario, 5,000&times; paired bootstrap 95% percentile CI on <code>D &minus; B</code> (pp). Negative = projection helped.</span>
+  <table style="table-layout:fixed; width:100%; font-size:6.5pt; margin:4pt 0 5pt 0;">
+    <thead>
+      <tr><th style="width:29%; padding:2pt 3pt;">Scenario</th><th class="ctr" style="width:5%; padding:2pt 2pt;">N</th><th class="num" style="width:10%; padding:2pt 2pt;">B LER (%)</th><th class="num" style="width:10%; padding:2pt 2pt;">D LER (%)</th><th class="num" style="width:9%; padding:2pt 2pt;">D&minus;B (pp)</th><th class="num" style="width:17%; padding:2pt 2pt;">95% CI (pp)</th><th class="num" style="width:11%; padding:2pt 2pt;">Edits B/D</th><th class="ctr" style="width:9%; padding:2pt 2pt;">Status</th></tr>
+    </thead>
+    <tbody><tr><td style='padding:2pt 3pt;'><strong>Hot pair</strong> (<code>correlated_noise</code>)</td><td class='ctr' style='padding:2pt 2pt;'>30</td><td class='num' style='padding:2pt 2pt;'>8.636%</td><td class='num' style='padding:2pt 2pt;'>4.459%</td><td class='num' style='padding:2pt 2pt;'><strong>-4.177</strong></td><td class='num' style='padding:2pt 2pt;'>[-4.358, -4.001]</td><td class='num' style='padding:2pt 2pt;'>0.0/35.1</td><td class='ctr' style='padding:2pt 2pt;'><span class='badge pass'>PASS</span></td></tr><tr><td style='padding:2pt 3pt;'><strong>Held-out pairs</strong> (<code>heldout_multi_pair_12_67</code>)</td><td class='ctr' style='padding:2pt 2pt;'>30</td><td class='num' style='padding:2pt 2pt;'>15.472%</td><td class='num' style='padding:2pt 2pt;'>6.951%</td><td class='num' style='padding:2pt 2pt;'><strong>-8.521</strong></td><td class='num' style='padding:2pt 2pt;'>[-8.923, -8.085]</td><td class='num' style='padding:2pt 2pt;'>0.0/78.4</td><td class='ctr' style='padding:2pt 2pt;'><span class='badge pass'>PASS</span></td></tr><tr><td style='padding:2pt 3pt;'><strong>Matched single</strong> (<code>alias_single_hot_matched</code>)</td><td class='ctr' style='padding:2pt 2pt;'>30</td><td class='num' style='padding:2pt 2pt;'>3.409%</td><td class='num' style='padding:2pt 2pt;'>9.859%</td><td class='num' style='padding:2pt 2pt;'><strong>+6.450</strong></td><td class='num' style='padding:2pt 2pt;'>[+6.207, +6.686]</td><td class='num' style='padding:2pt 2pt;'>0.0/36.2</td><td class='ctr' style='padding:2pt 2pt;'><span class='badge pass'>PASS</span></td></tr><tr><td style='padding:2pt 3pt;'><strong>Held-out single</strong> (<code>heldout_alias_single_08</code>)</td><td class='ctr' style='padding:2pt 2pt;'>30</td><td class='num' style='padding:2pt 2pt;'>4.744%</td><td class='num' style='padding:2pt 2pt;'>15.243%</td><td class='num' style='padding:2pt 2pt;'><strong>+10.498</strong></td><td class='num' style='padding:2pt 2pt;'>[+10.260, +10.715]</td><td class='num' style='padding:2pt 2pt;'>0.0/77.0</td><td class='ctr' style='padding:2pt 2pt;'><span class='badge pass'>PASS</span></td></tr><tr><td style='padding:2pt 3pt;'><strong>Slow drift</strong> (<code>slowly_drifting_noise</code>)</td><td class='ctr' style='padding:2pt 2pt;'>30</td><td class='num' style='padding:2pt 2pt;'>6.291%</td><td class='num' style='padding:2pt 2pt;'>4.104%</td><td class='num' style='padding:2pt 2pt;'><strong>-2.187</strong></td><td class='num' style='padding:2pt 2pt;'>[-2.382, -1.995]</td><td class='num' style='padding:2pt 2pt;'>0.0/31.0</td><td class='ctr' style='padding:2pt 2pt;'><span class='badge pass'>PASS</span></td></tr><tr><td style='padding:2pt 3pt;'><strong>Stationary</strong> (<code>stationary_noise</code>)</td><td class='ctr' style='padding:2pt 2pt;'>30</td><td class='num' style='padding:2pt 2pt;'>2.512%</td><td class='num' style='padding:2pt 2pt;'>2.606%</td><td class='num' style='padding:2pt 2pt;'><strong>+0.094</strong></td><td class='num' style='padding:2pt 2pt;'>[+0.052, +0.153]</td><td class='num' style='padding:2pt 2pt;'>0.0/4.8</td><td class='ctr' style='padding:2pt 2pt;'><span class='badge pass'>PASS</span></td></tr></tbody>
+  </table>
+  <span class="small"><strong>1-stream replay parity gate (<code>correlated_noise</code>, seed <code>124815</code>):</strong> <code>max|&Delta;&theta;| = 0.0</code> &bull; <code>base_match = true</code> &bull; <code>b_base_eq_final = true</code> &bull; Commits: <code>14</code> (B) vs <code>14</code> (D) &bull; Edits: <code>0</code> (B, LER <code>8.765%</code>) vs <code>41</code> (D, LER <code>4.834%</code>); static <code>9.448%</code>. Artifacts: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/reports/v3_evidence_report/data/project_pairs_replay_gate.jsonl">replay_gate.jsonl</a>, <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/reports/v3_evidence_report/data/project_pairs_180trials.csv">180trials.csv</a>, <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/reports/v3_evidence_report/data/project_pairs_summary_6rows.csv">summary_6rows.csv</a>.</span>
+</div>
+
+
+    <figure class="fig">
+      <img src="figures/fig_v3_project_pairs_ablation.png" style="width:98%;" alt="Figure 2: Mode B (no pair projection) vs Mode D (pair projection enabled) across 180 paired trials"/>
+      <figcaption><strong>Figure 2. Mode B (no pair projection) vs Mode D (pair projection enabled) across 180 paired trials.</strong> Left: mean LER for Static, Mode B (estimator only, --no-project-pairs), and Mode D (joint_dp_proj). Right: paired difference D − B in percentage points with 5,000× bootstrap 95% percentile CIs. Pair projection drives 100% of both the correlation/drift gain and the single-qubit alias harm. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/scripts/run_v3_project_pairs_ablation.py">scripts/run_v3_project_pairs_ablation.py</a></span></figcaption>
+    </figure>
+
+<h2 class="pb">6. V3 Priority Fix 02 — S6 Abrupt-Switch Window Verification (Figure 8) <span class="badge pass">VERIFIED</span></h2>
+<p>To verify which rounds produced the quoted <code>16.78%</code> static versus <code>6.48%</code> adaptive burst LER (and recovery <code>4.41%</code> vs <code>3.26%</code>), we extracted the exact 24-trajectory, 2,560-round <code>S6_temporal_mechanism</code> record from <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/research_tests/results/json/s1_to_s8_protocol_summary.json">s1_to_s8_protocol_summary.json</a> (10 epochs &times; 256 rounds; burst occupies rounds <code>1024–1791</code> = 40–70% of run). Figure 2 plots the exact epoch curve alongside both burst-window definitions.</p>
+
+
+    <figure class="fig">
+      <img src="figures/fig_v3_s6_burst_windows.png" style="width:98%;" alt="Figure 2: S6 abrupt-switch epoch-by-epoch LER and window-averaging verification (24 trajectories × 256 rounds)"/>
+      <figcaption><strong>Figure 2. S6 abrupt-switch epoch-by-epoch LER and window-averaging verification (24 trajectories × 256 rounds).</strong> Shaded regions separate Epoch 5 (burst onset, unadapted: 16.42% in both arms), Epochs 6–7 (adapted burst: 16.781% static vs 6.478% adaptive, matching the JSON key adapted_burst_epochs_5_6), and Epochs 8–10 (recovery lag: 3.347% static vs 4.677% adaptive; Epoch 10 alone: 3.255% vs 4.411%). <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/research_tests/results/json/s1_to_s8_protocol_summary.json">research_tests/results/json/s1_to_s8_protocol_summary.json</a></span></figcaption>
+    </figure>
+
+<table>
+  <thead>
+    <tr><th>Epoch (1-based)</th><th class="ctr">Rounds (0-based)</th><th class="num">C0 Static (%)</th><th class="num">C2 Adaptive (%)</th><th class="num">&Delta; (C2 &minus; C0)</th></tr>
+  </thead>
+  <tbody><tr><td>Epoch 1</td><td class='ctr'>0-255</td><td class='num'>3.158%</td><td class='num'>3.158%</td><td class='num'>+0.000 pp</td></tr><tr><td>Epoch 2</td><td class='ctr'>256-511</td><td class='num'>3.174%</td><td class='num'>3.174%</td><td class='num'>+0.000 pp</td></tr><tr><td>Epoch 3</td><td class='ctr'>512-767</td><td class='num'>3.597%</td><td class='num'>3.597%</td><td class='num'>+0.000 pp</td></tr><tr><td>Epoch 4</td><td class='ctr'>768-1023</td><td class='num'>3.011%</td><td class='num'>3.011%</td><td class='num'>+0.000 pp</td></tr><tr><td>Epoch 5</td><td class='ctr'>1024-1279</td><td class='num'>16.423%</td><td class='num'>16.423%</td><td class='num'>+0.000 pp</td></tr><tr class='hl'><td>Epoch 6</td><td class='ctr'>1280-1535</td><td class='num'>16.602%</td><td class='num'>7.617%</td><td class='num'>-8.984 pp</td></tr><tr class='hl'><td>Epoch 7</td><td class='ctr'>1536-1791</td><td class='num'>16.960%</td><td class='num'>5.339%</td><td class='num'>-11.621 pp</td></tr><tr><td>Epoch 8</td><td class='ctr'>1792-2047</td><td class='num'>3.564%</td><td class='num'>5.127%</td><td class='num'>+1.562 pp</td></tr><tr><td>Epoch 9</td><td class='ctr'>2048-2303</td><td class='num'>3.223%</td><td class='num'>4.492%</td><td class='num'>+1.270 pp</td></tr><tr><td>Epoch 10</td><td class='ctr'>2304-2559</td><td class='num'>3.255%</td><td class='num'>4.411%</td><td class='num'>+1.156 pp</td></tr></tbody>
+</table>
+
+<p><strong>Table 4b — Exact window averages across 24 trajectories (256 rounds/epoch/trajectory).</strong> Both <code>16.78%</code> vs <code>6.48%</code> and <code>4.41%</code> vs <code>3.26%</code> are exact, with the full burst (epochs 5–7) reported first per the V3 guide:</p>
+<table>
+  <thead>
+    <tr><th>Window</th><th class="ctr">Epochs (1-based)</th><th class="ctr">Rounds (0-based)</th><th class="num">C0 Static (%)</th><th class="num">C2 Adaptive (%)</th><th class="num">Diff (pp)</th></tr>
+  </thead>
+  <tbody><tr class='hl'><td><strong>Entire burst</strong></td><td class='ctr'>5-7</td><td class='ctr'>1024-1791</td><td class='num'>16.661%</td><td class='num'>9.793%</td><td class='num'>-6.868 pp</td></tr><tr class='hl'><td><strong>After first window</strong></td><td class='ctr'>6-7</td><td class='ctr'>1280-1791</td><td class='num'>16.781%</td><td class='num'>6.478%</td><td class='num'>-10.303 pp</td></tr><tr><td><strong>Recovery (all 3)</strong></td><td class='ctr'>8-10</td><td class='ctr'>1792-2559</td><td class='num'>3.347%</td><td class='num'>4.677%</td><td class='num'>+1.329 pp</td></tr><tr><td><strong>Recovery (last 2)</strong></td><td class='ctr'>9-10</td><td class='ctr'>2048-2559</td><td class='num'>3.239%</td><td class='num'>4.451%</td><td class='num'>+1.213 pp</td></tr><tr><td><strong>Final epoch only</strong></td><td class='ctr'>10</td><td class='ctr'>2304-2559</td><td class='num'>3.255%</td><td class='num'>4.411%</td><td class='num'>+1.156 pp</td></tr></tbody>
+</table>
+<p class="small">CSV archive: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/reports/v3_evidence_report/data/s6_epoch_and_window_summary.csv">s6_epoch_and_window_summary.csv</a>. <em>Manuscript action:</em> keep <code>16.78%</code> vs <code>6.48%</code> explicitly labeled as <strong>epochs 6–7 (after first window)</strong> and add the full-burst mean (<strong>epochs 5–7: 16.66% vs 9.79%</strong>) plus the full 3-epoch recovery mean (<strong>epochs 8–10: 3.35% vs 4.68%</strong>; final epoch 10: <code>3.26%</code> vs <code>4.41%</code>).</p>
+
+<h2>7. V3 Priority Fix 03 — Distance-5 (<code>[[25,1,5]]</code>) 25-Qubit Comparison <span class="badge pass">VERIFIED</span></h2>
+<p>The historical <code>run_d5.py</code> / <code>results_d5*.csv</code> artifacts cited in <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/verification/sachin/roadmap/ieee/parts/r2_back.tex">r2_back.tex:173</a> are not present in HEAD, so we recomputed all 25 hot-qubit positions (<code>p_single = 0.012</code>, <code>p_pair = 0.004</code>, <code>p_hot = 0.075</code>) directly from <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/scripts/d5_oracle_check.py">scripts/d5_oracle_check.py</a>. The fast Walsh–Hadamard likelihood matches DP enumeration to <code>1.11&times;10<sup>&minus;16</sup></code> and its analytic gradient matches central finite differences to <code>2.08&times;10<sup>&minus;9</sup></code>.</p>
+
+<p><strong>Resolution of V2 vs V3 attribution:</strong> Static LER <code>S</code> spans <code>0.9835%–1.1623%</code> and Bayes-optimal <code>O</code> spans <code>0.9433%–1.0512%</code>. The optimal relative gain <code>100(S&minus;O)/S</code> spans <strong><code>1.012%–9.561%</code> (median <code>6.328%</code>)</strong> — an exact match to <strong><code>1.0–9.6%</code> (median <code>6.3%</code>)</strong>. Therefore, <strong>V3's attribution is right</strong> (it is optimal gain over static, <em>not</em> pair-only worsening). For the pair-only fit <code>100(P&minus;S)/S</code>, the value depends sharply on regularization: unregularized exact KL (<code>&lambda;=0</code>) reaches <strong><code>+4.066%</code></strong> at corners <code>q0 (0,0)</code> and <code>q24 (4,4)</code> (where syndrome <code>0x031</code> flips <code>1&rarr;0</code> for <code>+0.036 pp</code>; recovery <code>&minus;0.602</code>), whereas Gaussian regularization <code>&lambda;=0.005</code> pulls <code>max|100(P&minus;S)/S|</code> down to <strong><code>0.350%</code></strong> (recovery <code>&minus;0.052</code>, matching the archived text <code>&minus;0.12..0.05</code>).</p>
+
+
+    <figure class="fig">
+      <img src="figures/fig_v3_d5_25qubits.png" style="width:98%;" alt="Figure 3: Recomputed distance-5 ([[25,1,5]]) 25 hot-qubit scan: S, P, O and relative changes"/>
+      <figcaption><strong>Figure 3. Recomputed distance-5 ([[25,1,5]]) 25 hot-qubit scan: S, P, O and relative changes.</strong> Top: Static S, unregularized pair-only fit P (λ=0), and Bayes-optimal O for each hot single qubit q ∈ [0,24]. Bottom: Optimal gain 100(S−O)/S (1.01–9.56%, median 6.33%, dotted line) compared against pair-only change 100(P−S)/S at λ=0 (max +4.07% at q0, q24) and λ=0.005 (black dots, max +0.35%). <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/scripts/d5_oracle_check.py">scripts/d5_oracle_check.py</a></span></figcaption>
+    </figure>
+
+<table>
+  <thead>
+    <tr><th class="num">q</th><th class="ctr">(r,c)</th><th class="num">S (%)</th><th class="num">P<sub>&lambda;=0</sub> (%)</th><th class="num">O (%)</th><th class="num">100(P&minus;S)/S<br/>(&lambda;=0)</th><th class="num">100(P&minus;S)/S<br/>(&lambda;=0.005)</th><th class="num">Optimal Gain<br/>100(S&minus;O)/S</th><th class="num">Recovery<br/>(&lambda;=0)</th></tr>
+  </thead>
+  <tbody><tr class='warnrow'><td class='num'>0</td><td class='ctr'>(0,0)</td><td class='num'>1.0682</td><td class='num'>1.1117</td><td class='num'>0.9961</td><td class='num'>+4.0658%</td><td class='num'>+0.3500%</td><td class='num'>+6.7522%</td><td class='num'>-0.602</td></tr><tr><td class='num'>1</td><td class='ctr'>(0,1)</td><td class='num'>1.0192</td><td class='num'>1.0208</td><td class='num'>0.9433</td><td class='num'>+0.1558%</td><td class='num'>+0.1498%</td><td class='num'>+7.4402%</td><td class='num'>-0.021</td></tr><tr><td class='num'>2</td><td class='ctr'>(0,2)</td><td class='num'>0.9880</td><td class='num'>0.9885</td><td class='num'>0.9780</td><td class='num'>+0.0495%</td><td class='num'>+0.0434%</td><td class='num'>+1.0118%</td><td class='num'>-0.049</td></tr><tr><td class='num'>3</td><td class='ctr'>(0,3)</td><td class='num'>0.9835</td><td class='num'>0.9853</td><td class='num'>0.9451</td><td class='num'>+0.1908%</td><td class='num'>+0.2068%</td><td class='num'>+3.9038%</td><td class='num'>-0.049</td></tr><tr><td class='num'>4</td><td class='ctr'>(0,4)</td><td class='num'>1.1261</td><td class='num'>1.1295</td><td class='num'>1.0384</td><td class='num'>+0.2999%</td><td class='num'>+0.3142%</td><td class='num'>+7.7878%</td><td class='num'>-0.039</td></tr><tr><td class='num'>5</td><td class='ctr'>(1,0)</td><td class='num'>1.1623</td><td class='num'>1.1687</td><td class='num'>1.0512</td><td class='num'>+0.5486%</td><td class='num'>+0.2761%</td><td class='num'>+9.5613%</td><td class='num'>-0.057</td></tr><tr><td class='num'>6</td><td class='ctr'>(1,1)</td><td class='num'>1.0357</td><td class='num'>1.0347</td><td class='num'>0.9902</td><td class='num'>-0.0980%</td><td class='num'>+0.1319%</td><td class='num'>+4.3962%</td><td class='num'>+0.022</td></tr><tr><td class='num'>7</td><td class='ctr'>(1,2)</td><td class='num'>1.0185</td><td class='num'>1.0203</td><td class='num'>1.0044</td><td class='num'>+0.1802%</td><td class='num'>+0.1725%</td><td class='num'>+1.3812%</td><td class='num'>-0.130</td></tr><tr><td class='num'>8</td><td class='ctr'>(1,3)</td><td class='num'>1.0503</td><td class='num'>1.0497</td><td class='num'>0.9871</td><td class='num'>-0.0570%</td><td class='num'>-0.0641%</td><td class='num'>+6.0185%</td><td class='num'>+0.009</td></tr><tr><td class='num'>9</td><td class='ctr'>(1,4)</td><td class='num'>1.1261</td><td class='num'>1.1295</td><td class='num'>1.0384</td><td class='num'>+0.2999%</td><td class='num'>+0.3142%</td><td class='num'>+7.7878%</td><td class='num'>-0.039</td></tr><tr><td class='num'>10</td><td class='ctr'>(2,0)</td><td class='num'>1.1623</td><td class='num'>1.1687</td><td class='num'>1.0512</td><td class='num'>+0.5486%</td><td class='num'>+0.2761%</td><td class='num'>+9.5613%</td><td class='num'>-0.057</td></tr><tr><td class='num'>11</td><td class='ctr'>(2,1)</td><td class='num'>1.0551</td><td class='num'>1.0521</td><td class='num'>0.9883</td><td class='num'>-0.2814%</td><td class='num'>-0.1796%</td><td class='num'>+6.3285%</td><td class='num'>+0.044</td></tr><tr><td class='num'>12</td><td class='ctr'>(2,2)</td><td class='num'>1.0617</td><td class='num'>1.0653</td><td class='num'>1.0111</td><td class='num'>+0.3394%</td><td class='num'>+0.1572%</td><td class='num'>+4.7693%</td><td class='num'>-0.071</td></tr><tr><td class='num'>13</td><td class='ctr'>(2,3)</td><td class='num'>1.0551</td><td class='num'>1.0521</td><td class='num'>0.9883</td><td class='num'>-0.2814%</td><td class='num'>-0.1796%</td><td class='num'>+6.3285%</td><td class='num'>+0.044</td></tr><tr><td class='num'>14</td><td class='ctr'>(2,4)</td><td class='num'>1.1623</td><td class='num'>1.1687</td><td class='num'>1.0512</td><td class='num'>+0.5486%</td><td class='num'>+0.2761%</td><td class='num'>+9.5613%</td><td class='num'>-0.057</td></tr><tr><td class='num'>15</td><td class='ctr'>(3,0)</td><td class='num'>1.1261</td><td class='num'>1.1295</td><td class='num'>1.0384</td><td class='num'>+0.2999%</td><td class='num'>+0.3142%</td><td class='num'>+7.7878%</td><td class='num'>-0.039</td></tr><tr><td class='num'>16</td><td class='ctr'>(3,1)</td><td class='num'>1.0503</td><td class='num'>1.0497</td><td class='num'>0.9871</td><td class='num'>-0.0570%</td><td class='num'>-0.0641%</td><td class='num'>+6.0185%</td><td class='num'>+0.009</td></tr><tr><td class='num'>17</td><td class='ctr'>(3,2)</td><td class='num'>1.0185</td><td class='num'>1.0203</td><td class='num'>1.0044</td><td class='num'>+0.1802%</td><td class='num'>+0.1725%</td><td class='num'>+1.3812%</td><td class='num'>-0.130</td></tr><tr><td class='num'>18</td><td class='ctr'>(3,3)</td><td class='num'>1.0357</td><td class='num'>1.0347</td><td class='num'>0.9902</td><td class='num'>-0.0980%</td><td class='num'>+0.1319%</td><td class='num'>+4.3962%</td><td class='num'>+0.022</td></tr><tr><td class='num'>19</td><td class='ctr'>(3,4)</td><td class='num'>1.1623</td><td class='num'>1.1687</td><td class='num'>1.0512</td><td class='num'>+0.5486%</td><td class='num'>+0.2761%</td><td class='num'>+9.5613%</td><td class='num'>-0.057</td></tr><tr><td class='num'>20</td><td class='ctr'>(4,0)</td><td class='num'>1.1261</td><td class='num'>1.1295</td><td class='num'>1.0384</td><td class='num'>+0.2999%</td><td class='num'>+0.3142%</td><td class='num'>+7.7878%</td><td class='num'>-0.039</td></tr><tr><td class='num'>21</td><td class='ctr'>(4,1)</td><td class='num'>0.9835</td><td class='num'>0.9853</td><td class='num'>0.9451</td><td class='num'>+0.1908%</td><td class='num'>+0.2068%</td><td class='num'>+3.9038%</td><td class='num'>-0.049</td></tr><tr><td class='num'>22</td><td class='ctr'>(4,2)</td><td class='num'>0.9880</td><td class='num'>0.9885</td><td class='num'>0.9780</td><td class='num'>+0.0495%</td><td class='num'>+0.0434%</td><td class='num'>+1.0118%</td><td class='num'>-0.049</td></tr><tr><td class='num'>23</td><td class='ctr'>(4,3)</td><td class='num'>1.0192</td><td class='num'>1.0208</td><td class='num'>0.9433</td><td class='num'>+0.1558%</td><td class='num'>+0.1498%</td><td class='num'>+7.4402%</td><td class='num'>-0.021</td></tr><tr class='warnrow'><td class='num'>24</td><td class='ctr'>(4,4)</td><td class='num'>1.0682</td><td class='num'>1.1117</td><td class='num'>0.9961</td><td class='num'>+4.0658%</td><td class='num'>+0.3500%</td><td class='num'>+6.7522%</td><td class='num'>-0.602</td></tr></tbody>
+</table>
+<p class="small">Highlighted rows (<code>q=0, q=24</code>) are the two grid corners driving the unregularized <code>+4.066%</code> spike. CSV archive: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/reports/v3_evidence_report/data/d5_25qubits_comparison.csv">d5_25qubits_comparison.csv</a>. For comparison with the archived multi-window recovery curve, Figure 4 reproduces the repository's original <code>fig_d5.png</code>.</p>
+
+
+    <figure class="fig">
+      <img src="figures/fig_d5_archived.png" style="width:92%;" alt="Figure 4: Archived distance-5 recovery vs window size and estimator variants (code-capacity T-model)"/>
+      <figcaption><strong>Figure 4. Archived distance-5 recovery vs window size and estimator variants (code-capacity T-model).</strong> Supplied/archived figure showing d=3 vs d=5 recovery vs rounds per window W and estimator variants (V0–V3) at d=5. Original run_d5*.py scripts are absent from HEAD; treat as archived reference alongside the newly recomputed 25-row Table 5. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/verification/sachin/roadmap/ieee/fig/fig_d5.png">verification/sachin/roadmap/ieee/fig/fig_d5.png</a></span></figcaption>
+    </figure>
+
+<h2 class="pb">8. Publication Gate, Statistical Protocol (S1–S8) &amp; Acceptance Evidence</h2>
+<p>Tables 6 and 7 summarize the confirmatory <code>S1–S8</code> statistical protocol (campaign commit <code>818db2c</code>, disjoint seeds <code>&ge;50001</code>, unit of inference = independent trajectory, <code>N=48</code> per efficacy/control regime) alongside the minimum publication gate (<code>11,262,138</code> simulated RTL cycles, 0 skips). All seven propositions (<code>P1–P7</code>) pass in the committed run; see Section 10 for the <code>S4</code> platform-rounding caveat (12 vs 19 identifiable parameters at leverage <code>0.25</code>).</p>
+
+<p><strong>Table 6 — S2 Confirmatory Paired Efficacy (C0 Static vs C2 Calibrated Adaptive, T-ref, <code>N=48</code> trajectories/regime).</strong></p>
+<table>
+  <thead>
+    <tr><th>Regime</th><th class="num">N</th><th class="num">C0 LER</th><th class="num">C2 LER</th><th class="num">Rel. Red.</th><th class="num">BCa 95% CI (abs)</th><th class="num">Holm <em>p</em></th><th>Status</th></tr>
+  </thead>
+  <tbody><tr><td>Correlated pair (<code>CONF_CORR</code>)</td><td class='num'>48</td><td class='num'>15.08%</td><td class='num'>5.90%</td><td class='num'>60.8%</td><td class='num'>[8.21, 9.73] pp</td><td class='num'>9.67e-09</td><td><span class='badge pass'>PASS</span></td></tr><tr><td>Held-out pairs (<code>CONF_HELDOUT_PAIRS</code>)</td><td class='num'>48</td><td class='num'>24.33%</td><td class='num'>14.40%</td><td class='num'>40.8%</td><td class='num'>[8.75, 11.23] pp</td><td class='num'>9.67e-09</td><td><span class='badge pass'>PASS</span></td></tr><tr><td>Gradual drift (<code>CONF_DRIFT</code>)</td><td class='num'>48</td><td class='num'>9.96%</td><td class='num'>7.20%</td><td class='num'>27.8%</td><td class='num'>[2.41, 3.11] pp</td><td class='num'>9.67e-09</td><td><span class='badge pass'>PASS</span></td></tr><tr><td>Periodic drift (<code>CONF_PERIODIC</code>)</td><td class='num'>48</td><td class='num'>9.37%</td><td class='num'>6.72%</td><td class='num'>28.3%</td><td class='num'>[2.39, 2.90] pp</td><td class='num'>9.67e-09</td><td><span class='badge pass'>PASS</span></td></tr><tr><td>Noisy readout (<code>CONF_READOUT</code>)</td><td class='num'>48</td><td class='num'>13.09%</td><td class='num'>10.58%</td><td class='num'>19.2%</td><td class='num'>[2.21, 2.81] pp</td><td class='num'>9.67e-09</td><td><span class='badge pass'>PASS</span></td></tr><tr><td>Abrupt switch (<code>CONF_SWITCH</code>)</td><td class='num'>48</td><td class='num'>7.45%</td><td class='num'>6.19%</td><td class='num'>16.9%</td><td class='num'>[1.07, 1.45] pp</td><td class='num'>9.67e-09</td><td><span class='badge pass'>PASS</span></td></tr></tbody>
+</table>
+
+<p><strong>Table 7 — S3 Negative Controls &amp; TOST Equivalence Testing (<code>N=48</code> trajectories/cell).</strong></p>
+<table>
+  <thead>
+    <tr><th>Control Test</th><th class="num">N</th><th class="num">Margin (&plusmn;&Delta;)</th><th class="num">Mean Diff (T &minus; C)</th><th class="num">TOST <em>p</em></th><th>Result</th></tr>
+  </thead>
+  <tbody><tr><td><code>TOST_STATIONARY</code></td><td class='num'>48</td><td class='num'>&plusmn;0.40 pp</td><td class='num'>+0.008 pp</td><td class='num'>5.93e-42</td><td><span class='badge pass'>EQUIVALENT</span></td></tr><tr><td><code>TOST_ZERO_DRIFT</code></td><td class='num'>48</td><td class='num'>&plusmn;0.40 pp</td><td class='num'>+0.000 pp</td><td class='num'>0.00e+00</td><td><span class='badge pass'>EQUIVALENT</span></td></tr><tr><td><code>TOST_NO_CALIBRATION</code></td><td class='num'>48</td><td class='num'>&plusmn;0.50 pp</td><td class='num'>+0.000 pp</td><td class='num'>0.00e+00</td><td><span class='badge pass'>EQUIVALENT</span></td></tr><tr><td><code>TOST_POST_CONVERGENCE_STABILITY</code></td><td class='num'>48</td><td class='num'>&plusmn;1.50 pp</td><td class='num'>-0.319 pp</td><td class='num'>2.24e-05</td><td><span class='badge pass'>EQUIVALENT</span></td></tr><tr><td><code>TOST_ADVERSE_HOT_SINGLE</code></td><td class='num'>48</td><td class='num'>&plusmn;0.60 pp</td><td class='num'>+0.037 pp</td><td class='num'>2.37e-33</td><td><span class='badge pass'>EQUIVALENT</span></td></tr></tbody>
+</table>
+
+<p class="small"><strong>Note on S2/S7 scope:</strong> For <code>CONF_CORR</code>, <code>CONF_HELDOUT_PAIRS</code>, and <code>CONF_READOUT</code>, C2's 256-shot unlabeled calibration stimulus is drawn from the same noise family as the test trajectory, accounting for <code>42.36%</code>, <code>30.96%</code>, and <code>7.79%</code> of C2-vs-C1 reduction respectively (regime-matched prior). Under <code>CONF_DRIFT</code> (<code>&minus;0.14%</code>) and <code>CONF_SWITCH</code> (<code>&minus;0.71%</code>), calibration adds no measurable benefit over uncalibrated C1.</p>
+
+
+    <figure class="fig">
+      <img src="figures/fig02_groupB_adaptive_performance_and_cis.png" style="width:98%;" alt="Figure 5: Group B adaptive performance, multi-seed V2 training, corruption sweep &amp; paired 95% CIs"/>
+      <figcaption><strong>Figure 5. Group B adaptive performance, multi-seed V2 training, corruption sweep &amp; paired 95% CIs.</strong> B5 AVID V2 (82-D) vs static B0 across 32 paired trajectories (655,360 shots): −5.95% [−8.92%, −2.96%], p=0.0006; vs memoryless Joint-DP: −5.25%, p=0.0016. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/research_tests/results/plots/fig02_groupB_adaptive_performance_and_cis.png">research_tests/results/plots/fig02_groupB_adaptive_performance_and_cis.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/fig03_groupC_bayesian_sufficiency_and_temporal_svd.png" style="width:98%;" alt="Figure 6: Group C Bayesian validity, 4-way controller sufficiency (C9) &amp; stacked Jacobian SVD (C8)"/>
+      <figcaption><strong>Figure 6. Group C Bayesian validity, 4-way controller sufficiency (C9) &amp; stacked Jacobian SVD (C8).</strong> Single-window Jacobian rank is 9/21; non-stationary stacked Jacobian reaches rank 19/21 (2 stabilizer-trivial pairs). Prior-regularized Layer 3 + R2D2 V2 lowers jitter from 2.425 to 1.202 nats. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/research_tests/results/plots/fig03_groupC_bayesian_sufficiency_and_temporal_svd.png">research_tests/results/plots/fig03_groupC_bayesian_sufficiency_and_temporal_svd.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/fig04_groupE_rtl_correctness_and_dualloop_isolation.png" style="width:98%;" alt="Figure 7: Group E native Verilator RTL correctness (E2–E9) and dual-loop zero-interference check (E11–E12)"/>
+      <figcaption><strong>Figure 7. Group E native Verilator RTL correctness (E2–E9) and dual-loop zero-interference check (E11–E12).</strong> E11 over 1,500 packets (pre/during/post live commits): max|Δt_decode| = 0.0 ns. E12 worst-case latency: 136 ns (34 AXI cycles @ K=5, Mode 2) vs 300 ns budget at nominal 250 MHz (simulated, not post-route). E2–E9: 512,122 cycles, 0 mismatches. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/research_tests/results/plots/fig04_groupE_rtl_correctness_and_dualloop_isolation.png">research_tests/results/plots/fig04_groupE_rtl_correctness_and_dualloop_isolation.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/fig05_groupF_full_system_closedloop_and_timescales.png" style="width:98%;" alt="Figure 8: Group F full-system L1→L3→L2→RTL closed loop, F10 paired CIs &amp; dual-timescale separation"/>
+      <figcaption><strong>Figure 8. Group F full-system L1→L3→L2→RTL closed loop, F10 paired CIs &amp; dual-timescale separation.</strong> F10 full-system Verilator RTL (24 paired trajectories): −17.19% [−21.10%, −13.23%] vs static B0 (p=3.44e−08). A 60 μs micro-burst inside one 10 ms epoch triggers 0 slow-loop commits (F4a). <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/research_tests/results/plots/fig05_groupF_full_system_closedloop_and_timescales.png">research_tests/results/plots/fig05_groupF_full_system_closedloop_and_timescales.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/fig07_s1_power_and_s2_sensitivity.png" style="width:98%;" alt="Figure 9: S1 prospective Holm-Bonferroni power curve and S2 method-consistency sensitivity"/>
+      <figcaption><strong>Figure 9. S1 prospective Holm-Bonferroni power curve and S2 method-consistency sensitivity.</strong> Power simulation yields minimum N=24 trajectories for 0.008 abs LER SESOI; confirmatory campaign freezes N=48 per regime (disjoint seeds ≥50001). All sensitivity methods agree in direction and significance. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/research_tests/results/plots/fig07_s1_power_and_s2_sensitivity.png">research_tests/results/plots/fig07_s1_power_and_s2_sensitivity.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/fig08_s4_parameter_recovery_and_s5_matrix.png" style="width:98%;" alt="Figure 10: S4 per-parameter recovery/coverage and S5 misspecification matrix"/>
+      <figcaption><strong>Figure 10. S4 per-parameter recovery/coverage and S5 misspecification matrix.</strong> Archived S4 run counts 12 identifiable parameters (leverage ≥ 0.25): RMSE 0.00493, 95% CI coverage 0.958, max |bias| 0.0153. Eight parameters sit at 0.25 within rounding (see Section 10). S5 worst-case degradation vs row-best: 0.293 pp. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/research_tests/results/plots/fig08_s4_parameter_recovery_and_s5_matrix.png">research_tests/results/plots/fig08_s4_parameter_recovery_and_s5_matrix.png</a></span></figcaption>
+    </figure>
+
+<h3 class="pb">8.1 Independent Acceptance Run (RC 2026-12-11, PR #29) — Calibration Rules, Delay &amp; Dropout</h3>
+<p>Independent re-execution of T1–T5 at commit <code>282d616</code> produced 5/5 byte-identical <code>results.jsonl</code> SHA-256 hashes (870 runs). On 30 fresh seeds (<code>124815–124844</code>), Figures 11–12 quantify the critical negative findings: default <code>veto</code> fails to protect <code>avid_r2d2</code> on single-hot aliases (<code>8.962%</code> vs <code>3.246%</code> static, +5.72 pp harm; <code>hybrid_ab</code> lowers this to <code>3.340%</code>), and commit delay <code>D=5000</code> turns a 5,000-round burst gain (<code>&minus;34.2%</code> at <code>D=0</code>) into a <strong>loss (<code>+11.2%</code>)</strong>. Random packet dropout up to 10% preserves both pair gain (<code>&minus;50.6%</code>) and single-qubit harm (<code>+202.5%</code>).</p>
+
+
+    <figure class="fig">
+      <img src="figures/rc11_fig_calibration_rules.png" style="width:88%;" alt="Figure 11: Calibration rules on frozen C++ runtime at 256 labels (30 fresh seeds, R2D2 policy)"/>
+      <figcaption><strong>Figure 11. Calibration rules on frozen C++ runtime at 256 labels (30 fresh seeds, R2D2 policy).</strong> Comparison of veto (default), hybrid_a, hybrid_ab, and static across matched/held-out singles and pairs. hybrid_ab removes nearly all single-hot harm (8.962% → 3.340% matched; 9.442% → 4.975% held-out) while preserving pair gains. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/release/AVID_UNIFIED_RC_2026-12-11/RUNS/sachin/figures/fig_calibration_rules.png">release/AVID_UNIFIED_RC_2026-12-11/RUNS/sachin/figures/fig_calibration_rules.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/rc11_fig_burst_delay.png" style="width:86%;" alt="Figure 12: 5,000-round burst inside 12,288 rounds across commit delays D ∈ {0, 1500, 5000}"/>
+      <figcaption><strong>Figure 12. 5,000-round burst inside 12,288 rounds across commit delays D ∈ {0, 1500, 5000}.</strong> Delay erodes the adaptation gain from −34.2% (D=0) to −19.6% (D=1500) and reverses it to +11.2% (D=5000) for estimator-only (policy: −32.5%, −18.0%, +10.6%). 30 fresh seeds, W=256. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/release/AVID_UNIFIED_RC_2026-12-11/RUNS/sachin/figures/fig_burst_delay.png">release/AVID_UNIFIED_RC_2026-12-11/RUNS/sachin/figures/fig_burst_delay.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/rc11_fig_dropout_pair.png" style="width:84%;" alt="Figure 13: Random packet dropout robustness (0–10%) on correlated hot pair"/>
+      <figcaption><strong>Figure 13. Random packet dropout robustness (0–10%) on correlated hot pair.</strong> Independent round drops marked invalid in the replayed stream (dropped rounds not decoded/scored). Both estimator-only and policy maintain ~−50% LER reduction vs static. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/release/AVID_UNIFIED_RC_2026-12-11/RUNS/sachin/figures/fig_dropout_pair.png">release/AVID_UNIFIED_RC_2026-12-11/RUNS/sachin/figures/fig_dropout_pair.png</a></span></figcaption>
+    </figure>
+
+<h2>9. AVID-DQ Dataset Qualification, Google Sycamore Validation (WP4) &amp; Six-Model Ablation (WP5)</h2>
+<p>Dataset <code>avid-dq-v1.0.0</code> (commit <code>861a848</code>, Layer 1 canonical stimulus only, zero RTL daemon mixing) contains <code>96</code> trajectories &times; <code>4,096</code> rounds = <strong><code>393,216</code> shots</strong> (<code>1,536</code> epochs; <code>386,837</code> valid in both bases; <code>36,183</code> ambiguous Z syndromes; <code>48,349</code> calibration-labeled records), plus a 31-minute sustained pass generating <code>17,281,024</code> shots (<code>1,860.04 s</code>). All 152 artifacts are SHA-256 indexed.</p>
+
+<p><strong>Table 8 — WP4 T4 External Google Sycamore Logical Decoding Benchmark (<code>Bauxitiego/surface-code-syndromes</code>, 130 experiments, 1.3M test shots).</strong></p>
+<table>
+  <thead>
+    <tr><th class="ctr">Dist.</th><th class="ctr">Basis</th><th>Decoder</th><th class="num">Shots</th><th class="num">LER</th><th class="num">Wilson 95% CI</th><th class="num">Rel. vs PyMatching</th></tr>
+  </thead>
+  <tbody><tr><td class='ctr'>d=3</td><td class='ctr'>X</td><td><code>static_majority_prior</code></td><td class='num'>520,000</td><td class='num'>39.609%</td><td class='num'>[39.48, 39.74]%</td><td class='num'>-37.86%</td></tr><tr><td class='ctr'>d=3</td><td class='ctr'>X</td><td><code>avid_eb_llr_compatible</code></td><td class='num'>520,000</td><td class='num'>39.829%</td><td class='num'>[39.70, 39.96]%</td><td class='num'>-38.62%</td></tr><tr><td class='ctr'>d=3</td><td class='ctr'>X</td><td><code>google_pymatching</code></td><td class='num'>520,000</td><td class='num'>28.732%</td><td class='num'>[28.61, 28.85]%</td><td class='num'>+0.00%</td></tr><tr><td class='ctr'>d=3</td><td class='ctr'>X</td><td><code>google_correlated_matching</code></td><td class='num'>520,000</td><td class='num'>27.056%</td><td class='num'>[26.94, 27.18]%</td><td class='num'>+5.83%</td></tr><tr><td class='ctr'>d=3</td><td class='ctr'>Z</td><td><code>static_majority_prior</code></td><td class='num'>520,000</td><td class='num'>39.871%</td><td class='num'>[39.74, 40.00]%</td><td class='num'>-40.05%</td></tr><tr><td class='ctr'>d=3</td><td class='ctr'>Z</td><td><code>avid_eb_llr_compatible</code></td><td class='num'>520,000</td><td class='num'>40.247%</td><td class='num'>[40.11, 40.38]%</td><td class='num'>-41.37%</td></tr><tr><td class='ctr'>d=3</td><td class='ctr'>Z</td><td><code>google_pymatching</code></td><td class='num'>520,000</td><td class='num'>28.470%</td><td class='num'>[28.35, 28.59]%</td><td class='num'>+0.00%</td></tr><tr><td class='ctr'>d=3</td><td class='ctr'>Z</td><td><code>google_correlated_matching</code></td><td class='num'>520,000</td><td class='num'>26.450%</td><td class='num'>[26.33, 26.57]%</td><td class='num'>+7.09%</td></tr><tr><td class='ctr'>d=5</td><td class='ctr'>X</td><td><code>static_majority_prior</code></td><td class='num'>130,000</td><td class='num'>44.252%</td><td class='num'>[43.98, 44.52]%</td><td class='num'>-50.73%</td></tr><tr><td class='ctr'>d=5</td><td class='ctr'>X</td><td><code>avid_eb_llr_compatible</code></td><td class='num'>130,000</td><td class='num'>44.685%</td><td class='num'>[44.41, 44.95]%</td><td class='num'>-52.21%</td></tr><tr><td class='ctr'>d=5</td><td class='ctr'>X</td><td><code>google_pymatching</code></td><td class='num'>130,000</td><td class='num'>29.358%</td><td class='num'>[29.11, 29.61]%</td><td class='num'>+0.00%</td></tr><tr><td class='ctr'>d=5</td><td class='ctr'>X</td><td><code>google_correlated_matching</code></td><td class='num'>130,000</td><td class='num'>26.656%</td><td class='num'>[26.42, 26.90]%</td><td class='num'>+9.20%</td></tr><tr><td class='ctr'>d=5</td><td class='ctr'>Z</td><td><code>static_majority_prior</code></td><td class='num'>130,000</td><td class='num'>43.549%</td><td class='num'>[43.28, 43.82]%</td><td class='num'>-53.68%</td></tr><tr><td class='ctr'>d=5</td><td class='ctr'>Z</td><td><code>avid_eb_llr_compatible</code></td><td class='num'>130,000</td><td class='num'>43.910%</td><td class='num'>[43.64, 44.18]%</td><td class='num'>-54.96%</td></tr><tr><td class='ctr'>d=5</td><td class='ctr'>Z</td><td><code>google_pymatching</code></td><td class='num'>130,000</td><td class='num'>28.337%</td><td class='num'>[28.09, 28.58]%</td><td class='num'>+0.00%</td></tr><tr><td class='ctr'>d=5</td><td class='ctr'>Z</td><td><code>google_correlated_matching</code></td><td class='num'>130,000</td><td class='num'>25.620%</td><td class='num'>[25.38, 25.86]%</td><td class='num'>+9.59%</td></tr></tbody>
+</table>
+
+<p><strong>Table 9 — WP5 Track A (Google <code>d=3</code> Held-Out, 52,000 shots, 2-Fold Center-Grouped) &amp; Track B2 (AVID-DQ Closed-Loop Adaptive Control, 32 Test Trajs = 131,072 Rounds).</strong></p>
+<table>
+  <thead>
+    <tr><th>Track A Model</th><th>Category</th><th class="num">OOF LER</th><th class="num">Exp-Clustered 95% CI</th><th class="num">ECE</th><th class="num">Params</th></tr>
+  </thead>
+  <tbody><tr><td><code>google_pymatching</code></td><td>Non-Neural Baseline</td><td class='num'>28.504%</td><td class='num'>[25.95, 31.06]%</td><td class='num'>0.2850</td><td class='num'>0</td></tr><tr><td><code>google_correlated_matching</code></td><td>Non-Neural Baseline</td><td class='num'>26.804%</td><td class='num'>[24.38, 29.23]%</td><td class='num'>0.2680</td><td class='num'>0</td></tr><tr><td><code>avid_eb_llr_compatible</code></td><td>Non-Neural Adaptive Baseline</td><td class='num'>45.398%</td><td class='num'>[43.28, 47.52]%</td><td class='num'>0.2089</td><td class='num'>2,912</td></tr><tr><td><code>static_majority_prior</code></td><td>Non-Neural Static Baseline</td><td class='num'>40.538%</td><td class='num'>[38.05, 43.03]%</td><td class='num'>0.0166</td><td class='num'>26</td></tr><tr><td><code>mlp</code></td><td>Supervised Neural Decoder</td><td class='num'>40.133%</td><td class='num'>[37.71, 42.56]%</td><td class='num'>0.0149</td><td class='num'>89,089</td></tr><tr><td><code>lstm</code></td><td>Supervised Neural Decoder</td><td class='num'>40.152%</td><td class='num'>[37.74, 42.56]%</td><td class='num'>0.0163</td><td class='num'>25,249</td></tr><tr><td><code>st_transformer</code></td><td>Supervised Neural Decoder</td><td class='num'>40.002%</td><td class='num'>[37.59, 42.41]%</td><td class='num'>0.0072</td><td class='num'>16,298</td></tr><tr><td><code>gnn</code></td><td>Supervised Neural Decoder</td><td class='num'>39.894%</td><td class='num'>[37.50, 42.29]%</td><td class='num'>0.0108</td><td class='num'>9,025</td></tr></tbody>
+</table>
+
+<table>
+  <thead>
+    <tr><th>Track B2 Controller</th><th class="num">Closed-Loop Z LER</th><th class="num">Rel. vs Static</th><th class="num">Stationary</th><th class="num">Correlated</th><th class="num">Burst</th><th class="num">Drifting</th><th class="num">Wilcoxon <em>p</em></th></tr>
+  </thead>
+  <tbody><tr><td><code>static_prior_k3</code></td><td class='num'>8.747%</td><td class='num'>+0.00%</td><td class='num'>2.640%</td><td class='num'>10.306%</td><td class='num'>11.209%</td><td class='num'>10.834%</td><td class='num'>1.00e+00</td></tr><tr><td><code>avid_eb_heuristic</code></td><td class='num'>8.663%</td><td class='num'>+0.96%</td><td class='num'>3.638%</td><td class='num'>10.083%</td><td class='num'>10.644%</td><td class='num'>10.287%</td><td class='num'>4.99e-01</td></tr><tr><td><code>dqn_trained</code></td><td class='num'>8.747%</td><td class='num'>+0.00%</td><td class='num'>2.640%</td><td class='num'>10.306%</td><td class='num'>11.209%</td><td class='num'>10.834%</td><td class='num'>1.00e+00</td></tr><tr><td><code>r2d2_trained</code></td><td class='num'>8.747%</td><td class='num'>+0.00%</td><td class='num'>2.640%</td><td class='num'>10.306%</td><td class='num'>11.209%</td><td class='num'>10.834%</td><td class='num'>1.00e+00</td></tr><tr><td><code>r2d2_v2_frozen_82d</code></td><td class='num'>8.660%</td><td class='num'>+0.99%</td><td class='num'>2.640%</td><td class='num'>10.226%</td><td class='num'>11.014%</td><td class='num'>10.761%</td><td class='num'>1.47e-03</td></tr></tbody>
+</table>
+
+
+    <figure class="fig">
+      <img src="figures/wp1_fim_spectrum_and_vif.png" style="width:88%;" alt="Figure 14: WP1 AVID-DQ Fisher Information spectrum and Variance Inflation Factors"/>
+      <figcaption><strong>Figure 14. WP1 AVID-DQ Fisher Information spectrum and Variance Inflation Factors.</strong> Quantifies parameter collinearity and conditioning on the 96-trajectory AVID-DQ dataset prior to model training. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/dataset/wp1_covariance/plots/fim_spectrum_and_vif.png">dataset/wp1_covariance/plots/fim_spectrum_and_vif.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/wp2_bayes_floor_vs_empirical.png" style="width:86%;" alt="Figure 15: WP2 Bayes error floor vs empirical syndrome-table LER across AVID-DQ regimes"/>
+      <figcaption><strong>Figure 15. WP2 Bayes error floor vs empirical syndrome-table LER across AVID-DQ regimes.</strong> Separates irreducible ambiguity from learnable headroom across stationary, correlated, burst, and drifting regimes. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/dataset/wp2_benchmarking/plots/bayes_floor_vs_empirical.png">dataset/wp2_benchmarking/plots/bayes_floor_vs_empirical.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/wp3_learning_curve.png" style="width:86%;" alt="Figure 16: WP3 sample-size learning curve and variance constraints on AVID-DQ"/>
+      <figcaption><strong>Figure 16. WP3 sample-size learning curve and variance constraints on AVID-DQ.</strong> Demonstrates estimation RMSE vs shot budget without pre-selecting neural model families. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/dataset/wp3_complexity/plots/learning_curve.png">dataset/wp3_complexity/plots/learning_curve.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/fig_wp4_t4_decoder_ler_comparison.png" style="width:90%;" alt="Figure 17: WP4 T4 decoder LER comparison on Google Sycamore d=3 and d=5 public data"/>
+      <figcaption><strong>Figure 17. WP4 T4 decoder LER comparison on Google Sycamore d=3 and d=5 public data.</strong> AVID's 12-D summary-feature baseline trails graph-based PyMatching (28.5–28.7%) and Correlated Matching (25.6–27.1%) by ~11–18 pp, underscoring why rich topological/analog inputs matter on real hardware syndromes. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/dataset/wp4_google_external_validation/plots/fig_wp4_t4_decoder_ler_comparison.png">dataset/wp4_google_external_validation/plots/fig_wp4_t4_decoder_ler_comparison.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/fig_wp5_track_a_google_ler_and_calibration.png" style="width:92%;" alt="Figure 18: WP5 Track A: Google d=3 six-model LER and calibration comparison (52,000 held-out shots)"/>
+      <figcaption><strong>Figure 18. WP5 Track A: Google d=3 six-model LER and calibration comparison (52,000 held-out shots).</strong> Supervised neural decoders (GNN 39.89%, ST-Transformer 40.00%, MLP 40.13%, LSTM 40.15%) modestly beat static majority prior (40.54%) with low ECE (0.007–0.016), while lagging PyMatching/Correlated Matching due to limited feature/detector representation. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/dataset/wp5_six_model_ablation/plots/fig_wp5_track_a_google_ler_and_calibration.png">dataset/wp5_six_model_ablation/plots/fig_wp5_track_a_google_ler_and_calibration.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/fig_wp5_track_b_avid_dq_supervised_and_control.png" style="width:92%;" alt="Figure 19: WP5 Track B: AVID-DQ supervised decoding (B1) and closed-loop RL adaptive control (B2)"/>
+      <figcaption><strong>Figure 19. WP5 Track B: AVID-DQ supervised decoding (B1) and closed-loop RL adaptive control (B2).</strong> Frozen 82-D R2D2 V2 achieves 8.660% closed-loop Z LER (+0.99% vs static 8.747%, Wilcoxon p=1.47e−03), statistically matching AVID EB heuristic (8.663%, p=0.499) on the 32 held-out trajectories. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/dataset/wp5_six_model_ablation/plots/fig_wp5_track_b_avid_dq_supervised_and_control.png">dataset/wp5_six_model_ablation/plots/fig_wp5_track_b_avid_dq_supervised_and_control.png</a></span></figcaption>
+    </figure>
+
+
+    <figure class="fig">
+      <img src="figures/fig_wp5_pareto_efficiency_latency_params.png" style="width:88%;" alt="Figure 20: WP5 Pareto efficiency: parameter count, inference latency, and logical error rate"/>
+      <figcaption><strong>Figure 20. WP5 Pareto efficiency: parameter count, inference latency, and logical error rate.</strong> Contrasts lightweight edge decoders against recurrent/attention architectures across latency and parameter budgets. <span class="src">Source: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/dataset/wp5_six_model_ablation/plots/fig_wp5_pareto_efficiency_latency_params.png">dataset/wp5_six_model_ablation/plots/fig_wp5_pareto_efficiency_latency_params.png</a></span></figcaption>
+    </figure>
+
+<h2>10. Limitations, Adverse Findings &amp; Publication-Readiness Assessment</h2>
+<table>
+  <thead>
+    <tr><th>Category</th><th>Specific Finding / Limitation</th><th>Impact on Claims</th><th>Severity</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Alias Harm (Adverse)</strong></td><td>Without labels, <code>joint_dp_proj</code> and <code>avid_r2d2</code> triple LER on matched single-hot twin (<code>9.93–9.98%</code> vs <code>3.265%</code> static). With 256 labels and default <code>veto</code>, policy stays at <code>8.962%</code> (+5.72 pp; +81.6% vs estimator alone on held-out single).</td><td>Cannot claim syndrome-only safety or recommend <code>veto</code> with R2D2 policy; recommend <code>hybrid_ab</code> or explicit scope limit.</td><td><span class="badge warn">HIGH</span></td></tr>
+    <tr><td><strong>Estimator vs Policy (Null)</strong></td><td>On fresh T-daemon seeds without labels, R2D2 vs estimator-only ranges <code>&minus;2.46%</code> to <code>+0.52%</code> (all 95% CIs include 0).</td><td>Do not attribute T-daemon gains solely to learned policy; Mode B vs D ablation (<strong>P-01/P-02</strong>, Table 3) isolates pair projection directly.</td><td><span class="badge warn">HIGH</span></td></tr>
+    <tr><td><strong><code>d=5</code> Pair-Only (Finding)</strong></td><td>Unregularized KL pair-only fit reaches <code>+4.066%</code> at corner qubits <code>q0, q24</code> (vs <code>0.350%</code> at <code>&lambda;=0.005</code>).</td><td>State prior strength <code>&lambda;</code> explicitly whenever quoting <code>0.3%</code>; <code>1.0–9.6%</code> (med <code>6.3%</code>) is optimal gain <code>100(S&minus;O)/S</code>.</td><td><span class="badge pend">MED</span></td></tr>
+    <tr><td><strong>Dockerfile <code>pytest</code> Pin</strong></td><td>Previously <code>dependencies/Dockerfile</code> installed apt <code>pytest 7.4.4</code> (failed to collect 5 <code>tests/layer4</code> files). Fixed in <code>bd00467</code> (<code>pip3 install "pytest&gt;=8.0.0"</code>).</td><td>Resolved for fresh Docker builds; archived RC-12-11 run documents original container behavior.</td><td><span class="badge pass">FIXED</span></td></tr>
+    <tr><td><strong>S4 Rounding Sensitivity</strong></td><td>8 parameters sit at leverage <code>0.25 &plusmn; 1.67e-16</code> (archived <code>818db2c</code> run counted 12; macOS/x86 rerun counted 19). Fixed going forward in <code>ef97088</code> (<code>identifiable_leverage_tol: 1.0e-6</code> &rarr; 11 strictly identifiable, 8 borderline, 2 nullspace).</td><td>Archived <code>818db2c</code> JSON untouched for provenance; future runs deterministic across platforms.</td><td><span class="badge pass">FIXED</span></td></tr>
+    <tr><td><strong>Real-QC Gap (WP4/WP5)</strong></td><td>On Google Sycamore <code>d=3</code> public shots, AVID's 12-D summary features (<code>39.8–40.2%</code>) and neural decoders (<code>39.9–40.2%</code>) lag PyMatching (<code>28.5–28.7%</code>) and Correlated Matching (<code>26.8%</code>).</td><td>Do not claim superiority over MWPM/CM on real experimental syndromes without full detector-graph / soft-readout inputs.</td><td><span class="badge warn">HIGH</span></td></tr>
+    <tr><td><strong>Hardware &amp; Scale</strong></td><td>No physical FPGA synthesis/post-route timing, no live QPU runs, no closed-loop <code>d=5</code>, no circuit-level noise in closed loop; 1 round = 1 &mu;s assumed.</td><td>Label all latency/throughput figures strictly as simulated Verilator counts at nominal 250 MHz.</td><td><span class="badge info">SCOPE</span></td></tr>
+  </tbody>
+</table>
+
+<h2>11. Appendix — Reproducibility Commands, Checksums &amp; Hyperlinked References</h2>
+<ul>
+  <li><strong>Head &amp; Release Anchors:</strong> Branch <code>AVID_EPJ_Patches</code> @ <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/commit/aac3c11"><code>aac3c11</code></a> (5/5 CI green: <code>50429540800</code> Reproducibility &amp; Provenance, <code>50429540967</code> AVID CI Suite, <code>50429540836</code> AVID-DQ Pipeline, <code>50429540823</code> RTL Verilator Regression, <code>50429540770</code> Software &amp; Math Unit Tests) &bull; Report bundle commit: <code>b09534c</code> &bull; Tag <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/tree/AVID_UNIFIED_RC_2026-12-18"><code>AVID_UNIFIED_RC_2026-12-18</code></a> (<code>23e2734</code>, 259 indexed artifacts) &bull; Tag <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/tree/AVID_UNIFIED_RC_2026-12-11"><code>AVID_UNIFIED_RC_2026-12-11</code></a> (<code>dbe08b9</code>, code <code>818db2c</code>) &bull; R2D2 V2 Checkpoint: <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/checkpoints/v2/r2d2_v2_trained.bin">r2d2_v2_trained.bin</a> (<code>310,720 B</code>, SHA-256 <code>4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da</code>).</li>
+  <li><strong>Key Verification Commands:</strong> <code>bash run_scripts/run_publication_gate.sh --clean</code> &bull; <code>bash run_scripts/run_avid_dq.sh</code> &bull; <code>bash run_scripts/run_wp4_google_validation.sh</code> &bull; <code>bash run_scripts/run_wp5_six_model_ablation.sh</code> &bull; <code>python3 scripts/d5_oracle_check.py</code> &bull; <code>python3 tools/validate_repository.py &amp;&amp; python3 tools/verify_provenance.py</code>.</li>
+  <li><strong>Additional Repository Reports &amp; Artifacts:</strong> <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/research_tests/results/AVID_Publication_Gate_Report.md">AVID_Publication_Gate_Report.md</a> &bull; <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/research_tests/results/json/s1_to_s8_protocol_summary.json">s1_to_s8_protocol_summary.json</a> &bull; <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/release/AVID_UNIFIED_RC_2026-12-11/RUNS/sachin/ACCEPTANCE_REPORT.md">RC-12-11 Independent Acceptance Report (PR #29)</a> &bull; <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/dataset/wp5_six_model_ablation/reports/WP5_SIX_MODEL_ABLATION_REPORT.md">WP5_SIX_MODEL_ABLATION_REPORT.md</a> &bull; <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/docs/traceability/LAYER5_RTL_README.md">LAYER5_RTL_README.md</a> &bull; <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/release/AVID_UNIFIED_RC_2026-12-18/RELEASE_MANIFEST.json">RC-12-18 RELEASE_MANIFEST.json</a>.</li>
+  <li><strong>Generated V3 Report Data &amp; Scripts:</strong> <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/reports/v3_evidence_report/data/s6_epoch_and_window_summary.csv">s6_epoch_and_window_summary.csv</a> &bull; <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/reports/v3_evidence_report/data/d5_25qubits_comparison.csv">d5_25qubits_comparison.csv</a> &bull; <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/reports/v3_evidence_report/data/project_pairs_180trials.csv">project_pairs_180trials.csv</a> &bull; <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/reports/v3_evidence_report/data/project_pairs_summary_6rows.csv">project_pairs_summary_6rows.csv</a> &bull; <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/scripts/reproduce_d5_25qubits.py">reproduce_d5_25qubits.py</a> &bull; <a href="https://github.com/Teraformer09/Adaptive-Variational-Inference-Decoder/blob/aac3c11/scripts/run_v3_project_pairs_ablation.py">run_v3_project_pairs_ablation.py</a>.</li>
+  <li><strong>External Dataset Reference:</strong> Google Quantum AI Surface-Code Syndromes — <a href="https://huggingface.co/datasets/Bauxitiego/surface-code-syndromes"><code>Bauxitiego/surface-code-syndromes</code></a> (130 experiments, 1,300,000 test shots).</li>
+</ul>
+<p class="small" style="text-align: left;"><em>Additional archived repository plots available in <code>reports/v3_evidence_report/figures/</code>:</em> <code>fig01_groupA_noise_validity_and_ood.png</code>, <code>fig06_checklist_window_regret_and_distance_scaling.png</code>, <code>rc11_fig_dropout_single.png</code>, <code>fig_wp4_t1_detection_distributions.png</code> (25 total PNGs collected).</p>
+
+</body>
+</html>

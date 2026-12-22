@@ -594,7 +594,12 @@ void NoiseModel::to_q7_8_llr(int16_t llr_q78[NM_N_QUBIT]) const {
 
 void NoiseModel::to_pair_projected_q7_8_llr(int16_t llr_q78[NM_N_QUBIT],
                                             const double *qubit_gains,
-                                            double pair_weight_scale) const {
+                                            double pair_weight_scale,
+                                            bool project_pairs,
+                                            int *pair_edits_out) const {
+    if (pair_edits_out) {
+        *pair_edits_out = 0;
+    }
     if (!llr_q78) {
         return;
     }
@@ -608,7 +613,7 @@ void NoiseModel::to_pair_projected_q7_8_llr(int16_t llr_q78[NM_N_QUBIT],
         llr_q78[v] = (int16_t)std::clamp(scaled, 16L, 0x3FFFL);
     }
 
-    if (pair_weight_scale <= 0.0) {
+    if (!project_pairs || pair_weight_scale <= 0.0) {
         return;
     }
 
@@ -693,8 +698,14 @@ void NoiseModel::to_pair_projected_q7_8_llr(int16_t llr_q78[NM_N_QUBIT],
             int16_t v_half = qubit_gains
                                  ? (int16_t)std::clamp((long)std::lround(pair_half_q78 * qubit_gains[v]), 16L, 0x0220L)
                                  : pair_half_q78;
+            const int16_t old_u = llr_q78[u];
+            const int16_t old_v = llr_q78[v];
             llr_q78[u] = std::min(llr_q78[u], u_half);
             llr_q78[v] = std::min(llr_q78[v], v_half);
+            if (pair_edits_out) {
+                if (llr_q78[u] != old_u) (*pair_edits_out)++;
+                if (llr_q78[v] != old_v) (*pair_edits_out)++;
+            }
 
             int16_t pair_sum = (int16_t)(llr_q78[u] + llr_q78[v]);
             for (int idx = 0; idx < n_aliased; idx++) {
@@ -702,7 +713,11 @@ void NoiseModel::to_pair_projected_q7_8_llr(int16_t llr_q78[NM_N_QUBIT],
                 int16_t margin = qubit_gains
                                      ? (int16_t)std::clamp((long)std::lround(32.0 + 96.0 * (qubit_gains[w] - 1.0)), 16L, 96L)
                                      : (int16_t)0x0020;
+                const int16_t old_w = llr_q78[w];
                 llr_q78[w] = std::max<int16_t>(llr_q78[w], (int16_t)(pair_sum + margin));
+                if (pair_edits_out && llr_q78[w] != old_w) {
+                    (*pair_edits_out)++;
+                }
             }
         }
     }

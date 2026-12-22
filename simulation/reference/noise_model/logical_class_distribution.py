@@ -33,7 +33,7 @@ class LogicalClassDistributionEngine:
         self.code = build_rotated_d3_code()
         self.basis = basis.upper()
         self.H = np.asarray(
-            self.code.hx if self.basis == "X" else self.code.hz, dtype=np.uint8
+            self.code.Hx if self.basis == "X" else self.code.Hz, dtype=np.uint8
         )
         self.logical_vec = np.asarray(
             self.code.logical_X[0] if self.basis == "X" else self.code.logical_Z[0],

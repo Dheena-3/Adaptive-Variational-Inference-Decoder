@@ -60,7 +60,7 @@ expect("T2 repaired scheduler vs --expect stock", T2.check(t2("fixed"), a2s), "F
 def t3(effect_single, effect_pair, leak=False):
     rows = []
     for j in T3.jobs(a):
-        ref = em.reference(j["scenario"]); base = ref["pair_rule"] if j["mode"] == "avid_r2d2" else ref["pair_rule"]
+        ref = em.reference(j["scenario"]); base = ref["pair_rule"]
         eff = effect_single if j["scenario"] == T3.SINGLE else effect_pair
         p = base * (1 + eff) if j["labels"] else base
         st = binom(j["rounds"], ref["static"]); ad = binom(j["rounds"], min(p, 0.9))
