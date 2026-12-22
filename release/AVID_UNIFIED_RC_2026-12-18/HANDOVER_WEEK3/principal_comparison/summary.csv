@@ -1,0 +1,13 @@
+scenario,mode_key,n_seeds,mean_ler_pct,static_ler_pct,diff_vs_static_pp,ci95_vs_static_lo_pp,ci95_vs_static_hi_pp,diff_vs_jdp_pp,ci95_vs_jdp_lo_pp,ci95_vs_jdp_hi_pp,mean_commits_landed,total_starved
+correlated_noise,static,10,8.6913,8.6913,0.0,0.0,0.0,4.3602,4.0137,4.702,16.0,0
+correlated_noise,joint_dp_proj,10,4.3311,8.6913,-4.3602,-4.702,-4.0137,0.0,0.0,0.0,14.3,0
+correlated_noise,avid_r2d2,10,4.3335,8.6913,-4.3578,-4.7193,-3.9966,0.0024,-0.0878,0.0977,16.0,0
+heldout_multi_pair_12_67,static,10,15.4371,15.4371,0.0,0.0,0.0,8.5256,7.8493,9.1455,16.0,0
+heldout_multi_pair_12_67,joint_dp_proj,10,6.9115,15.4371,-8.5256,-9.1455,-7.8493,0.0,0.0,0.0,15.3,0
+heldout_multi_pair_12_67,avid_r2d2,10,6.621,15.4371,-8.8161,-9.3532,-8.2278,-0.2905,-0.6398,0.0339,16.1,0
+alias_single_hot_matched,static,10,3.0348,3.0348,0.0,0.0,0.0,-6.6332,-6.9677,-6.2838,16.0,0
+alias_single_hot_matched,joint_dp_proj,10,9.668,3.0348,6.6332,6.2838,6.9677,0.0,0.0,0.0,14.6,0
+alias_single_hot_matched,avid_r2d2,10,10.0195,3.0348,6.9847,6.5672,7.334,0.3515,0.1635,0.5176,15.7,0
+heldout_alias_single_08,static,10,4.3187,4.3187,0.0,0.0,0.0,-10.8083,-11.1453,-10.3884,16.0,0
+heldout_alias_single_08,joint_dp_proj,10,15.127,4.3187,10.8083,10.3884,11.1453,0.0,0.0,0.0,15.2,0
+heldout_alias_single_08,avid_r2d2,10,15.4518,4.3187,11.1331,10.5128,11.6556,0.3248,-0.1515,0.7544,16.3,0

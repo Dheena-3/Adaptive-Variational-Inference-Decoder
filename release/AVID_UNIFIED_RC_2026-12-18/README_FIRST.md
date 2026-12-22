@@ -17,14 +17,24 @@ See `INDEX.md` for the complete file map and `FREEZE_MEMO.md` for `M1` + `M2` cl
 - Python `>= 3.10` with `dependencies/requirements.txt` (`numpy`, `scipy`, `pyyaml`, `pytest`, `matplotlib`, `scikit-learn`); `WP4`/`WP5` additionally install `pyarrow`, `huggingface_hub`, and CPU `torch` on Cloud Shell.
 - Determinism settings: `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONHASHSEED=2026`
 
-## 1. Principal Full-System Reproduction (`M1`: 13-Stage RTL/QEMU Gate & Soak)
+## 1. Principal Single-Command Matched Decoder Comparison (Week 3 Handover for Sachin)
+
+Freeze against branch `AVID_EPJ_Patches` (**Week 3 handover commit recorded in `HANDOVER_WEEK3/principal_comparison/sha256_manifest.json`**; original annotated tag `AVID_UNIFIED_RC_2026-12-18` stays untouched at `23e2734`). Run all three principal decoders (`static`, `joint_dp_proj`, frozen 82-D `avid_r2d2`) on the identical M2 test subset with **one command**:
+
+```bash
+bash run_scripts/run_m2_principal_comparison.sh
+```
+
+Add `--include-calibrated` to append `N=256` `veto`, `hybrid_a`, and `hybrid_ab` variants (paired bootstrap 95% CIs + SHA-256 manifest written to `HANDOVER_WEEK3/principal_comparison/`).
+
+## 2. Full-System Reproduction (`M1`: 13-Stage RTL/QEMU Gate & Soak)
 
 ```bash
 bash run_publication_gate.sh --clean --require-clean-git --soak-seconds 0
 bash run_scripts/run_long_soak_31m.sh
 ```
 
-## 2. Week 14–18 Dataset, External Validation & 6-Model Ablation (`M2` on GCS)
+## 3. Week 14–18 Dataset, External Validation & 6-Model Ablation (`M2` on GCS)
 
 ```bash
 # Pure Layer-1 AVID-DQ collection (31m GCS run) + WP1-WP3 + zero-skip pytest
@@ -37,7 +47,7 @@ bash run_scripts/run_wp4_google_validation.sh
 bash run_scripts/run_wp5_six_model_ablation.sh
 ```
 
-## 3. Release Manifest Regeneration & Integrity Check
+## 4. Release Manifest Regeneration & Integrity Check
 
 ```bash
 python3 scripts/package_unified_rc.py \
