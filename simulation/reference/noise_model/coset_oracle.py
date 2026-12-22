@@ -149,7 +149,7 @@ def coset_structure(basis: str = "X") -> Dict[str, Any]:
     """512 error patterns -> cosets of the opposite-type stabilizer group; each coset is one (s, l) class."""
     eng = LogicalClassDistributionEngine(basis)
     _, syn_lut, log_lut = _luts(eng)
-    other = eng.code.hz if basis.upper() == "X" else eng.code.hx        # stabilizers that act trivially on the logical
+    other = eng.code.Hz if basis.upper() == "X" else eng.code.Hx        # stabilizers that act trivially on the logical
     rows = [int(sum(int(b) << q for q, b in enumerate(r))) for r in np.asarray(other)]
     group = {0}
     for k in range(1, 5):

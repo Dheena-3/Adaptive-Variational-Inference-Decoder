@@ -23,8 +23,8 @@ class TestSyndromeGeneration(unittest.TestCase):
         err_x, _ = realizer.realize_x_faults(theta_x, rng=rng, n_rounds=256)
 
         sx, sz = encoder.encode(x_errors=err_x, z_errors=err_z)
-        ref_sx = (err_z @ code.hx.T) % 2
-        ref_sz = (err_x @ code.hz.T) % 2
+        ref_sx = (err_z @ code.Hx.T) % 2
+        ref_sz = (err_x @ code.Hz.T) % 2
 
         self.assertTrue(np.array_equal(sx, ref_sx))
         self.assertTrue(np.array_equal(sz, ref_sz))

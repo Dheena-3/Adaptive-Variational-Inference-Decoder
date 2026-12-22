@@ -7,7 +7,7 @@ the zeros and seqno files must NOT produce an LER: scoring_source must be "none"
 Runs needed: scenario correlated_noise x modes {static, joint_dp_proj} x kinds {sidecar, zeros, seqno} x N seeds, 4096 rounds.
 Command: python t4_truth_scoring.py jobs --stim-dir DIR  (also writes the replay files into DIR)"""
 import json, os
-from common import *
+from common import Verdict, make_cli, require_fields, within_se
 import exact_model as em
 
 SC = "correlated_noise"

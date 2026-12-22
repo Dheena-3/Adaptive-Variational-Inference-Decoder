@@ -9,7 +9,7 @@ import sys
 def main() -> int:
     if len(sys.argv) < 3:
         print("Usage: compare_reports.py <report_a.json> <report_b.json>")
-        return 0
+        return 2
     a = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     b = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
     print(f"Report A: {a.get('run_id')} ({a.get('m1_verilator_standalone_rtl', {}).get('simulator')})")

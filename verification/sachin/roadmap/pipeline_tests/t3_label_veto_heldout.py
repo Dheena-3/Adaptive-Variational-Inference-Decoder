@@ -4,7 +4,18 @@ Runs needed: scenarios {heldout_alias_single_08, heldout_multi_pair_12_67} x mod
 x N seeds (>= 50 recommended), 4096 rounds, window 256.  Calibration seeds must be CAL_SEED_OFFSET + evaluation seed (disjoint).
 Rule (Bonferroni over the four comparisons, i.e. 98.75% percentile interval of the paired relative change, labels 256 vs 0):
   singles: upper bound < 0          pairs: upper bound < +2%"""
-from common import *
+from common import (
+    CAL_SEED_OFFSET,
+    GOOD_SCORING,
+    Verdict,
+    by_seed,
+    ci,
+    make_cli,
+    paired_rel_change,
+    require_fields,
+    sel,
+    within_se,
+)
 import exact_model as em
 
 SINGLE, PAIR = "heldout_alias_single_08", "heldout_multi_pair_12_67"
