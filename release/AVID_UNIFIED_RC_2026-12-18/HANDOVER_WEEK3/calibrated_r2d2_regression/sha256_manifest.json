@@ -1,0 +1,60 @@
+{
+  "schema_version": "avid-m2-principal-comparison-v1",
+  "git_head": "a40941fde96eedadd2524625e9d9f4690bbe33eb",
+  "rc_tag": "AVID_UNIFIED_RC_2026-12-18",
+  "rc_tag_commit": "23e2734572579b4405a51c9725fd0d6c34dede72",
+  "bridge_mode": "cpp_cycle_exact_reference_fallback",
+  "command": "bash run_scripts/run_m2_principal_comparison.sh",
+  "parameters": {
+    "scenarios": [
+      "correlated_noise",
+      "heldout_multi_pair_12_67",
+      "alias_single_hot_matched",
+      "heldout_alias_single_08"
+    ],
+    "modes": [
+      "static",
+      "joint_dp_proj",
+      "joint_dp_proj+hybrid_ab256",
+      "avid_r2d2",
+      "avid_r2d2+veto256",
+      "avid_r2d2+hybrid_a256",
+      "avid_r2d2+hybrid_ab256"
+    ],
+    "seed_start": 124815,
+    "seed_count": 10,
+    "rounds": 4096,
+    "window": 256,
+    "commit_delay": 0
+  },
+  "elapsed_seconds": 777.942,
+  "record_count": 280,
+  "binaries": {
+    "avid_daemon": {
+      "path": "software/build_native/avid_daemon",
+      "sha256": "3133fcc7392c9c58540eb081acfbe0e801f719d55c8300f6c2c0eb316f28c9e3"
+    },
+    "avid_cosim_bridge": {
+      "path": "emulator/bridge/build/avid_cosim_bridge",
+      "sha256": "951919a845d479b39153a4f69d578aca2a3b1939205ebdcaa13e9be12e2c2802"
+    },
+    "r2d2_v2_checkpoint": {
+      "path": "checkpoints/v2/r2d2_v2_trained.bin",
+      "sha256": "4ac023567ee12819a8a2ebf62587614c938853692fe8c801c1f50a8aa45da8da"
+    }
+  },
+  "outputs": {
+    "results.jsonl": {
+      "bytes": 145652,
+      "sha256": "0545ae17583fc98c07e4e39d065ee09f67bb5ad926ba49daab7224a371f40f7a"
+    },
+    "summary.csv": {
+      "bytes": 3206,
+      "sha256": "0b6032e9fc846d52da3474abf16aff1d1d7765e0a26f6517cbb0aa8131b0c30c"
+    },
+    "COMPARISON_SUMMARY.md": {
+      "bytes": 4380,
+      "sha256": "495fe14622fd0f07748e2c300dfc29f199745a6d1f227b61014577c9788ce55f"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "avid-m2-reconciliation-manifest-v1",
+  "files": {
+    "CALIBRATION_CLAIMS_RECONCILIATION.md": {
+      "bytes": 7246,
+      "sha256": "7884cf9e570ce40ba1af203c4e26374289bcdc8e60138eee5b4e8065cce0e982"
+    },
+    "calibration_claims_reconciliation.csv": {
+      "bytes": 2635,
+      "sha256": "d5bdda0069aae51a9f9d139830bded90b5347ce3a1c3045d2ae0d9cbea039aa9"
+    },
+    "calibration_claims_reconciliation.json": {
+      "bytes": 13706,
+      "sha256": "b366b0316b26567a807d242a522b9bca5813556a257a20d62c4ee6fbf1a72511"
+    }
+  }
+}

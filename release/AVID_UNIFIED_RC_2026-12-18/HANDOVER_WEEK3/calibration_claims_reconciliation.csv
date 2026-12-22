@@ -1,0 +1,17 @@
+scenario,mode_key,n_seeds,mean_ler_pct,uncal_r2d2_pct,static_pct,cal_minus_uncal_pp,cal_minus_uncal_ci95_lo_pp,cal_minus_uncal_ci95_hi_pp,vs_static_pp,vs_static_ci95_lo_pp,vs_static_ci95_hi_pp,vs_jdp_pp,vs_jdp_ci95_lo_pp,vs_jdp_ci95_hi_pp,jdp_baseline
+correlated_noise,avid_r2d2,10,4.3335,4.3335,8.6913,0.0,0.0,0.0,-4.3578,-4.7193,-3.9966,0.0024,-0.0878,0.0977,joint_dp_proj
+correlated_noise,avid_r2d2+veto256,10,4.3311,4.3335,8.6913,-0.0024,-0.0072,0.0,-4.3602,-4.7216,-3.9987,-0.0,-0.0903,0.0977,joint_dp_proj
+correlated_noise,avid_r2d2+hybrid_a256,10,4.4264,4.3335,8.6913,0.0929,-0.1563,0.4054,-4.2649,-4.6558,-3.8984,0.0953,-0.1122,0.3735,joint_dp_proj
+correlated_noise,avid_r2d2+hybrid_ab256,10,4.4264,4.3335,8.6913,0.0929,-0.1563,0.4054,-4.2649,-4.6558,-3.8984,0.0806,-0.139,0.3953,joint_dp_proj+hybrid_ab256
+heldout_multi_pair_12_67,avid_r2d2,10,6.621,6.621,15.4371,0.0,0.0,0.0,-8.8161,-9.3532,-8.2278,-0.2905,-0.6398,0.0339,joint_dp_proj
+heldout_multi_pair_12_67,avid_r2d2+veto256,10,6.1304,6.621,15.4371,-0.4906,-0.8079,-0.2245,-9.3067,-9.7706,-8.7402,-0.7811,-1.3573,-0.3003,joint_dp_proj
+heldout_multi_pair_12_67,avid_r2d2+hybrid_a256,10,5.7373,6.621,15.4371,-0.8837,-1.4647,-0.3101,-9.6998,-10.0663,-9.358,-1.1742,-1.704,-0.686,joint_dp_proj
+heldout_multi_pair_12_67,avid_r2d2+hybrid_ab256,10,5.5347,6.621,15.4371,-1.0863,-1.6575,-0.4637,-9.9024,-10.2664,-9.5578,-0.2514,-0.4345,0.0051,joint_dp_proj+hybrid_ab256
+alias_single_hot_matched,avid_r2d2,10,10.0195,10.0195,3.0348,0.0,0.0,0.0,6.9847,6.5672,7.334,0.3515,0.1635,0.5176,joint_dp_proj
+alias_single_hot_matched,avid_r2d2+veto256,10,8.8746,10.0195,3.0348,-1.1449,-1.4575,-0.8276,5.8398,5.1977,6.4306,-0.7934,-1.1573,-0.4468,joint_dp_proj
+alias_single_hot_matched,avid_r2d2+hybrid_a256,10,7.0383,10.0195,3.0348,-2.9812,-4.3266,-1.7923,4.0035,2.7245,5.1534,-2.6297,-4.036,-1.3625,joint_dp_proj
+alias_single_hot_matched,avid_r2d2+hybrid_ab256,10,3.108,10.0195,3.0348,-6.9115,-7.2654,-6.5137,0.0732,0.0048,0.1782,0.0512,-0.0196,0.1586,joint_dp_proj+hybrid_ab256
+heldout_alias_single_08,avid_r2d2,10,15.4518,15.4518,4.3187,0.0,0.0,0.0,11.1331,10.5128,11.6556,0.3248,-0.1515,0.7544,joint_dp_proj
+heldout_alias_single_08,avid_r2d2+veto256,10,9.6119,15.4518,4.3187,-5.8399,-6.4383,-5.3392,5.2932,4.6558,5.8964,-5.5151,-6.1502,-4.9264,joint_dp_proj
+heldout_alias_single_08,avid_r2d2+hybrid_a256,10,7.0582,15.4518,4.3187,-8.3936,-9.9222,-6.875,2.7395,1.2402,4.2241,-8.0688,-9.5071,-6.5916,joint_dp_proj
+heldout_alias_single_08,avid_r2d2+hybrid_ab256,10,4.4627,15.4518,4.3187,-10.9891,-11.6532,-10.081,0.144,0.0,0.432,0.0317,0.0,0.0951,joint_dp_proj+hybrid_ab256
