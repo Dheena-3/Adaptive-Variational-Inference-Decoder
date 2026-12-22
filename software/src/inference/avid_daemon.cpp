@@ -1263,6 +1263,26 @@ int main(int argc, char *argv[]) {
     }
     const bool use_hybrid_fit = (calibration_labels > 0) &&
                                 (calibration_rule_str == "hybrid_a" || calibration_rule_str == "hybrid_ab");
+    /* TRACE-PATCH (logging only): labelled counts and selected rule, written once next to --trace-out */
+    if (!trace_out_str.empty()) {
+        FILE *cfp = std::fopen((trace_out_str + ".calib.json").c_str(), "w");
+        if (cfp) {
+            unsigned long long lsum = 0;
+            for (int s_ = 0; s_ < 16; ++s_) lsum += (unsigned long long)lab_sl[s_][0] + lab_sl[s_][1];
+            std::fprintf(cfp,
+                         "{\"scenario\":\"%s\",\"controller_mode\":\"%s\",\"seed\":%lld,\"rule\":\"%s\","
+                         "\"labels_requested\":%d,\"label_flip\":%.6f,\"calibration_seed\":%lld,\"use_hybrid_fit\":%s,"
+                         "\"lab_veto_raw\":%u,\"pair_rule_veto_mask_effective\":%u,\"counts_sl_sum\":%llu,\"counts_sl\":[",
+                         scenario, controller_mode, (long long)seed, calibration_rule_str.c_str(), (int)calibration_labels,
+                         (double)calibration_label_flip, (long long)calibration_seed, use_hybrid_fit ? "true" : "false",
+                         (unsigned)lab_veto, (unsigned)g_model_z.pair_rule_veto_mask_, lsum);
+            for (int s_ = 0; s_ < 16; ++s_)
+                std::fprintf(cfp, "%s[%u,%u]", s_ ? "," : "", (unsigned)lab_sl[s_][0], (unsigned)lab_sl[s_][1]);
+            std::fprintf(cfp, "]}\n");
+            std::fclose(cfp);
+        }
+    }
+
 
     /* Isolated Bridge 4 pre-evaluation calibration pass (never touches evaluation RNG or held-out stream) */
     const bool cal_enabled = (calibration_mode_str == "on") ||
@@ -1386,6 +1406,14 @@ int main(int argc, char *argv[]) {
     if (!trace_out_str.empty()) {
         trace_fp = std::fopen(trace_out_str.c_str(), "w");
     }
+    /* TRACE-PATCH (logging only) */
+    FILE *wfp = nullptr;
+    FILE *rfp = nullptr;
+    if (!trace_out_str.empty()) {
+        wfp = std::fopen((trace_out_str + ".weights.jsonl").c_str(), "w");
+        rfp = std::fopen((trace_out_str + ".rounds.jsonl").c_str(), "w");
+    }
+
     double last_res_tvd = 0.0;
     double last_post_var_21[21];
     for (int i = 0; i < 21; ++i) {
@@ -1597,6 +1625,17 @@ int main(int argc, char *argv[]) {
                         if (z_fail) logical_z_failures++;
                         if (x_fail) logical_x_failures++;
                         if (in_burst_window && z_fail) burst_avid_failures++;
+                        /* TRACE-PATCH (logging only): final RTL correction for this round */
+                        if (rfp) {
+                            std::fprintf(rfp,
+                                         "{\"round\":%llu,\"sx\":%u,\"sz\":%u,\"truth\":%s,\"err_z\":%d,\"err_x\":%d,"
+                                         "\"cz\":%u,\"cx\":%u,\"static_cz\":%u,\"z_fail\":%d,\"x_fail\":%d,\"hw_epoch\":%u}\n",
+                                         (unsigned long long)rounds_attempted, (unsigned)sx, (unsigned)sz,
+                                         have_truth ? "true" : "false",
+                                         have_truth ? (int)err_z : -1, have_truth ? (int)err_x : -1,
+                                         (unsigned)cz, (unsigned)cx, (unsigned)c_static_z,
+                                         z_fail ? 1 : 0, x_fail ? 1 : 0, (unsigned)hw_epoch);
+                        }
                     }
                 } else {
                     decoded_rounds++;
@@ -1955,6 +1994,20 @@ int main(int argc, char *argv[]) {
                     }
                 }
             }
+            /* TRACE-PATCH (logging only): committed Q7.8 weights and fitted theta for this epoch */
+            if (wfp) {
+                std::fprintf(wfp, "{\"epoch\":%d,\"hw_epoch\":%u,\"commit_requested\":%s,\"commit_acked\":%s,"
+                                  "\"commit_cycles\":%llu,\"rounds\":%u,\"nll\":%.6f,\"theta_z\":[",
+                             epochs, (unsigned)hw_epoch, epoch_commit_requested ? "true" : "false",
+                             epoch_commit_acked ? "true" : "false", (unsigned long long)commit_cyc_delta,
+                             (unsigned)rounds_attempted, (double)last_nll);
+                for (int i_ = 0; i_ < 21; ++i_) std::fprintf(wfp, "%s%.8f", i_ ? "," : "", (double)g_model_z.theta_(i_));
+                std::fprintf(wfp, "],\"q78_z\":[");
+                for (int i_ = 0; i_ < 9; ++i_) std::fprintf(wfp, "%s%d", i_ ? "," : "", (int)last_committed_q78_z[i_]);
+                std::fprintf(wfp, "],\"q78_x\":[");
+                for (int i_ = 0; i_ < 9; ++i_) std::fprintf(wfp, "%s%d", i_ ? "," : "", (int)last_committed_q78_x[i_]);
+                std::fprintf(wfp, "]}\n");
+            }
             if (trace_fp) {
                 std::fprintf(trace_fp,
                              "{\"epoch\":%d,\"request_id\":\"req_%u\",\"used_v2_controller\":%s,\"observation_dim\":%d,"
@@ -2006,6 +2059,8 @@ int main(int argc, char *argv[]) {
     if (truth_fp) std::fclose(truth_fp);
     if (stim_fp) std::fclose(stim_fp);
     if (trace_fp) std::fclose(trace_fp);
+    if (wfp) std::fclose(wfp);
+    if (rfp) std::fclose(rfp);
 
     bool state_out_written = false;
     if (!state_out_str.empty()) {
