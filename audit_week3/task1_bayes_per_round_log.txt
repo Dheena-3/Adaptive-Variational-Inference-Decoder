@@ -1,0 +1,5 @@
+stationary  same data 98304/98304  floor epochs 384/384  posteriors 298/298
+correlated  same data 98304/98304  floor epochs 384/384  posteriors 296/296
+burst       same data 98304/98304  floor epochs 384/384  posteriors 298/298
+drifting    same data 98304/98304  floor epochs 384/384  posteriors 299/299
+OVERALL: PASS
