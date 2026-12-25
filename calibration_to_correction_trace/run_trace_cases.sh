@@ -12,8 +12,8 @@ run_case () {
     --controller-mode "$ctl" --controller-model-version 2 --calibration-mode off \
     --calibration-labels 512 --calibration-seed 100006000 --calibration-rule hybrid_ab \
     --calibration-label-flip "$FLIP" --rounds 4096 --window 256 --seed 6000 \
-    --metrics-out "$OUT/${sc}_${ctl}.metrics.json" --trace-out "$OUT/${sc}_${ctl}.trace.jsonl" >/dev/null
-  kill $B 2>/dev/null; wait $B 2>/dev/null
+    --metrics-out "$OUT/${sc}_${ctl}.metrics.json" --trace-out "$OUT/${sc}_${ctl}.trace.jsonl" >/dev/null || { echo "FAILED: $sc $ctl"; kill $B; exit 1; }
+  kill $B 2>/dev/null; wait $B 2>/dev/null || { echo "FAILED: $sc $ctl"; kill $B; exit 1; }
 }
 for sc in alias_single_hot_matched correlated_noise; do for ctl in joint_dp_proj avid_r2d2; do run_case $sc $ctl; done; done
 ls -l "$OUT"

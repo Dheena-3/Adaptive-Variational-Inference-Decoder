@@ -71,7 +71,7 @@ def report(d, sc, ctl, out=None):
     by = {}
     for r in R:
         if r["sx"] == 4: by.setdefault(r["hw_epoch"], []).append(r)
-    for h in sorted(by)[:8]:
+    for h in sorted(by):
         rs = by[h]; P(f"  {h:8d} {len(rs):10d}   {sum(par(r['cz'],[0,3,6]) for r in rs)/len(rs):10.3f}      {sum(r['z_fail'] for r in rs)}")
     tr = [r for r in R if r["truth"]]
     P(f"\n  rounds logged {len(R)}; with truth {len(tr)}; RTL z_fail rate {sum(r['z_fail'] for r in tr)/max(1,len(tr)):.4%}; "
@@ -80,6 +80,7 @@ def report(d, sc, ctl, out=None):
     zf = sum(r["z_fail"] for r in tr); sf = sum(par(r["static_cz"] ^ r["err_z"], [0, 3, 6]) for r in tr)
     P(f"[{'PASS' if zf == T[-1]['cum_avid_fail'] else 'WARN'}] rounds-log RTL failures ({zf}) == trace cum_avid_fail ({T[-1]['cum_avid_fail']})")
     P(f"[{'PASS' if sf == T[-1]['cum_static_fail'] else 'WARN'}] rounds-log static failures by parity test ({sf}) == trace cum_static_fail ({T[-1]['cum_static_fail']})")
+    ok = ok and zf == T[-1]["cum_avid_fail"] and sf == T[-1]["cum_static_fail"]
     P("\nOVERALL: " + ("PASS (internal consistency)" if ok else "FAIL"))
     txt = "\n".join(L); print(txt)
     if out: Path(out).write_text(txt + "\n")
