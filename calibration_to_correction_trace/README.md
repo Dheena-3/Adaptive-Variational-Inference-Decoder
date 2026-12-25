@@ -13,6 +13,8 @@ One seed per case. This is a trace, not a statistical result.
 - `base/`: metrics and trace from the unpatched build.
 - `patched/`: metrics and trace from the patched build, plus three side files per run: `*.calib.json` (labelled counts, rule, flip, seeds, veto mask), `*.weights.jsonl` (per epoch fitted theta, committed Q7.8 weights, hardware epoch, commit cycles), `*.rounds.jsonl` (per round syndromes, true error, RTL correction, static correction).
 - `trace_single_r2d2.txt`, `trace_pair_r2d2.txt`: generated trace reports.
+
+The `*.jsonl*` files and both trace reports are packed in `raw_trace.tar.gz`. To unpack them here, run `tar xzf raw_trace.tar.gz` inside this folder. `check_trace.sh` unpacks them into a temporary folder by itself.
 - `trace_logging.patch`, `apply_trace_patch.py`, `run_trace_cases.sh`, `trace_tools.py`.
 
 ## Reproduce
