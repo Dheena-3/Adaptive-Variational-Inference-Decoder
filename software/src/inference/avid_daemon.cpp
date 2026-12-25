@@ -2054,6 +2054,7 @@ int main(int argc, char *argv[]) {
                 std::fprintf(wfp, "],\"q78_x\":[");
                 for (int i_ = 0; i_ < 9; ++i_) std::fprintf(wfp, "%s%d", i_ ? "," : "", (int)last_committed_q78_x[i_]);
                 std::fprintf(wfp, "]}\n");
+            }
             if (diag_fp) {
                 std::fprintf(diag_fp, "{\"epoch\":%d,\"project_pairs\":%s,\"theta_z\":[",
                              epochs, project_pairs ? "true" : "false");
