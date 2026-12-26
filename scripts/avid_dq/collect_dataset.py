@@ -44,7 +44,7 @@ from simulation.stimulus.canonical_stream import (
 )
 from training.observations.observation_builder import ObservationBuilder
 
-DATASET_VERSION = "avid-dq-v1.0.0"
+DATASET_VERSION = "avid-dq-v2.0.0"
 SCENARIO_PREFIXES = {
     "stationary": "STAT",
     "correlated": "CORR",
