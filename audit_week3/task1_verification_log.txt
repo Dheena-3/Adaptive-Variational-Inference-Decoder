@@ -1,0 +1,58 @@
+== PINS ==
+repo HEAD            : a8320734a57eb6d979ef089e8a1979dca318c69e
+dataset_version      : avid-dq-v1.0.0
+manifest git_commit  : 861a84881c3115a3256c075b4849d86b733557cf
+manifest artifacts   : 152
+python               : 3.12.3   sample seed=20261220 per_cell=100
+trajectories.csv git_commit values: ['082cf42eb2cafc660a2248134601e8080e39916f']
+[PASS] pin: dataset_version is avid-dq-v1.0.0
+[WARN] pin: manifest commit equals trajectories.csv commit :: manifest=861a8488 trajectories.csv=['082cf42e'] (may be two different generator revisions; ask Tirtha which is authoritative)
+[PASS] hash: 152 manifest files re-hashed :: mismatch=[] missing=[]
+[PASS] leakage: no truth-only column in inputs file :: found=[]
+inputs rows read: 393216, trajectories: 96
+[PASS] order: rounds contiguous from 0 in every trajectory (all rows) :: bad=[] n=0
+[PASS] order: s_x_prev/s_z_prev equal previous round's syndrome (all rows) :: bad=[] n=0
+[PASS] split: each trajectory lies in exactly one partition :: bad=[]
+trajectory counts per partition: {'train': 48, 'val': 16, 'test': 32}
+[PASS] split: trajectories.csv partitions agree with inputs file
+[PASS] split: matches split_manifest.json :: counts={'train': 48, 'val': 16, 'test': 32}
+
+== SAMPLE CELLS (partition, regime): available -> sampled ==
+('test', 'burst'): 32768 -> 100
+('test', 'correlated'): 32768 -> 100
+('test', 'drifting'): 32768 -> 100
+('test', 'stationary'): 32768 -> 100
+('train', 'burst'): 49152 -> 100
+('train', 'correlated'): 49152 -> 100
+('train', 'drifting'): 49152 -> 100
+('train', 'stationary'): 49152 -> 100
+('val', 'burst'): 16384 -> 100
+('val', 'correlated'): 16384 -> 100
+('val', 'drifting'): 16384 -> 100
+('val', 'stationary'): 16384 -> 100
+sampled 1200 records; found in inputs 1200, in truth 1200
+[PASS] join: every sampled record_id exists in both files
+[PASS] join: metadata agrees between inputs and truth files :: bad=[]
+syndrome s_x: valid rows 1191, invalid(dropout) rows 9, model scores {'direct': 1184, 'direct^readout_flip': 1191, 'swapped': 905, 'swapped^readout_flip': 912}
+[WARN] dropout rows (valid_x=0) carry s_x=0 :: nonzero=['T_CORR_12_R2162'] n=1 of 9
+[PASS] syndrome s_x: recomputed from err masks (model=direct^readout_flip) :: matched 1191/1191; fails=[]
+syndrome s_z: valid rows 1186, invalid(dropout) rows 14, model scores {'direct': 1175, 'direct^readout_flip': 1186, 'swapped': 900, 'swapped^readout_flip': 908}
+[PASS] dropout rows (valid_z=0) carry s_z=0 :: nonzero=[] n=0 of 14
+[PASS] syndrome s_z: recomputed from err masks (model=direct^readout_flip) :: matched 1186/1186; fails=[]
+logical_z: parity of ez over set -> matches {'{0,3,6}': 1090, '{2,5,8}': 1096, '{0,1,2}': 1200, '{6,7,8}': 1054} of 1200
+[FAIL] logical_z: equals parity of ez on a valid logical operator :: 100% matches only for ['{0,1,2}'] (set is not a logical operator for this error type: X/Z convention mismatch)
+logical_x: parity of ex over set -> matches {'{0,3,6}': 1200, '{2,5,8}': 1159, '{0,1,2}': 1166, '{6,7,8}': 1179} of 1200
+[FAIL] logical_x: equals parity of ex on a valid logical operator :: 100% matches only for ['{0,3,6}'] (set is not a logical operator for this error type: X/Z convention mismatch)
+[FAIL] logical_z uses the AVID daemon convention (parity on qubits 0,3,6)
+[PASS] joint_logical_class is a deterministic function of logical_z, logical_x :: encoding=['lz+2*lx']
+[PASS] physical_weight_{z,x} equals popcount of error masks :: bad=[] n=0
+[PASS] ref_corr_z: cancels the OBSERVED syndrome s_x (validity of a reference correction) :: bad=[] n=0
+   info: ref_corr_z is minimum-weight in its coset for 1198/1200 records
+   info: ref_corr_z is a decoder output, not the true error: among 1193 records where it cancels the true syndrome, logical failures = 51 (correct convention) vs 0 (parity set the dataset labels use)
+[PASS] ref_corr_x: cancels the OBSERVED syndrome s_z (validity of a reference correction) :: bad=[] n=0
+   info: ref_corr_x is minimum-weight in its coset for 1199/1200 records
+   info: ref_corr_x is a decoder output, not the true error: among 1189 records where it cancels the true syndrome, logical failures = 17 (correct convention) vs 0 (parity set the dataset labels use)
+
+== SUMMARY ==
+PASS=17  FAIL=3  WARN=2
+OVERALL: FAIL
