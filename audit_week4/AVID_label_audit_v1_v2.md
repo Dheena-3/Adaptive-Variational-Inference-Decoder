@@ -54,13 +54,3 @@ Dhaya, 30 December 2026. Code: rotated d=3 surface code, [[9,1,3]].
 - Longer training (147,456 shots, 10 epochs) removes the all-zero output. All four models are then close to the static table (6.907–7.092% vs 6.943%).
 - This is a single run, so the small differences from the static table do not establish an advantage either way.
 
-## Outstanding
-
-1. Repeat B1 over several seeds.
-2. Review the changed WP1 and WP4 files.
-3. Update section 3.2 of the WP5 report.
-4. Confirm the outcome of Tirtha's tests on v2 before it is designated the version for future work.
-
-## Scope
-
-Veladi's synthetic release is not covered here and should keep a separate identifier.
