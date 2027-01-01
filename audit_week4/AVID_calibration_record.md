@@ -43,3 +43,8 @@ The stored summaries do not record which bridge build was used. The runner (`scr
 ## Task 17 dataset and benchmark
 
 Rajni's Dataset V1 has 84 trajectories of 4,096 rounds: 56 train, 12 validation, 12 test, 4 held-out. The 16 benchmark trajectories in C7 are its 12 test and 4 held-out trajectories (same IDs, partitions and seeds).
+
+## Circuit check update (replaces the earlier circuit status)
+- AVID d=3 circuit (layer1-noise-stimulus, b663c25): test vector gives s_x=0x4, s_z=0x1.
+- Sherbrooke readout P(1|0)=0.005371 (physical 125, 123) traced to the repetition-code syndrome: 22 and 23 counts in 4096 shots (readout noise only).
+- Repetition code to AVID fault rates: unsupported mapping.
